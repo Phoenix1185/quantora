@@ -35,6 +35,7 @@ export interface AppConfigPublic {
   features: { farm: boolean; tasks: boolean; friends: boolean; gifts: boolean; trade: boolean };
   maintenance: { enabled: boolean; message: string };
   botConfigured: boolean;
+  money: { mode: "points-only"; walletServiceConnected: false; liveTradingConnected: false; message: string };
 }
 
 export interface FarmView {

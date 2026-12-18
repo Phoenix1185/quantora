@@ -1,6 +1,6 @@
 # QUANTORA AI Agent
 
-A **points-only** Telegram platform: a Mini App (Next.js), a Telegram bot, and a staff control centre, all backed by one Postgres database and one append-only points ledger.
+A **points-only** Telegram platform: a Mini App (Next.js), a Telegram bot, and a staff control centre, all backed by one Postgres database and one append-only points ledger. The supplied real-money blueprint is not yet a live-money implementation; see [the gap analysis](docs/BLUEPRINT_GAP_ANALYSIS.md).
 
 QUANT points are virtual in-app points. They have **no cash value** and cannot be bought, sold, deposited or withdrawn. Trading views are simulated. There are no deposits, withdrawals, pay-to-join or referral fees, by design.
 
@@ -62,6 +62,7 @@ BOT_TOKEN=1:test TELEGRAM_API_ROOT=http://127.0.0.1:8099 pnpm --filter @quantora
 - **Audit log**: every staff action (points, status, tasks, reviews, gifts, broadcasts, settings, staff) and system change is written to an immutable audit log.
 - **Broadcasts**: queued in the database, delivered by the bot with retries/back-off, block detection, pause/cancel/retry, audience segments, test-to-staff.
 - **No real money**: no deposit, withdrawal, wallet, seed phrase or cash conversion flows exist in the code. Do not ask users for passwords or payment details.
+- **Production readiness gate**: `/admin/readiness` and `packages/core/src/readiness.ts` expose the missing wallet, payout, asset-ledger, live-trading, risk, compliance, and security prerequisites. `REAL_MONEY_ENABLED=true` never bypasses this gate.
 
 ## Deployment
 

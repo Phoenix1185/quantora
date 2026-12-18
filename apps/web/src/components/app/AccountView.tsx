@@ -121,6 +121,19 @@ export function AccountView() {
               <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
               <p className="mt-1 text-[11px] text-white/70">Virtual points · no cash value</p>
             </div>
+            <div className="mt-3 rounded-2xl border border-gold/20 bg-gold/[0.06] p-3">
+              <div className="flex items-start gap-2">
+                <IconInfo size={16} className="mt-0.5 shrink-0 text-gold" />
+                <div>
+                  <p className="text-sm font-semibold text-gold">Wallet service not connected</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">Top up and withdrawal controls are ready for the separate HD wallet service, but remain disabled until verified deposit and payout rails are deployed.</p>
+                </div>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button className="btn-ghost rounded-xl py-2.5 text-xs" disabled title="Available after wallet service deployment">Top up USDT</button>
+                <button className="btn-ghost rounded-xl py-2.5 text-xs" disabled title="Available after wallet service deployment">Withdraw</button>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">

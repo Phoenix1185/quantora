@@ -12,5 +12,11 @@ export async function GET() {
     features: cfg.features,
     maintenance: cfg.maintenance,
     botConfigured: !!getBotToken(),
+    money: {
+      mode: "points-only" as const,
+      walletServiceConnected: false,
+      liveTradingConnected: false,
+      message: "Wallet and live-trading services are not connected. QUANT points have no cash value.",
+    },
   });
 }
