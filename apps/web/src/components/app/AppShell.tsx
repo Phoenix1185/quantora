@@ -7,6 +7,7 @@ import { tg } from "@/lib/telegram";
 import type { AppConfigPublic, Profile } from "@/lib/types";
 import { AppProvider, useApp, type TabId } from "./appContext";
 import { AccountView } from "./AccountView";
+import { RestrictedScreen } from "./RestrictedScreen";
 import { FarmView } from "./FarmView";
 import { FriendsView } from "./FriendsView";
 import { GiftsView } from "./GiftsView";
@@ -74,6 +75,22 @@ export function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nonce]);
 
+  // Pick up restrictions (and restorations) while the app remains open.
+  useEffect(() => {
+    if (state !== "ready") return;
+    let alive = true;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const next = await api<Profile>("/api/me");
+        if (alive) setProfile(next);
+      } catch { /* retain the last verified state and retry later */ }
+    };
+    const timer = window.setInterval(() => void refresh(), 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { alive = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
+  }, [state]);
+
   useEffect(() => {
     const w = tg();
     if (w?.platform && w.platform !== "unknown") w.enableClosingConfirmation?.();
@@ -137,6 +154,8 @@ export function AppShell() {
     return <Landing botUsername={cfg.brand.botUsername} />;
   }
 
+  if (profile.status !== "ACTIVE") return <RestrictedScreen status={profile.status} />;
+
   return (
     <AppProvider profile={profile} cfg={cfg} go={(t) => window.dispatchEvent(new CustomEvent("q:tab", { detail: t }))}>
       <Shell />
@@ -147,13 +166,8 @@ export function AppShell() {
 function Shell() {
   const { profile, cfg } = useApp();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("trade");
-
-  useEffect(() => {
-    const saved = localStorage.getItem("q_tab") as Tab | null;
-    if (saved && TABS.some((t) => t.id === saved)) setTab(saved);
-  }, []);
-  useEffect(() => localStorage.setItem("q_tab", tab), [tab]);
+  // Always enter the mini app on Farm, including after a previous visit to Trade.
+  const [tab, setTab] = useState<Tab>("farm");
   useEffect(() => {
     const onNav = (e: Event) => {
       const t = (e as CustomEvent).detail as Tab;
@@ -169,7 +183,7 @@ function Shell() {
   }, [profile.status]);
 
   const tabs = TABS.filter((t) => !t.feature || cfg.features[t.feature]);
-  const current = tabs.some((t) => t.id === tab) || (tab === "tasks" && cfg.features.tasks) ? tab : tabs.find((t) => t.id === "trade")?.id ?? tabs[0]?.id ?? "account";
+  const current = tabs.some((t) => t.id === tab) || (tab === "tasks" && cfg.features.tasks) ? tab : tabs.find((t) => t.id === "farm")?.id ?? "account";
   const maintenance = cfg.maintenance.enabled;
 
   return (

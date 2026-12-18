@@ -88,11 +88,12 @@ export function createTelegramApi(token: string | undefined, fetchImpl: FetchFn 
       await call("sendPhoto", payload);
     },
     async getChatMemberStatus(chatId, userId) {
-      const member = await call<{ status: ChatMemberStatus }>("getChatMember", {
+      const member = await call<{ status: ChatMemberStatus; is_member?: boolean }>("getChatMember", {
         chat_id: chatId,
         user_id: String(userId),
       });
-      return member.status;
+      // Telegram can restrict permissions while the user remains a member.
+      return member.status === "restricted" && member.is_member === true ? "member" : member.status;
     },
   };
 }
