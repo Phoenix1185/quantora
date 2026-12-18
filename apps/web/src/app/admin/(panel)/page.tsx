@@ -33,12 +33,12 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Overview" title="Control centre" sub="Points-only platform: virtual QUANT points, no cash value, no deposits or withdrawals. All admin actions are audited." actions={<Link className="admin-btn" href="/admin/health">System health</Link>} />
+      <PageHeader eyebrow="Overview" title="Control centre" sub="Reward mode platform: virtual QUANT rewards, no cash value, no deposits or withdrawals. All admin actions are audited." actions={<Link className="admin-btn" href="/admin/health">System health</Link>} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Total members" value={pts(d.users.total)} hint={`${d.users.new7d} new in 7 days`} />
         <Kpi label="Active (7d)" value={pts(d.users.active7d)} hint={`${d.users.qualified} qualified`} tone="mint" />
-        <Kpi label="Outstanding points" value={pts(d.points.outstanding)} hint={`${pts(d.points.issued)} issued lifetime`} tone="gold" />
+        <Kpi label="Outstanding rewards" value={pts(d.points.outstanding)} hint={`${pts(d.points.issued)} issued lifetime`} tone="gold" />
         <Kpi label="Farm claims today" value={pts(d.claimsToday.count)} hint={`${pts(d.claimsToday.total)} points`} tone="violet" />
       </div>
 
@@ -139,7 +139,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-6 card p-4 text-xs text-muted">
-        <Tag value="POINTS-ONLY" /> QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution.
+        <Tag value="POINTS-ONLY" /> QUANT rewards are virtual in-app rewards. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution.
       </div>
     </>
   );

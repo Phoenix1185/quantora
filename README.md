@@ -1,8 +1,8 @@
 # QUANTORA AI Agent
 
-A **points-only** Telegram platform: a Mini App (Next.js), a Telegram bot, and a staff control centre, all backed by one Postgres database and one append-only points ledger. The supplied real-money blueprint is not yet a live-money implementation; see [the gap analysis](docs/BLUEPRINT_GAP_ANALYSIS.md).
+A **reward mode** Telegram platform: a Mini App (Next.js), a Telegram bot, and a staff control centre, all backed by one Postgres database and one append-only points ledger. The supplied real-money blueprint is not yet a live-money implementation; see [the gap analysis](docs/BLUEPRINT_GAP_ANALYSIS.md).
 
-QUANT points are virtual in-app points. They have **no cash value** and cannot be bought, sold, deposited or withdrawn. Trading views are preview. There are no deposits, withdrawals, pay-to-join or referral fees, by design.
+QUANT rewards are virtual in-app rewards. They have **no cash value** and cannot be bought, sold, deposited or withdrawn. Trading views are preview. There are no deposits, withdrawals, pay-to-join or referral fees, by design.
 
 ![QUANTORA](packages/brand/assets/png/banner.png)
 

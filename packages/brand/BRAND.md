@@ -4,7 +4,7 @@ This folder is the **single source of truth** for the QUANTORA identity. The Min
 
 ## Essence
 
-QUANTORA is a Telegram-native AI agent companion. You farm QUANT points, complete tasks and grow your circle. The personality is calm, precise and quietly playful, like a well-run trading desk that never shouts.
+QUANTORA is a Telegram-native AI agent companion. You farm QUANT rewards, complete tasks and grow your circle. The personality is calm, precise and quietly playful, like a well-run trading desk that never shouts.
 
 ## Palette
 
@@ -46,7 +46,7 @@ Clear space around the mark is at least 25% of its height. Never stretch, recolo
 
 ## Voice
 
-Short, confident, specific. Example lines: "Farm points while your agent works." / "Your circle grows, your points grow." Never promise money, returns or withdrawals: QUANT points are virtual and have no cash value.
+Short, confident, specific. Example lines: "Build rewards while your agent works." / "Your circle grows, your rewards grow." Never promise money, returns or withdrawals: QUANT rewards are virtual and have no cash value.
 
 ## Regenerating artwork
 

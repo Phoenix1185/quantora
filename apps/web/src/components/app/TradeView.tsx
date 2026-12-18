@@ -127,7 +127,7 @@ export function TradeView() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">Total balance</p>
             <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-base font-semibold">QUANT</span></p>
-            <p className="mt-1 text-xs text-white/70">Virtual points · no cash value</p>
+            <p className="mt-1 text-xs text-white/70">Wallet connection pending</p>
           </div>
           <span className="rounded-full border border-white/15 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white">● Preview</span>
         </div>
@@ -153,7 +153,7 @@ export function TradeView() {
 
       {cfg.features.farm || cfg.features.tasks ? (
         <div className={`grid gap-2.5 ${cfg.features.farm && cfg.features.tasks ? "grid-cols-2" : "grid-cols-1"}`}>
-          {cfg.features.farm ? <button className="btn-primary rounded-2xl py-3.5" onClick={() => go("farm")}><IconFarm size={18} /> Claim points</button> : null}
+          {cfg.features.farm ? <button className="btn-primary rounded-2xl py-3.5" onClick={() => go("farm")}><IconFarm size={18} /> Claim rewards</button> : null}
           {cfg.features.tasks ? <button className="btn-ghost rounded-2xl py-3.5" onClick={() => go("tasks")}><IconTasks size={18} /> Earn from tasks</button> : null}
         </div>
       ) : null}
@@ -246,7 +246,7 @@ export function TradeView() {
           </span>
           <div>
             <h2 className="font-semibold">{data?.agent.name ?? "Scout"} agent</h2>
-            <p className="mt-1 text-sm text-muted">Your agent's market views are preview to explore ideas. It never trades real funds and never touches your QUANT points.</p>
+            <p className="mt-1 text-sm text-muted">Your agent's market views are preview to explore ideas. It never trades real funds and never touches your QUANT rewards.</p>
           </div>
         </div>
         <div className="mt-4 flex items-center gap-2 rounded-md border border-gold/20 bg-gold/[0.06] p-3 text-xs text-gold">

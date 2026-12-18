@@ -65,7 +65,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
       const r = await api<ClaimResult>("/api/me/farm/claim", { body: { key: newKey() } });
       haptic("success");
       setMainBalance(r.balance);
-      toast(r.idempotent ? "Already claimed" : `+${pts(r.amount)} QUANT points claimed`, "success");
+      toast(r.idempotent ? "Already claimed" : `+${pts(r.amount)} QUANT rewards claimed`, "success");
       await load();
       await refresh();
     } catch (e) {
@@ -105,7 +105,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
             <span className="tabular-nums">{Math.round(profile.agent.progressToNext)}%</span>
           </div>
           <Progress value={profile.agent.progressToNext} />
-          {profile.agent.nextThreshold ? <p className="mt-1.5 text-[11px] text-muted">{pts(profile.agent.nextThreshold)} lifetime points to level up</p> : null}
+          {profile.agent.nextThreshold ? <p className="mt-1.5 text-[11px] text-muted">{pts(profile.agent.nextThreshold)} lifetime rewards to level up</p> : null}
         </div>
       </section>
 
@@ -165,7 +165,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
 
             <button className={`mt-5 w-full ${canPress ? "btn-primary" : "btn-ghost"} py-4 text-base`} onClick={claim} disabled={!canPress} aria-busy={busy}>
               {busy ? <Spinner size={18} /> : <IconFarm size={20} />}
-              {blocked ? "Farming paused" : needTasks ? "Complete tasks to claim" : waitMs > 0 ? `Next claim in ${fmtDuration(waitMs)}` : live.milli < view.minClaimPoints * 1000 ? `Need ${view.minClaimPoints} pts to claim` : "Claim points"}
+              {blocked ? "Farming paused" : needTasks ? "Complete tasks to claim" : waitMs > 0 ? `Next claim in ${fmtDuration(waitMs)}` : live.milli < view.minClaimPoints * 1000 ? `Need ${view.minClaimPoints} pts to claim` : "Claim rewards"}
             </button>
 
             <div className="mt-4">

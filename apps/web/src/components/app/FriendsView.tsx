@@ -29,7 +29,7 @@ export function FriendsView() {
   function share() {
     if (!summary) return;
     haptic("tap");
-    const text = `Join me on QUANTORA AI Agent and farm QUANT points with your own AI agent. Free, no purchase needed.`;
+    const text = `Join me on QUANTORA AI Agent and farm QUANT rewards with your own AI agent. Free, no purchase needed.`;
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(summary.referralLink)}&text=${encodeURIComponent(text)}`;
     const w = tg();
     if (w) w.openTelegramLink(shareUrl);
@@ -43,7 +43,7 @@ export function FriendsView() {
         <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-violet/20 blur-3xl" aria-hidden />
         <p className="eyebrow">Your circle</p>
         <h1 className="mt-1 text-2xl font-bold">Invite friends, grow together</h1>
-        <p className="mt-1.5 text-sm text-muted">When a friend joins with your link and completes their first qualifying action, you may receive a one-time QUANT points bonus. Rewards apply only to friends you invite directly.</p>
+        <p className="mt-1.5 text-sm text-muted">When a friend joins with your link and completes their first qualifying action, you may receive a one-time QUANT rewards bonus. Rewards apply only to friends you invite directly.</p>
 
         <div className="relative mt-5 rounded-md border border-mint/20 bg-mint/[0.06] p-4">
           <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
@@ -68,7 +68,7 @@ export function FriendsView() {
         {[
           { v: summary ? String(summary.directCount) : "—", l: "Direct" },
           { v: summary ? String(summary.qualifiedCount) : "—", l: "Qualified" },
-          { v: summary ? pts(summary.pointsEarned) : "—", l: "Points earned" },
+          { v: summary ? pts(summary.pointsEarned) : "—", l: "Rewards earned" },
         ].map((s) => (
           <div key={s.l} className="stat text-center">
             <p className="stat-value">{s.v}</p>
@@ -78,7 +78,7 @@ export function FriendsView() {
       </section>
 
       <section className="card p-5">
-        <SectionTitle eyebrow="Direct invites" title="Your points bonus" />
+        <SectionTitle eyebrow="Direct invites" title="Your rewards bonus" />
         {!summary ? (
           <Skeleton className="h-32 w-full" />
         ) : (
@@ -126,7 +126,7 @@ export function FriendsView() {
         {summary && tree.length > 0 ? <p className="text-[11px] text-muted">Names are shown only for people who joined through your link.</p> : null}
       </section>
 
-      <Disclaimer>{summary?.disclaimer ?? "Referral rewards are virtual QUANT points with no cash value. There is no payout, withdrawal or deposit feature."}</Disclaimer>
+      <Disclaimer>{summary?.disclaimer ?? "Referral rewards are virtual QUANT rewards with no cash value. There is no payout, withdrawal or deposit feature."}</Disclaimer>
     </div>
   );
 }

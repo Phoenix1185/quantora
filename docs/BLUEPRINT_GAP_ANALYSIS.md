@@ -13,7 +13,7 @@ Compared against `QUANTORA_AI_Full_Product_Blueprint_v4_MINIMAL_TRADE_DASHBOARD-
 
 ## Critical gaps
 
-The repository is intentionally a points-only product. It does **not** implement the blueprint's real-money requirements:
+The repository is intentionally a reward mode product. It does **not** implement the blueprint's real-money requirements:
 
 1. Asset-aware USDT ledger and treasury-liability accounting.
 2. Isolated HD wallet service, address derivation, chain monitoring, token validation, confirmations, reorg handling, and signed deposit webhooks.

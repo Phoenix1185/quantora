@@ -128,7 +128,7 @@ export default function GiftsPage() {
   };
   return (
     <>
-      <PageHeader eyebrow="Engagement" title="Gifts" sub="Promo codes and campaigns hand out capped points. The daily and welcome gifts are managed in Settings." actions={<button className="admin-btn-primary" onClick={() => setCreating(true)}>New gift</button>} />
+      <PageHeader eyebrow="Engagement" title="Gifts" sub="Promo codes and campaigns hand out capped rewards. The daily and welcome gifts are managed in Settings." actions={<button className="admin-btn-primary" onClick={() => setCreating(true)}>New gift</button>} />
       {msg ? <div className="mb-4"><Alert kind={msg.k}>{msg.t}</Alert></div> : null}
       {error ? <Alert kind="error">{error}</Alert> : loading && !data ? <Loading /> : null}
       {data ? (

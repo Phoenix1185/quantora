@@ -4,7 +4,7 @@ import { useApi } from "@/components/admin/hooks";
 import { Alert, Kpi, Loading, PageHeader, Panel } from "@/components/admin/ui";
 
 interface Check { key: string; area: string; label: string; state: "ready" | "not_configured" | "blocked"; detail: string; required: boolean }
-interface Readiness { mode: "points-only" | "real-money-requested"; canEnableRealMoney: false; checks: Check[] }
+interface Readiness { mode: "reward mode" | "real-money-requested"; canEnableRealMoney: false; checks: Check[] }
 
 const stateLabel = { ready: "Safe", not_configured: "Not configured", blocked: "Blocked" } as const;
 
@@ -18,7 +18,7 @@ export default function ReadinessPage() {
       {data ? (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Kpi label="Current mode" value={data.mode === "points-only" ? "Points-only" : "Requested"} tone="gold" hint="Safe default" />
+            <Kpi label="Current mode" value={data.mode === "reward mode" ? "Reward mode" : "Requested"} tone="gold" hint="Safe default" />
             <Kpi label="Launch gate" value="Disabled" tone="danger" hint="Cannot be enabled by config alone" />
             <Kpi label="Blocked checks" value={String(blocked)} tone={blocked ? "danger" : "mint"} hint="Required before launch" />
           </div>

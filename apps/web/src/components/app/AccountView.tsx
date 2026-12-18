@@ -88,7 +88,7 @@ export function AccountView() {
     }
   }
 
-  const title = view === "home" ? "Your account" : view === "history" ? "Points history" : "Help & support";
+  const title = view === "home" ? "Your account" : view === "history" ? "Balance history" : "Help & support";
 
   return (
     <section className="space-y-4">
@@ -117,9 +117,9 @@ export function AccountView() {
               </div>
             </div>
             <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#347dff] to-[#2048b7] p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/70">Points balance</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/70">Account balance</p>
               <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
-              <p className="mt-1 text-[11px] text-white/70">Virtual points · no cash value</p>
+              <p className="mt-1 text-[11px] text-white/70">Wallet connection pending</p>
             </div>
             <div className="mt-3 rounded-2xl border border-gold/20 bg-gold/[0.06] p-3">
               <div className="flex items-start gap-2">
@@ -139,12 +139,12 @@ export function AccountView() {
           <div className="grid grid-cols-2 gap-2.5">
             <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${pts(profile.balances.main)} pts`} onClick={() => setView("history")} />
             <AccountTile icon={<span className="text-lg font-bold text-gold">◌</span>} label="Frozen" value={`${pts(profile.balances.frozen)} pts`} onClick={() => setView("history")} />
-            {cfg.features.friends ? <AccountTile icon={<IconFriends size={19} className="text-violet" />} label="Referral points" value={referralSummary ? `${pts(referralSummary.pointsEarned)} pts` : "View friends"} detail={`${referralSummary?.directCount ?? profile.referralCount} invited`} onClick={() => go("friends")} /> : null}
-            {cfg.features.farm ? <AccountTile icon={<IconFarm size={19} className="text-mint" />} label="Farm" value="Claim points" onClick={() => go("farm")} /> : null}
-            {cfg.features.tasks ? <AccountTile icon={<IconTasks size={19} className="text-violet" />} label="Tasks" value="Earn points" onClick={() => go("tasks")} /> : null}
-            <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Points history" value="View ledger" onClick={() => setView("history")} />
+            {cfg.features.friends ? <AccountTile icon={<IconFriends size={19} className="text-violet" />} label="Referral rewards" value={referralSummary ? `${pts(referralSummary.pointsEarned)} pts` : "View friends"} detail={`${referralSummary?.directCount ?? profile.referralCount} invited`} onClick={() => go("friends")} /> : null}
+            {cfg.features.farm ? <AccountTile icon={<IconFarm size={19} className="text-mint" />} label="Farm" value="Claim rewards" onClick={() => go("farm")} /> : null}
+            {cfg.features.tasks ? <AccountTile icon={<IconTasks size={19} className="text-violet" />} label="Tasks" value="Earn rewards" onClick={() => go("tasks")} /> : null}
+            <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Balance history" value="View ledger" onClick={() => setView("history")} />
             <AccountTile icon={<IconBot size={19} className="text-mint" />} label="Help & support" value="Message our team" onClick={() => setView("support")} />
-            <AccountTile icon={<IconExternal size={19} className="text-muted" />} label="FAQ & legal" value="How points work" onClick={() => openLink("/legal")} />
+            <AccountTile icon={<IconExternal size={19} className="text-muted" />} label="FAQ & legal" value="How rewards work" onClick={() => openLink("/legal")} />
           </div>
 
           {cfg.features.friends ? <div className="card flex items-center justify-between gap-3 p-4">
@@ -166,7 +166,7 @@ export function AccountView() {
 
       {view === "history" ? (
         <div>
-          <SectionTitle eyebrow="Ledger" title="Every points movement" />
+          <SectionTitle eyebrow="Ledger" title="Every balance movement" />
           {loadingHistory && history.length === 0 ? <Skeleton className="h-32 w-full" /> : null}
           {!loadingHistory && history.length === 0 ? <p className="rounded-md border border-dashed border-white/10 p-5 text-center text-sm text-muted">No movements yet.</p> : null}
           <ul className="divide-y divide-white/[0.05] overflow-hidden rounded-md border border-white/[0.06]">
@@ -211,7 +211,7 @@ export function AccountView() {
               <div className="flex flex-col items-center gap-2 py-10 text-center">
                 <IconBot size={30} className="text-mint" />
                 <p className="text-sm font-medium">Hi {profile.displayName.split(" ")[0]}!</p>
-                <p className="max-w-xs text-xs text-muted">Ask us anything about your points, tasks or account. We never ask for passwords or payment details.</p>
+                <p className="max-w-xs text-xs text-muted">Ask us anything about your rewards, tasks or account. We never ask for passwords or payment details.</p>
               </div>
             ) : null}
             {ticket?.messages.map((m) => (

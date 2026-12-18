@@ -100,7 +100,7 @@ function SubmissionsInner() {
   const counts = data?.counts ?? {};
   return (
     <>
-      <PageHeader eyebrow="Engagement" title="Review queue" sub="Approve to pay the task reward into the member's main points balance. Duplicate proofs (identical files) are flagged and cannot be bulk-approved." />
+      <PageHeader eyebrow="Engagement" title="Review queue" sub="Approve to pay the task reward into the member's main account balance. Duplicate proofs (identical files) are flagged and cannot be bulk-approved." />
       <div className="mb-4 flex flex-wrap gap-2">
         {(["SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "RESUBMISSION_REQUESTED", "EXPIRED"] as const).map((k) => (
           <button key={k} className="rounded-full bg-white/5 px-3 py-1 text-xs text-muted" onClick={() => { setStatus(k); setPage(1); router.replace(`/admin/submissions${qs({ status: k, taskId, userId })}`); }}>

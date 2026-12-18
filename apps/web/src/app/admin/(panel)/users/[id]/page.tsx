@@ -55,7 +55,7 @@ export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data, error, loading, reload } = useApi<Detail>(`/api/admin/users/${id}`);
   const canManage = usePerm("users.manage");
-  const canPoints = usePerm("points.manage");
+  const canPoints = usePerm("users.manage");
   const [tab, setTab] = useState<"history" | "tasks" | "referrals" | "tickets" | "gifts">("history");
   const [modal, setModal] = useState<null | "points" | "status" | "farm">(null);
   const [busy, setBusy] = useState(false);

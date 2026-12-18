@@ -117,7 +117,7 @@ export default function SettingsPage() {
             <Toggle label="Preview trading view enabled" checked={c.trading.enabled} onChange={(b) => up((x) => { x.trading.enabled = b; })} />
             <Toggle label="Preview paused" hint="Stops new preview trades" checked={c.trading.previewPaused} onChange={(b) => up((x) => { x.trading.previewPaused = b; })} />
             <Field label="Virtual index symbols (comma separated, e.g. QNT/PTS)"><input className="admin-input" value={pairs} onChange={(e) => setPairs(e.target.value)} /></Field>
-            <Alert kind="info">The trading view requires a connected execution provider. QUANT points are not a cryptocurrency and no real trading, deposits or withdrawals take place.</Alert>
+            <Alert kind="info">The trading view requires a connected execution provider. QUANT rewards are not a cryptocurrency and no real trading, deposits or withdrawals take place.</Alert>
           </div>
         </Panel>
       </div>

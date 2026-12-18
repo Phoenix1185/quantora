@@ -6,7 +6,7 @@
  *  - a small worker that delivers the notification outbox, processes broadcasts,
  *    expires overdue submissions and alerts staff about new support tickets.
  *
- * Everything is points-only: the bot never asks for deposits, wallets or seed phrases.
+ * Everything is reward mode: the bot never asks for deposits, wallets or seed phrases.
  */
 import http from "node:http";
 import path from "node:path";
@@ -58,7 +58,7 @@ const log = logger;
 const APP_URL = getAppUrl();
 const API_ROOT = (process.env.TELEGRAM_API_ROOT ?? "https://api.telegram.org").replace(/\/+$/, "");
 const TOKEN = getBotToken();
-const DISCLAIMER = "QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview.";
+const DISCLAIMER = "QUANT rewards are virtual in-app rewards. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview.";
 
 if (!TOKEN) {
   console.error(
@@ -108,7 +108,7 @@ async function isAdmin(ctx: Context): Promise<boolean> {
 const FAQ = [
   `<b>QUANTORA FAQ</b>`,
   ``,
-  `<b>What are QUANT points?</b>`,
+  `<b>What are QUANT rewards?</b>`,
   `Virtual in-app points for activity (farming, tasks, gifts, referrals). They have no cash value and cannot be bought, sold, deposited or withdrawn.`,
   ``,
   `<b>How do I earn?</b>`,
@@ -126,7 +126,7 @@ const FAQ = [
 const HELP = [
   `<b>Commands</b>`,
   `/app — open the QUANTORA Mini App`,
-  `/balance — your points balance`,
+  `/balance — your account balance`,
   `/invite — your referral link`,
   `/tasks — open the Tasks tab`,
   `/faq — frequently asked questions`,
@@ -172,7 +172,7 @@ bot.command("app", async (ctx) => {
 
 bot.command("tasks", async (ctx) => {
   await ensureUser(ctx);
-  await ctx.reply("Complete tasks and earn QUANT points:", { reply_markup: { inline_keyboard: [[webAppButton("Open Tasks", `${APP_URL}/?tab=tasks`)]] } });
+  await ctx.reply("Complete tasks and earn QUANT rewards:", { reply_markup: { inline_keyboard: [[webAppButton("Open Tasks", `${APP_URL}/?tab=tasks`)]] } });
 });
 
 async function balanceText(ctx: Context): Promise<string> {
@@ -257,7 +257,7 @@ bot.command("stats", async (ctx) => {
       `<b>QUANTORA stats</b>`,
       ``,
       `Members: <b>${s.users.total}</b> (active 7d: ${s.users.active7d}, new 7d: ${s.users.new7d}, qualified: ${s.users.qualified})`,
-      `Outstanding points: <b>${formatPoints(s.points.outstanding)}</b>`,
+      `Outstanding rewards: <b>${formatPoints(s.points.outstanding)}</b>`,
       `Claims today: ${s.claimsToday.count} (${formatPoints(s.claimsToday.total)} pts)`,
       `Pending reviews: ${s.tasks.pendingSubmissions} · open tickets: ${s.support.openTickets}`,
       `Outbox: ${s.outbox.pending} pending, ${s.outbox.failed} failed, ${s.outbox.dead} dead`,
@@ -404,7 +404,7 @@ async function setProfile(): Promise<void> {
     await bot.api.setMyCommands([
       { command: "start", description: "Open QUANTORA" },
       { command: "app", description: "Open the Mini App" },
-      { command: "balance", description: "My points balance" },
+      { command: "balance", description: "My account balance" },
       { command: "invite", description: "My referral link" },
       { command: "tasks", description: "Open tasks" },
       { command: "faq", description: "Help and FAQ" },

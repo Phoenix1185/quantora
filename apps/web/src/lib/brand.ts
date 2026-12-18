@@ -5,8 +5,8 @@ export const BRAND = {
   "product": "QUANTORA AI Agent",
   "handle": "aiquantora_bot",
   "botUrl": "https://t.me/aiquantora_bot",
-  "tagline": "Farm points with your personal AI agent.",
-  "positioning": "A Telegram-native AI agent companion where you farm QUANT points, complete tasks and grow your circle.",
+  "tagline": "Build rewards with your personal AI agent.",
+  "positioning": "A Telegram-native AI agent companion where you farm QUANT rewards, complete tasks and grow your circle.",
   "colors": {
     "ink": "#081128",
     "deep": "#0D1834",
@@ -31,5 +31,5 @@ export const BRAND = {
     "lg": "22px",
     "pill": "999px"
   },
-  "disclaimer": "QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution."
+  "disclaimer": "QUANT rewards are virtual in-app rewards. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution."
 } as const;

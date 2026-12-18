@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "How points work" };
+export const metadata: Metadata = { title: "How rewards work" };
 
 const SECTIONS = [
   {
-    h: "1. What QUANT points are",
-    p: "QUANT points are free, virtual in-app points. They are a loyalty-style scoreboard for using the app: farming, completing tasks, inviting friends and claiming gifts. They are not money, currency, securities, tokens, crypto-assets or any form of financial instrument. They have no cash value and cannot be exchanged for anything of value outside the app.",
+    h: "1. What QUANT rewards are",
+    p: "QUANT rewards are free, virtual in-app rewards. They are a loyalty-style scoreboard for using the app: farming, completing tasks, inviting friends and claiming gifts. They are not money, currency, securities, tokens, crypto-assets or any form of financial instrument. They have no cash value and cannot be exchanged for anything of value outside the app.",
   },
   {
     h: "2. How you earn points",
@@ -18,7 +18,7 @@ const SECTIONS = [
   },
   {
     h: "4. Fair use and account rules",
-    p: "One person, one account. Multi-accounting, test referral rings, bots, buying/selling accounts, reused or forged proof images, and any attempt to abuse rewards are prohibited. Staff may restrict or suspend accounts that break these rules, and may adjust or remove points earned through abuse. Points may be reset or changed at any time, including if the service changes or ends.",
+    p: "One person, one account. Multi-accounting, test referral rings, bots, buying/selling accounts, reused or forged proof images, and any attempt to abuse rewards are prohibited. Staff may restrict or suspend accounts that break these rules, and may adjust or remove rewards earned through abuse. Points may be reset or changed at any time, including if the service changes or ends.",
   },
   {
     h: "5. Trading views are preview",
@@ -41,7 +41,7 @@ export default function LegalPage() {
         <img src="/brand/svg/logo-mark.svg" alt="" width={28} height={28} /> {BRAND.name}
       </a>
       <p className="eyebrow">Plain language</p>
-      <h1 className="mt-2 text-3xl font-extrabold">How QUANT points work</h1>
+      <h1 className="mt-2 text-3xl font-extrabold">How QUANT rewards work</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted">{BRAND.disclaimer}</p>
       <div className="mt-8 space-y-6">
         {SECTIONS.map((s) => (

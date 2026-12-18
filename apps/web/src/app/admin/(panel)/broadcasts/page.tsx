@@ -113,7 +113,7 @@ function Composer({ draft, onDone, onClose }: { draft: B | null; onDone: (id: st
     }>
       <div className="space-y-3">
         {err ? <Alert kind="error">{err}</Alert> : null}
-        <Alert kind="info">Broadcasts are sent by the bot to members who have started the bot. Plain text and basic markdown (*bold*, _italic_, [link](url)) are supported. Never include promises of cash value or deposits: QUANT points are virtual and have no cash value.</Alert>
+        <Alert kind="info">Broadcasts are sent by the bot to members who have started the bot. Plain text and basic markdown (*bold*, _italic_, [link](url)) are supported. Never include promises of cash value or deposits: QUANT rewards are virtual and have no cash value.</Alert>
         <Field label="Title"><input className="admin-input" value={f.title} onChange={(e) => set("title", e.target.value)} maxLength={120} /></Field>
         <Field label="Message (markdown, up to 3800 characters)"><textarea className="admin-input" rows={7} value={f.content} onChange={(e) => set("content", e.target.value)} maxLength={3800} /></Field>
         <Field label="Image URL (optional)"><input className="admin-input" value={f.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} placeholder="https://…" /></Field>

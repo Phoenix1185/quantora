@@ -28,7 +28,7 @@ export default function TasksPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Engagement" title="Tasks" sub="Members earn QUANT points for completing tasks. Rewards are paid from a capped points budget; no deposits or purchases are involved." actions={canManage ? <Link className="admin-btn-primary" href="/admin/tasks/new">New task</Link> : null} />
+      <PageHeader eyebrow="Engagement" title="Tasks" sub="Members earn QUANT rewards for completing tasks. Rewards are paid from a capped points budget; no deposits or purchases are involved." actions={canManage ? <Link className="admin-btn-primary" href="/admin/tasks/new">New task</Link> : null} />
       <div className="card mb-4 flex flex-wrap gap-3 p-4">
         <form className="flex flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); setPage(1); setApplied(q.trim()); }}>
           <input className="admin-input flex-1" placeholder="Search tasks…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search tasks" />

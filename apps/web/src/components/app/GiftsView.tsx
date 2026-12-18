@@ -36,7 +36,7 @@ export function GiftsView() {
       const r = await fn();
       haptic("success");
       setMainBalance(r.balance);
-      toast(`+${pts(r.points)} QUANT points!`, "success");
+      toast(`+${pts(r.points)} QUANT rewards!`, "success");
       setCode("");
       await load();
       await refresh();
@@ -54,7 +54,7 @@ export function GiftsView() {
         <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-gold/15 blur-3xl" aria-hidden />
         <p className="eyebrow">Rewards</p>
         <h1 className="mt-1 text-2xl font-bold">Gifts and drops</h1>
-        <p className="mt-1.5 text-sm text-muted">Free QUANT points from us, to you. Daily gifts, welcome gifts and promo codes.</p>
+        <p className="mt-1.5 text-sm text-muted">Free QUANT rewards from us, to you. Daily gifts, welcome gifts and promo codes.</p>
       </section>
 
       {err ? <div className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger">{err}</div> : null}

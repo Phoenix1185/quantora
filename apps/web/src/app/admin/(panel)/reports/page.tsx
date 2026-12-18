@@ -17,7 +17,7 @@ export default function ReportsPage() {
   const { data, error, loading } = useApi<Overview>("/api/admin/referrals");
   return (
     <>
-      <PageHeader eyebrow="Overview" title="Reports & referrals" sub="Referral rewards are one level of bonus points per qualified action, capped daily. There is no joining fee, deposit or purchase: only completed tasks and farm claims generate points." actions={<><a className="admin-btn" href="/api/admin/exports/users" download>Users CSV</a><a className="admin-btn" href="/api/admin/exports/ledger" download>Ledger CSV</a></>} />
+      <PageHeader eyebrow="Overview" title="Reports & referrals" sub="Referral rewards are one level of bonus points per qualified action, capped daily. There is no joining fee, deposit or purchase: only completed tasks and farm claims generate rewards." actions={<><a className="admin-btn" href="/api/admin/exports/users" download>Users CSV</a><a className="admin-btn" href="/api/admin/exports/ledger" download>Ledger CSV</a></>} />
       {error ? <Alert kind="error">{error}</Alert> : loading && !data ? <Loading /> : null}
       {data ? (
         <>
@@ -53,7 +53,7 @@ export default function ReportsPage() {
               )}
             </Panel>
           </div>
-          <p className="mt-4 text-xs text-muted">Exports are filtered from the ledger service. QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn.</p>
+          <p className="mt-4 text-xs text-muted">Exports are filtered from the ledger service. QUANT rewards are virtual in-app rewards. They have no cash value and cannot be bought, sold, deposited or withdrawn.</p>
         </>
       ) : null}
     </>
