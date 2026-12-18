@@ -1,0 +1,25 @@
+# HTTPS reverse proxy for the QUANTORA web app.
+# DOMAIN is supplied by docker compose (from .env). Example: DOMAIN=app.example.com
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Optional: webhook mode for the bot. Set WEBHOOK_URL=https://DOMAIN/tg/webhook and
+	# WEBHOOK_SECRET in .env, publish bot port 8081 on the compose network, then uncomment:
+	# handle_path /tg/* {
+	# 	reverse_proxy bot:8081
+	# }
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

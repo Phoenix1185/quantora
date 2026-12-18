@@ -1,0 +1,28 @@
+{
+  "name": "@quantora/web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ../../scripts/sync-brand.mjs && next dev -H 0.0.0.0 -p ${PORT:-3000}",
+    "build": "node ../../scripts/sync-brand.mjs && next build",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@quantora/brand": "workspace:*",
+    "@quantora/core": "workspace:*",
+    "next": "15.5.31",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.7.1",
+    "postcss": "8.5.35",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3"
+  }
+}

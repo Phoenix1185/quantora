@@ -1,0 +1,132 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { api, pts, timeAgo } from "@/lib/client";
+import { haptic, tg } from "@/lib/telegram";
+import type { ReferralSummary, ReferralTree } from "@/lib/types";
+import { Avatar, CopyButton, Disclaimer, EmptyState, IconCheck, IconFriends, SectionTitle, Skeleton, useToast } from "./ui";
+
+export function FriendsView() {
+  const [summary, setSummary] = useState<ReferralSummary | null>(null);
+  const [tree, setTree] = useState<ReferralTree[]>([]);
+  const [err, setErr] = useState<string | null>(null);
+  const toast = useToast();
+
+  const load = useCallback(async () => {
+    try {
+      const r = await api<{ summary: ReferralSummary; tree: ReferralTree[] }>("/api/me/referrals");
+      setSummary(r.summary);
+      setTree(r.tree);
+      setErr(null);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not load your circle");
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  function share() {
+    if (!summary) return;
+    haptic("tap");
+    const text = `Join me on QUANTORA AI Agent and farm QUANT points with your own AI agent. Free, no purchase needed.`;
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(summary.referralLink)}&text=${encodeURIComponent(text)}`;
+    const w = tg();
+    if (w) w.openTelegramLink(shareUrl);
+    else window.open(shareUrl, "_blank", "noopener,noreferrer");
+    toast("Pick a friend to share with", "info");
+  }
+
+  return (
+    <div className="space-y-5">
+      <section className="card relative overflow-hidden p-5">
+        <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-violet/20 blur-3xl" aria-hidden />
+        <p className="eyebrow">Your circle</p>
+        <h1 className="mt-1 text-2xl font-bold">Invite friends, grow together</h1>
+        <p className="mt-1.5 text-sm text-muted">When a friend opens QUANTORA with your link and becomes active, you earn a small points bonus. Up to five levels. No money, ever.</p>
+
+        <div className="relative mt-5 rounded-md border border-mint/20 bg-mint/[0.06] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
+          <p className="mt-1 truncate text-sm font-medium">{summary?.referralLink ?? "Loading…"}</p>
+          <div className="mt-3 flex gap-2">
+            <button className="btn-primary btn-sm flex-1" onClick={share} disabled={!summary}>
+              <IconFriends size={16} /> Share invite
+            </button>
+            <CopyButton text={summary?.referralLink ?? ""} label="Copy link" />
+          </div>
+          {summary ? (
+            <p className="mt-2.5 text-[11px] text-muted">
+              Code: <span className="font-semibold text-mint">{summary.referralCode}</span>
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      {err ? <div className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger">{err}</div> : null}
+
+      <section className="grid grid-cols-3 gap-2">
+        {[
+          { v: summary ? String(summary.directCount) : "—", l: "Direct" },
+          { v: summary ? String(summary.qualifiedCount) : "—", l: "Qualified" },
+          { v: summary ? pts(summary.pointsEarned) : "—", l: "Points earned" },
+        ].map((s) => (
+          <div key={s.l} className="stat text-center">
+            <p className="stat-value">{s.v}</p>
+            <p className="stat-label">{s.l}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="card p-5">
+        <SectionTitle eyebrow="Levels" title="Bonus structure" />
+        {!summary ? (
+          <Skeleton className="h-32 w-full" />
+        ) : (
+          <ol className="space-y-2">
+            {summary.levels.map((l) => (
+              <li key={l.level} className="flex items-center gap-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet/20 font-display text-sm font-bold text-[#c4b1ff]">{l.level}</span>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">Level {l.level}</p>
+                  <p className="text-[11px] text-muted">{l.count} member{l.count === 1 ? "" : "s"} · {l.qualified} qualified</p>
+                </div>
+                <span className="chip-mint">+{l.points} pts</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className="mt-3 text-[11px] leading-relaxed text-muted">Bonuses are paid once per friend, when they first earn points in the app. It's a thank-you for inviting, not an income opportunity.</p>
+      </section>
+
+      <section>
+        <SectionTitle eyebrow="Network" title="Your circle" />
+        {tree.length === 0 && summary ? <EmptyState icon={<IconFriends size={30} />} title="No friends yet" body="Share your link to start building your circle." /> : null}
+        {tree.map((lvl) => (
+          <div key={lvl.level} className="mb-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Level {lvl.level}</p>
+            <ul className="space-y-2">
+              {lvl.members.map((m) => (
+                <li key={m.id} className="flex items-center gap-3 rounded-md border border-white/[0.06] bg-surface/60 px-3 py-2.5">
+                  <Avatar name={m.name} size={34} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{m.name}</p>
+                    <p className="text-[11px] text-muted">{m.username ? `@${m.username} · ` : ""}joined {timeAgo(m.joinedAt)}</p>
+                  </div>
+                  {m.qualified ? (
+                    <span className="chip-mint"><IconCheck size={12} /> Active</span>
+                  ) : (
+                    <span className="chip">Pending</span>
+                  )}
+                  <span className="w-16 text-right text-sm font-semibold tabular-nums text-mint">+{pts(m.points)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {summary && tree.length > 0 ? <p className="text-[11px] text-muted">Names are shown only for people who joined through your link.</p> : null}
+      </section>
+
+      <Disclaimer>{summary?.disclaimer ?? "Referral rewards are virtual QUANT points with no cash value. There is no payout, withdrawal or deposit feature."}</Disclaimer>
+    </div>
+  );
+}

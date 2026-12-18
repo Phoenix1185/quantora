@@ -1,0 +1,25 @@
+{
+  "name": "quantora",
+  "private": true,
+  "version": "1.0.0",
+  "description": "QUANTORA AI Agent — points-only Telegram Mini App, bot and admin control centre.",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:generate": "pnpm --filter @quantora/core db:generate",
+    "db:migrate": "pnpm --filter @quantora/core db:migrate",
+    "db:seed": "pnpm --filter @quantora/core db:seed",
+    "db:reset": "pnpm --filter @quantora/core db:reset",
+    "sync:brand": "node scripts/sync-brand.mjs",
+    "dev:web": "pnpm --filter @quantora/web dev",
+    "dev:bot": "pnpm --filter @quantora/bot dev",
+    "build": "pnpm --filter @quantora/web build",
+    "start:web": "pnpm --filter @quantora/web start",
+    "start:bot": "pnpm --filter @quantora/bot start",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @quantora/core test",
+    "brand:render": "node scripts/render-brand.mjs"
+  }
+}

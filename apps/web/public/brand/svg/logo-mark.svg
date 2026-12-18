@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="QUANTORA mark">
+  <defs>
+    <linearGradient id="qg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35F2B3"/>
+      <stop offset="1" stop-color="#0FA97A"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="128" rx="112" ry="50" fill="none" stroke="#8B5CF6" stroke-width="5" opacity="0.75" transform="rotate(-28 128 128)"/>
+  <circle cx="222" cy="62" r="9" fill="#8B5CF6"/>
+  <circle cx="128" cy="128" r="68" fill="none" stroke="#EAF0FA" stroke-width="22"/>
+  <circle cx="128" cy="128" r="17" fill="url(#qg)"/>
+  <path d="M164 164 L200 200" stroke="url(#qg)" stroke-width="22" stroke-linecap="round"/>
+</svg>

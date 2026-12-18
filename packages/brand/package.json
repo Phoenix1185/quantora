@@ -1,0 +1,21 @@
+{
+  "name": "@quantora/brand",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QUANTORA brand tokens, fonts and artwork. Single source of truth for every surface.",
+  "type": "module",
+  "files": [
+    "tokens.json",
+    "tokens.css",
+    "fonts",
+    "assets"
+  ],
+  "exports": {
+    "./tokens.json": "./tokens.json",
+    "./tokens.css": "./tokens.css",
+    "./assets/*": "./assets/*"
+  },
+  "scripts": {
+    "render": "node ../../scripts/render-brand.mjs"
+  }
+}

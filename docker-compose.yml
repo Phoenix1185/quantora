@@ -1,0 +1,91 @@
+# QUANTORA — Postgres + web + bot + Caddy (automatic HTTPS).
+#
+#   1. cp .env.example .env   and fill in the values (see docs/AWS_DEPLOYMENT.md)
+#   2. docker compose up -d --build
+#
+# Caddy obtains a Let's Encrypt certificate for DOMAIN, so DNS must point at this server
+# and ports 80/443 must be open. The bot runs in long-polling mode (no inbound port needed).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quantora
+      POSTGRES_USER: quantora
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quantora -d quantora"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # not exposed to the internet
+
+  web:
+    build: .
+    image: quantora:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://quantora:${DB_PASSWORD}@db:5432/quantora
+      UPLOAD_DIR: /data/uploads
+      COOKIE_SECURE: "true"
+      DEMO_MODE: "false"
+      PORT: "3000"
+    command: >
+      sh -c "pnpm --filter @quantora/core db:migrate &&
+             pnpm --filter @quantora/core db:seed &&
+             pnpm --filter @quantora/web start"
+    volumes:
+      - web_uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    expose:
+      - "3000"
+
+  bot:
+    image: quantora:latest
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://quantora:${DB_PASSWORD}@db:5432/quantora
+      COOKIE_SECURE: "true"
+      DEMO_MODE: "false"
+    command: ["pnpm", "--filter", "@quantora/bot", "start"]
+    depends_on:
+      web:
+        condition: service_healthy
+    # long polling: no ports to publish. For webhook mode, set WEBHOOK_URL/WEBHOOK_SECRET and
+    # expose BOT_PORT, see docs/AWS_DEPLOYMENT.md.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  web_uploads:
+  caddy_data:
+  caddy_config:

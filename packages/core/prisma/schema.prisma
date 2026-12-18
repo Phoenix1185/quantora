@@ -1,0 +1,506 @@
+// QUANTORA AI Agent — points-only schema.
+// QUANT points are virtual, have no cash value and can never be bought, sold,
+// deposited or withdrawn. There is no wallet, no deposit address and no payout
+// code anywhere in this project by design.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+}
+
+enum AccountKind {
+  MAIN
+  FROZEN
+  MINT
+}
+
+enum LedgerKind {
+  WELCOME_GIFT
+  DAILY_GIFT
+  PROMO_GIFT
+  CAMPAIGN_GIFT
+  FARM_CLAIM
+  TASK_REWARD
+  REFERRAL_REWARD
+  ADMIN_CREDIT
+  ADMIN_DEBIT
+  ADMIN_FREEZE
+  ADMIN_UNFREEZE
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RESUBMISSION_REQUESTED
+  EXPIRED
+}
+
+enum TaskCategory {
+  TELEGRAM
+  SOCIAL
+  WEBSITE
+  APP
+  CUSTOM
+}
+
+enum TaskVerification {
+  AUTO_CHANNEL
+  VISIT_LINK
+  PROOF
+  MANUAL
+}
+
+enum GiftKind {
+  WELCOME
+  DAILY
+  PROMO
+  CAMPAIGN
+}
+
+enum BroadcastStatus {
+  DRAFT
+  SCHEDULED
+  QUEUED
+  SENDING
+  PAUSED
+  SENT
+  CANCELLED
+  FAILED
+}
+
+enum RecipientStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  BLOCKED
+}
+
+enum OutboxKind {
+  WELCOME
+  FARM
+  TASK_APPROVED
+  TASK_REJECTED
+  TASK_SUBMITTED
+  GIFT
+  REFERRAL
+  SECURITY
+  SUPPORT_REPLY
+  SYSTEM
+}
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+  DEAD
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  TASK_MANAGER
+  MARKETING
+  SUPPORT
+  ANALYST
+}
+
+enum TicketStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  telegramId          BigInt    @unique
+  username            String?
+  firstName           String?
+  lastName            String?
+  languageCode        String    @default("en")
+  photoUrl            String?
+  isDemo              Boolean   @default(false)
+  status              UserStatus @default(ACTIVE)
+  statusReason        String?
+  referralCode        String    @unique
+  referrerId          String?
+  referrer            User?     @relation("Referrer", fields: [referrerId], references: [id], onDelete: SetNull)
+  referrals           User[]    @relation("Referrer")
+  directReferralCount Int       @default(0)
+  qualifiedAt         DateTime?
+  welcomeGiftAt       DateTime?
+  lastSeenAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  accounts            Account[]
+  farm                FarmState?
+  farmClaims          FarmClaim[]
+  refLinksOut         Referral[]             @relation("RefReferrer")
+  refLinksIn          Referral[]             @relation("RefReferred")
+  submissions         TaskSubmission[]
+  giftClaims          GiftClaim[]
+  outbox              OutboxMessage[]
+  tickets             SupportTicket[]
+  supportMessages     SupportMessage[]
+  broadcastRecipients BroadcastRecipient[]
+
+  @@index([createdAt])
+  @@index([referrerId])
+  @@index([status])
+  @@index([qualifiedAt])
+}
+
+model Account {
+  id        String      @id @default(cuid())
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id])
+  kind      AccountKind
+  systemKey String?     @unique
+  balance   BigInt      @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  postings  LedgerPosting[]
+
+  @@unique([userId, kind])
+}
+
+model LedgerTx {
+  id             String          @id @default(cuid())
+  kind           LedgerKind
+  idempotencyKey String          @unique
+  memo           String?
+  actorId        String?
+  refType        String?
+  refId          String?
+  createdAt      DateTime        @default(now())
+  postings       LedgerPosting[]
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
+}
+
+model LedgerPosting {
+  id           String   @id @default(cuid())
+  txId         String
+  tx           LedgerTx @relation(fields: [txId], references: [id])
+  accountId    String
+  account      Account  @relation(fields: [accountId], references: [id])
+  delta        BigInt
+  balanceAfter BigInt
+  createdAt    DateTime @default(now())
+
+  @@index([accountId, createdAt])
+  @@index([txId])
+}
+
+model FarmState {
+  userId          String     @id
+  user            User       @relation(fields: [userId], references: [id])
+  rateMilliPerHour BigInt    @default(2000)
+  accruedAt       DateTime   @default(now())
+  carryMilli      BigInt     @default(0)
+  lastClaimAt     DateTime?
+  totalClaimed    BigInt     @default(0)
+  claimCount      Int        @default(0)
+  paused          Boolean    @default(false)
+  pausedReason    String?
+  updatedAt       DateTime   @updatedAt
+}
+
+model FarmClaim {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id])
+  amount           BigInt
+  rateMilliPerHour BigInt
+  periodStart      DateTime
+  periodEnd        DateTime
+  txId             String   @unique
+  createdAt        DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Referral {
+  id         String    @id @default(cuid())
+  referrerId String
+  referrer   User      @relation("RefReferrer", fields: [referrerId], references: [id])
+  referredId String
+  referred   User      @relation("RefReferred", fields: [referredId], references: [id])
+  level      Int
+  points     BigInt    @default(0)
+  rewardedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([referrerId, referredId])
+  @@index([referredId])
+  @@index([referrerId, level])
+}
+
+model Task {
+  id                 String           @id @default(cuid())
+  title              String
+  description        String
+  instructions       String?
+  category           TaskCategory
+  verification       TaskVerification
+  destinationUrl     String?
+  chatId             String?
+  chatLabel          String?
+  reward             BigInt
+  totalSlots         Int?
+  approvedCount      Int              @default(0)
+  budget             BigInt?
+  awardedPoints      BigInt           @default(0)
+  perUserLimit       Int              @default(1)
+  startsAt           DateTime?
+  endsAt             DateTime?
+  isCompulsory       Boolean          @default(false)
+  isActive           Boolean          @default(true)
+  isArchived         Boolean          @default(false)
+  sortOrder          Int              @default(0)
+  createdById        String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  submissions        TaskSubmission[]
+
+  @@index([isActive, isArchived, sortOrder])
+}
+
+model TaskSubmission {
+  id                String           @id @default(cuid())
+  taskId            String
+  task              Task             @relation(fields: [taskId], references: [id])
+  userId            String
+  user              User             @relation(fields: [userId], references: [id])
+  status            SubmissionStatus @default(SUBMITTED)
+  attempt           Int              @default(1)
+  accountIdentifier String?
+  note              String?
+  proofPath         String?
+  proofMime         String?
+  proofSize         Int?
+  proofHash         String?
+  duplicateProof    Boolean          @default(false)
+  visitStartedAt    DateTime?
+  reviewNote        String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  ledgerTxId        String?          @unique
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([taskId, userId, attempt])
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([proofHash])
+}
+
+model GiftCampaign {
+  id            String      @id @default(cuid())
+  title         String
+  description   String?
+  kind          GiftKind
+  reward        BigInt
+  code          String?     @unique
+  startsAt      DateTime?
+  endsAt        DateTime?
+  totalBudget   BigInt?
+  claimedPoints BigInt      @default(0)
+  claimedCount  Int         @default(0)
+  perUserLimit  Int         @default(1)
+  isActive      Boolean     @default(true)
+  isSystem      Boolean     @default(false)
+  createdById   String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  claims        GiftClaim[]
+
+  @@index([kind, isActive])
+}
+
+model GiftClaim {
+  id         String       @id @default(cuid())
+  campaignId String
+  campaign   GiftCampaign @relation(fields: [campaignId], references: [id])
+  userId     String
+  user       User         @relation(fields: [userId], references: [id])
+  points     BigInt
+  dayKey     String       @default("once")
+  txId       String       @unique
+  createdAt  DateTime     @default(now())
+
+  @@unique([campaignId, userId, dayKey])
+  @@index([userId, createdAt])
+}
+
+model Broadcast {
+  id           String              @id @default(cuid())
+  title        String
+  content      String
+  buttons      Json?
+  imageUrl     String?
+  audience     Json
+  status       BroadcastStatus     @default(DRAFT)
+  scheduledAt  DateTime?
+  targetCount  Int                 @default(0)
+  sentCount    Int                 @default(0)
+  failedCount  Int                 @default(0)
+  blockedCount Int                 @default(0)
+  createdById  String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  recipients   BroadcastRecipient[]
+
+  @@index([status, scheduledAt])
+}
+
+model BroadcastRecipient {
+  id          String          @id @default(cuid())
+  broadcastId String
+  broadcast   Broadcast       @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id])
+  status      RecipientStatus @default(PENDING)
+  error       String?
+  attempts    Int             @default(0)
+  sentAt      DateTime?
+  createdAt   DateTime        @default(now())
+
+  @@unique([broadcastId, userId])
+  @@index([broadcastId, status])
+}
+
+model OutboxMessage {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id])
+  kind        OutboxKind
+  payload     Json
+  status      OutboxStatus @default(PENDING)
+  attempts    Int          @default(0)
+  lastError   String?
+  dedupeKey   String?      @unique
+  availableAt DateTime     @default(now())
+  sentAt      DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([status, availableAt])
+  @@index([userId, createdAt])
+}
+
+model AdminUser {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         AdminRole     @default(SUPPORT)
+  isActive     Boolean       @default(true)
+  telegramId   BigInt?
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  sessions     AdminSession[]
+  auditLogs    AuditLog[]    @relation("Actor")
+
+  @@index([isActive])
+}
+
+model AdminSession {
+  id        String     @id @default(cuid())
+  adminId   String
+  admin     AdminUser  @relation(fields: [adminId], references: [id])
+  expiresAt DateTime
+  revokedAt DateTime?
+  ip        String?
+  userAgent String?
+  createdAt DateTime   @default(now())
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id           String     @id @default(cuid())
+  actorType    String
+  actorId      String?
+  actorLabel   String?
+  actorAdminId String?
+  actorAdmin   AdminUser? @relation("Actor", fields: [actorAdminId], references: [id])
+  action       String
+  entityType   String
+  entityId     String?
+  before       Json?
+  after        Json?
+  ip           String?
+  createdAt    DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([action])
+}
+
+model SupportTicket {
+  id            String           @id @default(cuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id])
+  subject       String
+  status        TicketStatus     @default(OPEN)
+  priority      TicketPriority   @default(NORMAL)
+  assignedToId  String?
+  lastMessageAt DateTime         @default(now())
+  alertedAt     DateTime?
+  createdAt     DateTime         @default(now())
+  messages      SupportMessage[]
+
+  @@index([status, lastMessageAt])
+}
+
+model SupportMessage {
+  id        String       @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id])
+  adminId   String?
+  body      String
+  fromUser  Boolean
+  createdAt DateTime     @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+model AppSetting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}
+
+model TelegramNonce {
+  id        String   @id @default(cuid())
+  hash      String   @unique
+  createdAt DateTime @default(now())
+}
