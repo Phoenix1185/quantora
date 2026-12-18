@@ -2,7 +2,7 @@
 
 A **points-only** Telegram platform: a Mini App (Next.js), a Telegram bot, and a staff control centre, all backed by one Postgres database and one append-only points ledger. The supplied real-money blueprint is not yet a live-money implementation; see [the gap analysis](docs/BLUEPRINT_GAP_ANALYSIS.md).
 
-QUANT points are virtual in-app points. They have **no cash value** and cannot be bought, sold, deposited or withdrawn. Trading views are simulated. There are no deposits, withdrawals, pay-to-join or referral fees, by design.
+QUANT points are virtual in-app points. They have **no cash value** and cannot be bought, sold, deposited or withdrawn. Trading views are preview. There are no deposits, withdrawals, pay-to-join or referral fees, by design.
 
 ![QUANTORA](packages/brand/assets/png/banner.png)
 
@@ -10,7 +10,7 @@ QUANT points are virtual in-app points. They have **no cash value** and cannot b
 
 | Part | Path | Description |
 | --- | --- | --- |
-| Mini App | `apps/web` | Telegram WebApp (Farm, Tasks, Gifts, Friends, simulated Trade view, Account, support chat). Next.js 15 App Router, Tailwind, mobile-first dark UI built from the brand tokens. |
+| Mini App | `apps/web` | Telegram WebApp (Farm, Tasks, Gifts, Friends, preview Trade view, Account, support chat). Next.js 15 App Router, Tailwind, mobile-first dark UI built from the brand tokens. |
 | Control centre | `apps/web/src/app/admin` | Staff dashboard: users, ledger actions, tasks & review queue with proof previews, gifts, broadcasts, support inbox, reports, audit log, settings, staff roles, health/ledger reconciliation. |
 | Bot | `apps/bot` | Grammy bot (`/start`, `/app`, `/balance`, `/invite`, `/tasks`, `/faq`, `/support`, staff `/stats`) plus the worker that delivers the notification outbox, broadcasts, expires overdue submissions and alerts staff. |
 | Core | `packages/core` | Domain services: double-entry ledger (append-only, DB triggers), farm, tasks and verification, gifts, referrals, broadcasts, support, settings, audit, Telegram helpers, Prisma schema + migrations, seed. |
@@ -35,10 +35,10 @@ Mini App sign-in requires a valid Telegram bot token and launch from Telegram so
 
 ### Bot development without a real token
 
-`apps/bot/scripts/fake-telegram.mjs` is a local Bot API test stub used by integration checks:
+`apps/bot/scripts/test-telegram.mjs` is a local Bot API test stub used by integration checks:
 
 ```bash
-FAKE_UPDATES_FILE=/tmp/updates.json node apps/bot/scripts/fake-telegram.mjs
+TEST_UPDATES_FILE=/tmp/updates.json node apps/bot/scripts/test-telegram.mjs
 BOT_TOKEN=1:test TELEGRAM_API_ROOT=http://127.0.0.1:8099 pnpm --filter @quantora/bot start
 ```
 

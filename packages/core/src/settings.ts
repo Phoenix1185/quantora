@@ -39,7 +39,7 @@ export const configSchema = z.object({
   trading: z
     .object({
       enabled: z.boolean().default(true),
-      simulationPaused: z.boolean().default(false),
+      previewPaused: z.boolean().default(false),
       pairs: z
         .array(z.string().regex(/^[A-Z0-9]{2,10}\/[A-Z0-9]{2,10}$/))
         .min(1)

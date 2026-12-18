@@ -5,7 +5,7 @@ import { postLedger } from "./ledger";
 import { enqueueNotification, botUrl } from "./outbox";
 import { writeAudit } from "./audit";
 import { generateReferralCode, normalizeReferralCode, truncate, displayName, utcDayKey } from "./utils";
-import { agentProfile } from "./simulation";
+import { agentProfile } from "./market-preview";
 import { lifetimeEarned, getBalances } from "./ledger";
 import { BRAND } from "./generated/brand";
 

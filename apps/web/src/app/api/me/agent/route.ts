@@ -1,11 +1,11 @@
-import { defaultPairs, isChartPeriod, priceSeries, simulatedPortfolio, getConfig, agentProfile, lifetimeEarned } from "@quantora/core";
+import { defaultPairs, isChartPeriod, priceSeries, previewPortfolio, getConfig, agentProfile, lifetimeEarned } from "@quantora/core";
 import { badRequest } from "@quantora/core";
 import { json, userRoute } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Simulated market views. Deterministic per user + 6h slot; never touches points. */
+/** Preview market views. Deterministic per user + 6h slot; never touches points. */
 export const GET = userRoute(async (userId, req) => {
   const cfg = await getConfig();
   if (!cfg.trading.enabled || !cfg.features.trade) return json({ enabled: false });
@@ -22,7 +22,7 @@ export const GET = userRoute(async (userId, req) => {
     pairs,
     period,
     chart: priceSeries(pair, period),
-    portfolio: simulatedPortfolio(userId, pairs),
+    portfolio: previewPortfolio(userId, pairs),
     agent: agentProfile(earned),
   });
 }, { limit: 90 });

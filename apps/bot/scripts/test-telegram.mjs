@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * Minimal fake Telegram Bot API server for local development and CI.
+ * Minimal test Telegram Bot API server for local development and CI.
  *
- *   FAKE_PORT=8099 FAKE_UPDATES_FILE=/tmp/updates.json FAKE_LOG=/tmp/tg-out.jsonl \
- *   node apps/bot/scripts/fake-telegram.mjs
+ *   TEST_PORT=8099 TEST_UPDATES_FILE=/tmp/updates.json TEST_LOG=/tmp/tg-out.jsonl \
+ *   node apps/bot/scripts/test-telegram.mjs
  *
  * Then run the bot with TELEGRAM_API_ROOT=http://127.0.0.1:8099.
- * Every outbound call is appended to FAKE_LOG as one JSON line.
- * `getUpdates` serves the updates in FAKE_UPDATES_FILE (an array of Update objects)
+ * Every outbound call is appended to TEST_LOG as one JSON line.
+ * `getUpdates` serves the updates in TEST_UPDATES_FILE (an array of Update objects)
  * once each, in order, respecting the `offset` parameter.
  */
 import http from "node:http";
 import { readFileSync, appendFileSync, writeFileSync } from "node:fs";
 
-const PORT = Number(process.env.FAKE_PORT ?? 8099);
-const UPDATES_FILE = process.env.FAKE_UPDATES_FILE ?? "/tmp/fake-updates.json";
-const LOG = process.env.FAKE_LOG ?? "/tmp/fake-telegram.jsonl";
+const PORT = Number(process.env.TEST_PORT ?? 8099);
+const UPDATES_FILE = process.env.TEST_UPDATES_FILE ?? "/tmp/test-updates.json";
+const LOG = process.env.TEST_LOG ?? "/tmp/test-telegram.jsonl";
 writeFileSync(LOG, "");
 
 let served = 0;
@@ -74,4 +74,4 @@ const server = http.createServer(async (req, res) => {
   return json(res, 200, { ok: true, result: true });
 });
 
-server.listen(PORT, () => console.log(`fake telegram api on http://127.0.0.1:${PORT} (log: ${LOG})`));
+server.listen(PORT, () => console.log(`test telegram api on http://127.0.0.1:${PORT} (log: ${LOG})`));

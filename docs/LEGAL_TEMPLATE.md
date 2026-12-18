@@ -14,7 +14,7 @@ These are starter drafts for a **points-only** engagement platform. QUANT points
 
 **5. Referrals.** Referral bonuses are optional, capped and paid only for qualifying activity. There is no fee, purchase or payment to join or to invite anyone. Multi-level referral rewards are limited as described in the app and do not require recruiting or any financial contribution.
 
-**6. Simulated trading.** The trading view is a simulation using virtual points for illustration only. It is **not** real trading, investment advice or a brokerage service. No real assets are bought, sold or held.
+**6. Preview trading.** The trading view is a preview using virtual points for illustration only. It is **not** real trading, investment advice or a brokerage service. No real assets are bought, sold or held.
 
 **7. Acceptable use.** No abuse, harassment, spam, fraud, circumvention of limits, or attempts to access other users' data.
 
@@ -48,10 +48,10 @@ These are starter drafts for a **points-only** engagement platform. QUANT points
 2. Points are earned by: farm claims (capped per day), approved tasks, gifts/promo codes (budgeted) and capped referral bonuses for qualified activity.
 3. We may set daily caps, rate limits and anti-abuse rules; rewards may be reversed if obtained fraudulently or in breach of the Terms.
 4. There is no purchase, deposit, stake or pay-to-join requirement anywhere in the Service. Anyone offering to buy/sell points for money is not authorised by us.
-5. Trading views are simulated and do not represent real market performance.
+5. Trading views are preview and do not represent real market performance.
 6. We may suspend the Service for maintenance, or end it with reasonable notice; unspent points have no value.
 7. Complaints about points decisions: use the in-app Support chat. Decisions are final within the limits of applicable law.
 
 ## Disclaimer to display in-app (already included)
 
-> QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are simulated and are not real trading.
+> QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution.

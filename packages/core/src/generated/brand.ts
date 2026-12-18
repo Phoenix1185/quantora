@@ -31,7 +31,7 @@ export const BRAND = {
     "lg": "22px",
     "pill": "999px"
   },
-  "disclaimer": "QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are simulated and are not real trading."
+  "disclaimer": "QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution."
 } as const;
 export type Brand = typeof BRAND;
 export const BRAND_COLORS = BRAND.colors;

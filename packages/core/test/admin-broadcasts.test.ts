@@ -10,7 +10,7 @@ import { AppError } from "../src/errors";
 import type { TelegramApi, ChatMemberStatus } from "../src/telegram/api";
 import { TelegramApiError } from "../src/telegram/api";
 
-function fakeApi(opts: { block?: Set<string>; fail?: Set<string> } = {}) {
+function testApi(opts: { block?: Set<string>; fail?: Set<string> } = {}) {
   const sent: { chatId: string; text: string; buttons?: unknown }[] = [];
   const api: TelegramApi = {
     async sendMessage(chatId, text, o) {
@@ -90,7 +90,7 @@ describe("broadcasts", () => {
     await createBroadcast(adminActor, { title: "Hello", content: "**Welcome** to QUANTORA", buttons: [{ text: "Open", url: "https://example.com" }], audience: { segments: ["all"] }, action: "send_now" });
     const claimed = await claimNextBroadcast();
     expect(claimed).not.toBeNull();
-    const { api, sent } = fakeApi({ block: new Set([String(b.telegramId)]), fail: new Set([String(c.telegramId)]) });
+    const { api, sent } = testApi({ block: new Set([String(b.telegramId)]), fail: new Set([String(c.telegramId)]) });
     await processBroadcast(claimed!.id, api, { batchSize: 5 });
     expect(sent.length).toBe(1);
     expect(sent[0].chatId).toBe(String(a.telegramId));

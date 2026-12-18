@@ -11,7 +11,7 @@ interface Cfg {
   referrals: { enabled: boolean; levels: number[]; dailyCapPoints: number };
   gifts: { enabled: boolean; dailyGiftPoints: number; dailyGiftRequiresCompulsoryTasks: boolean; promoEnabled: boolean };
   tasks: { enabled: boolean; submissionsPerDayPerUser: number };
-  trading: { enabled: boolean; simulationPaused: boolean; pairs: string[] };
+  trading: { enabled: boolean; previewPaused: boolean; pairs: string[] };
   features: { farm: boolean; tasks: boolean; friends: boolean; gifts: boolean; trade: boolean };
   maintenance: { enabled: boolean; message: string };
 }
@@ -68,7 +68,7 @@ export default function SettingsPage() {
         <Panel title="Features" sub="Switch off parts of the app for everyone">
           <div className="space-y-2">
             {(["farm", "tasks", "friends", "gifts", "trade"] as const).map((k) => (
-              <Toggle key={k} label={{ farm: "Farm (passive points)", tasks: "Tasks", friends: "Friends & referrals", gifts: "Gifts", trade: "Simulated trading view" }[k]} checked={c.features[k]} onChange={(b) => up((x) => { x.features[k] = b; })} />
+              <Toggle key={k} label={{ farm: "Farm (passive points)", tasks: "Tasks", friends: "Friends & referrals", gifts: "Gifts", trade: "Preview trading view" }[k]} checked={c.features[k]} onChange={(b) => up((x) => { x.features[k] = b; })} />
             ))}
           </div>
         </Panel>
@@ -112,12 +112,12 @@ export default function SettingsPage() {
             <NumField label="Daily gift points" value={c.gifts.dailyGiftPoints} min={0} max={10000} onChange={(v) => up((x) => { x.gifts.dailyGiftPoints = v; })} />
           </div>
         </Panel>
-        <Panel title="Simulated trading">
+        <Panel title="Preview trading">
           <div className="space-y-3">
-            <Toggle label="Simulated trading view enabled" checked={c.trading.enabled} onChange={(b) => up((x) => { x.trading.enabled = b; })} />
-            <Toggle label="Simulation paused" hint="Stops new simulated trades" checked={c.trading.simulationPaused} onChange={(b) => up((x) => { x.trading.simulationPaused = b; })} />
+            <Toggle label="Preview trading view enabled" checked={c.trading.enabled} onChange={(b) => up((x) => { x.trading.enabled = b; })} />
+            <Toggle label="Preview paused" hint="Stops new preview trades" checked={c.trading.previewPaused} onChange={(b) => up((x) => { x.trading.previewPaused = b; })} />
             <Field label="Virtual index symbols (comma separated, e.g. QNT/PTS)"><input className="admin-input" value={pairs} onChange={(e) => setPairs(e.target.value)} /></Field>
-            <Alert kind="info">The trading view is illustrative only. QUANT points are not a cryptocurrency and no real trading, deposits or withdrawals take place.</Alert>
+            <Alert kind="info">The trading view requires a connected execution provider. QUANT points are not a cryptocurrency and no real trading, deposits or withdrawals take place.</Alert>
           </div>
         </Panel>
       </div>

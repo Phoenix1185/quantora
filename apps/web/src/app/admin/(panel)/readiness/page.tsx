@@ -35,7 +35,7 @@ export default function ReadinessPage() {
               ))}
             </div>
           </Panel>
-          <Alert kind="info">The current simulator and points ledger remain available. Do not describe points as USDT, show simulated P&amp;L as live performance, or accept wallet addresses until the required integrations and reviews are complete.</Alert>
+          <Alert kind="info">The current market preview and points ledger remain available. Do not describe points as USDT, show preview P&amp;L as live performance, or accept wallet addresses until the required integrations and reviews are complete.</Alert>
         </>
       ) : null}
     </>

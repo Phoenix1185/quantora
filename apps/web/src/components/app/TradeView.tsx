@@ -35,7 +35,7 @@ function CandleChart({ candles, up = true }: { candles: Candle[]; up?: boolean }
   const upColor = "#C4FF3D";
   const downColor = "#FF5D7A";
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full select-none" role="img" aria-label="Simulated price chart">
+    <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full select-none" role="img" aria-label="Preview price chart">
       <defs>
         <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor={upColor} stopOpacity="0.18" />
@@ -106,9 +106,9 @@ export function TradeView() {
     return (
       <div className="space-y-5">
         <div className="card p-5">
-          <p className="eyebrow">Simulator</p>
+          <p className="eyebrow">Market preview</p>
           <h1 className="mt-1 text-2xl font-bold">Market view</h1>
-          <p className="mt-2 text-sm text-muted">The market simulator is turned off right now.</p>
+          <p className="mt-2 text-sm text-muted">The market preview is turned off right now.</p>
         </div>
         <Disclaimer />
       </div>
@@ -129,7 +129,7 @@ export function TradeView() {
             <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-base font-semibold">QUANT</span></p>
             <p className="mt-1 text-xs text-white/70">Virtual points · no cash value</p>
           </div>
-          <span className="rounded-full border border-white/15 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white">● Simulated</span>
+          <span className="rounded-full border border-white/15 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white">● Preview</span>
         </div>
         <div className="relative mt-5 grid grid-cols-2 gap-2">
           <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
@@ -137,7 +137,7 @@ export function TradeView() {
             <p className="mt-1 text-lg font-bold tabular-nums">{data?.portfolio.totalTrades ?? "—"}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
-            <p className="text-[10px] uppercase tracking-wider text-white/65">Simulated hit rate</p>
+            <p className="text-[10px] uppercase tracking-wider text-white/65">Preview hit rate</p>
             <p className="mt-1 text-lg font-bold tabular-nums">{data ? `${data.portfolio.winRate}%` : "—"}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
@@ -160,7 +160,7 @@ export function TradeView() {
 
       <section className="card p-5">
         <div className="flex items-center justify-between">
-          <p className="eyebrow">Simulated market</p>
+          <p className="eyebrow">Preview market</p>
           <span className="chip-gold">Paper trading</span>
         </div>
         <div className="mt-3 flex items-end justify-between gap-3">
@@ -196,7 +196,7 @@ export function TradeView() {
           <CandleChart candles={data?.chart.candles ?? []} up={up} />
         </div>
         <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
-          <IconInfo size={12} /> {data?.chart.disclaimer ?? "Simulated data. Not real trading."}
+          <IconInfo size={12} /> {data?.chart.disclaimer ?? "Preview data. Not real trading."}
         </p>
       </section>
 
@@ -246,7 +246,7 @@ export function TradeView() {
           </span>
           <div>
             <h2 className="font-semibold">{data?.agent.name ?? "Scout"} agent</h2>
-            <p className="mt-1 text-sm text-muted">Your agent's market views are simulated to explore ideas. It never trades real funds and never touches your QUANT points.</p>
+            <p className="mt-1 text-sm text-muted">Your agent's market views are preview to explore ideas. It never trades real funds and never touches your QUANT points.</p>
           </div>
         </div>
         <div className="mt-4 flex items-center gap-2 rounded-md border border-gold/20 bg-gold/[0.06] p-3 text-xs text-gold">

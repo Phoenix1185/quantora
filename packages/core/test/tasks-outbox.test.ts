@@ -20,7 +20,7 @@ import { resetDb, makeUser, adminActor, mainBalance } from "./helpers";
 import type { TelegramApi, ChatMemberStatus } from "../src/telegram/api";
 import { TelegramApiError } from "../src/telegram/api";
 
-function fakeApi(status: ChatMemberStatus | "error") {
+function testApi(status: ChatMemberStatus | "error") {
   const calls: { chatId: string; userId: bigint }[] = [];
   const api: TelegramApi = {
     async sendMessage() {
@@ -186,11 +186,11 @@ describe("AUTO_CHANNEL tasks", () => {
     const u = await makeUser(13);
     const t = await createTask(adminActor, { ...base, verification: "AUTO_CHANNEL", chatId: "@aiquantora_official" });
 
-    setTelegramApiForTests(fakeApi("left").api);
+    setTelegramApiForTests(testApi("left").api);
     await expect(submitTask(u.id, t.id, {})).rejects.toThrow(/join the channel/i);
     expect(await mainBalance(u.id)).toBe(50n);
 
-    const { api, calls } = fakeApi("member");
+    const { api, calls } = testApi("member");
     const r = await submitTask(u.id, t.id, {}, { telegram: api });
     expect(r.autoApproved).toBe(true);
     expect(r.submission.status).toBe("APPROVED");
@@ -202,7 +202,7 @@ describe("AUTO_CHANNEL tasks", () => {
   it("surfaces Telegram outages as a retryable error without creating a submission", async () => {
     const u = await makeUser(14);
     const t = await createTask(adminActor, { ...base, verification: "AUTO_CHANNEL", chatId: "@aiquantora_official" });
-    await expect(submitTask(u.id, t.id, {}, { telegram: fakeApi("error").api })).rejects.toThrow(/try again later/i);
+    await expect(submitTask(u.id, t.id, {}, { telegram: testApi("error").api })).rejects.toThrow(/try again later/i);
     expect(await prisma.taskSubmission.count()).toBe(0);
   });
 });

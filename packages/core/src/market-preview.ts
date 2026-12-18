@@ -1,10 +1,10 @@
 /**
- * Deterministic simulation data for the Trade screen.
- * Everything produced here is simulated data. It is never connected to an
+ * Deterministic preview data for the Trade screen.
+ * Everything produced here is preview data. It is never connected to an
  * exchange, and every response is labelled as such.
  */
-export const SIMULATION_DISCLAIMER =
-  "Simulated market data only. This is not real trading, not an investment product and not a promise of earnings.";
+export const PREVIEW_DISCLAIMER =
+  "Preview market data only. This is not connected to live execution, not an investment product and not a promise of earnings.";
 
 export const AGENT_TIERS = [
   { level: 1, name: "Scout", min: 0n },
@@ -21,7 +21,7 @@ export interface AgentProfile {
   nextThreshold: bigint | null;
   progressToNext: number;
   activeBots: number;
-  status: "ACTIVE" | "SIMULATED";
+  status: "ACTIVE" | "PREVIEW";
 }
 
 export function agentProfile(lifetimePoints: bigint): AgentProfile {
@@ -41,7 +41,7 @@ export function agentProfile(lifetimePoints: bigint): AgentProfile {
     nextThreshold: next ? next.min : null,
     progressToNext: Math.max(0, Math.min(100, progress)),
     activeBots: Math.min(5, tier.level),
-    status: "SIMULATED",
+    status: "PREVIEW",
   };
 }
 
@@ -101,7 +101,7 @@ export interface PriceSeries {
   high: number;
   low: number;
   volume: number;
-  simulated: true;
+  preview: true;
   disclaimer: string;
   updatedAt: string;
 }
@@ -137,13 +137,13 @@ export function priceSeries(pair: string, period: ChartPeriod, now: Date = new D
     high: Math.max(...highs),
     low: Math.min(...lows),
     volume: Math.round(rand() * 9_000_000) + 100_000,
-    simulated: true,
-    disclaimer: SIMULATION_DISCLAIMER,
+    preview: true,
+    disclaimer: PREVIEW_DISCLAIMER,
     updatedAt: new Date(slot * spec.stepMs).toISOString(),
   };
 }
 
-export interface SimulatedOrder {
+export interface PreviewOrder {
   id: string;
   pair: string;
   side: "BUY" | "SELL";
@@ -154,20 +154,20 @@ export interface SimulatedOrder {
   openedAt: string;
 }
 
-export interface SimulatedPortfolio {
-  orders: SimulatedOrder[];
+export interface PreviewPortfolio {
+  orders: PreviewOrder[];
   realizedPnl: number;
   winRate: number;
   totalTrades: number;
-  simulated: true;
+  preview: true;
   disclaimer: string;
 }
 
-export function simulatedPortfolio(userId: string, pairs: string[], now: Date = new Date()): SimulatedPortfolio {
+export function previewPortfolio(userId: string, pairs: string[], now: Date = new Date()): PreviewPortfolio {
   const daySlot = Math.floor(now.getTime() / (6 * 3_600_000));
   const rand = mulberry32(hashSeed(`${userId}|${daySlot}`));
   const count = 4 + Math.floor(rand() * 4);
-  const orders: SimulatedOrder[] = [];
+  const orders: PreviewOrder[] = [];
   let wins = 0;
   let realized = 0;
   for (let i = 0; i < count; i++) {
@@ -193,8 +193,8 @@ export function simulatedPortfolio(userId: string, pairs: string[], now: Date = 
     realizedPnl: Math.round(realized * 100) / 100,
     winRate: Math.round((wins / count) * 1000) / 10,
     totalTrades: count,
-    simulated: true,
-    disclaimer: SIMULATION_DISCLAIMER,
+    preview: true,
+    disclaimer: PREVIEW_DISCLAIMER,
   };
 }
 

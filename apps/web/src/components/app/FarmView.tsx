@@ -96,7 +96,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <span className="chip-violet">Lv {profile.agent.level} · {profile.agent.name}</span>
-            <span className={profile.agent.status === "ACTIVE" ? "chip-mint" : "chip-gold"}>{profile.agent.status === "ACTIVE" ? "Agent online" : "Simulated"}</span>
+            <span className={profile.agent.status === "ACTIVE" ? "chip-mint" : "chip-gold"}>{profile.agent.status === "ACTIVE" ? "Agent online" : "Preview"}</span>
           </div>
         </div>
         <div className="relative mt-5">

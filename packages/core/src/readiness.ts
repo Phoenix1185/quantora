@@ -60,7 +60,7 @@ export function getProductionReadiness(): {
       area: "trading",
       label: "Live exchange or broker execution",
       state: has("TRADING_PROVIDER") && has("TRADING_API_SECRET_REF") ? "not_configured" : "blocked",
-      detail: "The current Trade tab is explicitly simulated; it has no live market-data or order/fill provider integration.",
+      detail: "The current Trade tab is explicitly preview; it has no live market-data or order/fill provider integration.",
       required: true,
     },
     {

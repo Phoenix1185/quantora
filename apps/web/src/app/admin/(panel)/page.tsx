@@ -139,7 +139,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-6 card p-4 text-xs text-muted">
-        <Tag value="POINTS-ONLY" /> QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are simulated and are not real trading.
+        <Tag value="POINTS-ONLY" /> QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution.
       </div>
     </>
   );

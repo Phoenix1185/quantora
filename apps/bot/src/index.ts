@@ -58,7 +58,7 @@ const log = logger;
 const APP_URL = getAppUrl();
 const API_ROOT = (process.env.TELEGRAM_API_ROOT ?? "https://api.telegram.org").replace(/\/+$/, "");
 const TOKEN = getBotToken();
-const DISCLAIMER = "QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are simulated.";
+const DISCLAIMER = "QUANT points are virtual in-app points. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview.";
 
 if (!TOKEN) {
   console.error(
@@ -118,7 +118,7 @@ const FAQ = [
   `• <b>Friends</b>: invite people; you earn a capped bonus when they qualify (first claim or approved task). No joining fee, no purchases.`,
   ``,
   `<b>Is trading real?</b>`,
-  `No. The trading view is a simulation with virtual points and is not real trading.`,
+  `No. The trading view is a preview with virtual points and is not connected to live execution.`,
   ``,
   `<b>Need help?</b> Send /support followed by your question, or write any message to this chat.`,
 ].join("\n");

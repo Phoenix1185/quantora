@@ -8,7 +8,7 @@ export interface AgentProfile {
   nextThreshold: Pts | null;
   progressToNext: number;
   activeBots: number;
-  status: "ACTIVE" | "SIMULATED";
+  status: "ACTIVE" | "PREVIEW";
 }
 
 export interface Profile {
@@ -175,8 +175,8 @@ export interface AgentData {
   enabled: boolean;
   pairs: string[];
   period: string;
-  chart: { pair: string; period: string; candles: Candle[]; last: number; changePct: number; high: number; low: number; volume: number; simulated: true; disclaimer: string };
-  portfolio: { orders: { id: string; pair: string; side: "BUY" | "SELL"; amount: number; entry: number; pnl: number; status: string; openedAt: string }[]; realizedPnl: number; winRate: number; totalTrades: number; simulated: true; disclaimer: string };
+  chart: { pair: string; period: string; candles: Candle[]; last: number; changePct: number; high: number; low: number; volume: number; preview: true; disclaimer: string };
+  portfolio: { orders: { id: string; pair: string; side: "BUY" | "SELL"; amount: number; entry: number; pnl: number; status: string; openedAt: string }[]; realizedPnl: number; winRate: number; totalTrades: number; preview: true; disclaimer: string };
   agent: AgentProfile;
 }
 

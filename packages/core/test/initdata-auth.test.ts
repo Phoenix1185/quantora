@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildInitDataForTests, validateInitData } from "../src/telegram/initData";
 import { prisma } from "../src/db";
 import { createAdminSession, hasPermission, hashPassword, loginAdmin, passwordProblem, signUserSession, verifyAdminSession, verifyUserSession, revokeAdminSession } from "../src/auth";
-import { agentProfile, priceSeries, simulatedPortfolio } from "../src/simulation";
+import { agentProfile, priceSeries, previewPortfolio } from "../src/market-preview";
 import { markdownToTelegramHtml } from "../src/format";
 import { resetDb, makeAdmin } from "./helpers";
 

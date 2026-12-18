@@ -9,7 +9,7 @@ Compared against `QUANTORA_AI_Full_Product_Blueprint_v4_MINIMAL_TRADE_DASHBOARD-
 - Mobile-first navigation for Trade, Friends, Farm, Gifts, Tasks, and Account.
 - Append-only, double-entry **points** ledger with idempotency and reconciliation.
 - Farm claims, gifts, task submissions/proof review, referrals, admin roles, audit logs, support, and reports.
-- Simulated trading UI with an explicit disclaimer that no real orders are placed.
+- Preview trading UI with an explicit disclaimer that no real orders are placed.
 
 ## Critical gaps
 
