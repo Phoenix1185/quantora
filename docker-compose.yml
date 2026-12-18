@@ -32,7 +32,6 @@ services:
       DATABASE_URL: postgresql://quantora:${DB_PASSWORD}@db:5432/quantora
       UPLOAD_DIR: /data/uploads
       COOKIE_SECURE: "true"
-      DEMO_MODE: "false"
       PORT: "3000"
     command: >
       sh -c "pnpm --filter @quantora/core db:migrate &&
@@ -61,7 +60,6 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://quantora:${DB_PASSWORD}@db:5432/quantora
       COOKIE_SECURE: "true"
-      DEMO_MODE: "false"
     command: ["pnpm", "--filter", "@quantora/bot", "start"]
     depends_on:
       web:

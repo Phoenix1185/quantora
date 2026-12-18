@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="QUANTORA mark mono">
-  <circle cx="128" cy="128" r="68" fill="none" stroke="#05080F" stroke-width="22"/>
-  <circle cx="128" cy="128" r="17" fill="#05080F"/>
-  <path d="M164 164 L200 200" stroke="#05080F" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="68" fill="none" stroke="#081128" stroke-width="22"/>
+  <circle cx="128" cy="128" r="17" fill="#081128"/>
+  <path d="M164 164 L200 200" stroke="#081128" stroke-width="22" stroke-linecap="round"/>
 </svg>

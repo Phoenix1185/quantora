@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, fmtDate, pts, timeAgo } from "@/lib/client";
 import { openLink } from "@/lib/telegram";
 import type { HistoryEntry, SupportTicket } from "@/lib/types";
 import { useApp } from "./appContext";
-import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconSend, SectionTitle, Sheet, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
+import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
 
 const KIND_LABEL: Record<string, string> = {
   WELCOME_GIFT: "Welcome gift",
@@ -21,21 +21,18 @@ const KIND_LABEL: Record<string, string> = {
   ADMIN_UNFREEZE: "Unfrozen",
 };
 
-export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { profile, go } = useApp();
+export function AccountView() {
+  const { profile, cfg, go } = useApp();
   const toast = useToast();
   const [view, setView] = useState<"home" | "history" | "support">("home");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [ticket, setTicket] = useState<SupportTicket | null | undefined>(undefined);
+  const [referralSummary, setReferralSummary] = useState<{ pointsEarned: string; directCount: number } | null>(null);
   const [msg, setMsg] = useState("");
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) setView("home");
-  }, [open]);
 
   const loadHistory = useCallback(async (next?: string) => {
     setLoadingHistory(true);
@@ -60,13 +57,21 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   }, []);
 
   useEffect(() => {
-    if (open && view === "history" && history.length === 0) void loadHistory();
-    if (open && view === "support") void loadSupport();
-  }, [open, view, history.length, loadHistory, loadSupport]);
+    if (view === "history" && history.length === 0) void loadHistory();
+    if (view === "support") void loadSupport();
+  }, [view, history.length, loadHistory, loadSupport]);
 
   useEffect(() => {
     if (view === "support") endRef.current?.scrollIntoView({ block: "end" });
   }, [ticket, view]);
+
+  useEffect(() => {
+    let alive = true;
+    void api<{ summary: { pointsEarned: string; directCount: number } }>("/api/me/referrals")
+      .then((r) => { if (alive) setReferralSummary(r.summary); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
 
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
@@ -86,7 +91,11 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   const title = view === "home" ? "Your account" : view === "history" ? "Points history" : "Help & support";
 
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
+    <section className="space-y-4">
+      <div className="mb-1">
+        <p className="eyebrow">Member profile</p>
+        <h1 className="mt-1 text-2xl font-bold">{title}</h1>
+      </div>
       {view !== "home" ? (
         <button className="mb-3 text-xs font-medium text-mint" onClick={() => setView("home")}>
           ← Back
@@ -95,72 +104,48 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
 
       {view === "home" ? (
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <Avatar src={profile.photoUrl} name={profile.displayName} size={56} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{profile.displayName}</p>
-              <p className="truncate text-xs text-muted">
-                {profile.username ? `@${profile.username}` : `ID ${profile.telegramId}`}
-                {profile.isDemo ? " · demo account" : ""}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                <StatusBadge status={profile.status} />
-                <span className="chip-violet">Lv {profile.agent.level} · {profile.agent.name}</span>
+          <div className="card overflow-hidden p-4">
+            <div className="flex items-center gap-3">
+              <Avatar src={profile.photoUrl} name={profile.displayName} size={52} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{profile.displayName}</p>
+                <p className="truncate text-xs text-muted">{profile.username ? `@${profile.username}` : `ID ${profile.telegramId}`}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <StatusBadge status={profile.status} />
+                  <span className="chip-violet">Lv {profile.agent.level} · {profile.agent.name}</span>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div className="stat">
-              <p className="stat-value text-lg">{pts(profile.balances.main)}</p>
-              <p className="stat-label">Available</p>
-            </div>
-            <div className="stat">
-              <p className="stat-value text-lg">{pts(profile.balances.frozen)}</p>
-              <p className="stat-label">Frozen</p>
-            </div>
-            <div className="stat">
-              <p className="stat-value text-lg">{pts(profile.lifetimeEarned)}</p>
-              <p className="stat-label">Lifetime earned</p>
+            <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#347dff] to-[#2048b7] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/70">Points balance</p>
+              <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
+              <p className="mt-1 text-[11px] text-white/70">Virtual points · no cash value</p>
             </div>
           </div>
 
-          <div className="rounded-md border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
-            <p className="mt-1 truncate text-sm">{profile.referralLink}</p>
-            <div className="mt-2 flex gap-2">
-              <CopyButton text={profile.referralLink} label="Copy" />
-              <button
-                className="btn-ghost btn-sm"
-                onClick={() => {
-                  onClose();
-                  go("friends");
-                }}
-              >
-                {profile.referralCount} invited · view circle
-              </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${pts(profile.balances.main)} pts`} onClick={() => setView("history")} />
+            <AccountTile icon={<span className="text-lg font-bold text-gold">◌</span>} label="Frozen" value={`${pts(profile.balances.frozen)} pts`} onClick={() => setView("history")} />
+            {cfg.features.friends ? <AccountTile icon={<IconFriends size={19} className="text-violet" />} label="Referral points" value={referralSummary ? `${pts(referralSummary.pointsEarned)} pts` : "View friends"} detail={`${referralSummary?.directCount ?? profile.referralCount} invited`} onClick={() => go("friends")} /> : null}
+            {cfg.features.farm ? <AccountTile icon={<IconFarm size={19} className="text-mint" />} label="Farm" value="Claim points" onClick={() => go("farm")} /> : null}
+            {cfg.features.tasks ? <AccountTile icon={<IconTasks size={19} className="text-violet" />} label="Tasks" value="Earn points" onClick={() => go("tasks")} /> : null}
+            <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Points history" value="View ledger" onClick={() => setView("history")} />
+            <AccountTile icon={<IconBot size={19} className="text-mint" />} label="Help & support" value="Message our team" onClick={() => setView("support")} />
+            <AccountTile icon={<IconExternal size={19} className="text-muted" />} label="FAQ & legal" value="How points work" onClick={() => openLink("/legal")} />
+          </div>
+
+          {cfg.features.friends ? <div className="card flex items-center justify-between gap-3 p-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
+              <p className="mt-1 truncate text-sm">{profile.referralLink}</p>
             </div>
-          </div>
+            <CopyButton text={profile.referralLink} label="Copy" />
+          </div> : null}
 
-          <div className="divide-y divide-white/[0.06] overflow-hidden rounded-md border border-white/[0.06]">
-            <Row label="Points history" onClick={() => setView("history")} />
-            <Row label="Help & support" onClick={() => setView("support")} />
-            <Row label="Open bot chat" onClick={() => openLink(`https://t.me/${profile.botUsername}`)} external />
-            <Row label="How points work & legal" onClick={() => openLink("/legal")} external />
-            <Row label="Member since" value={fmtDate(profile.createdAt, false)} />
+          <div className="flex items-center justify-between px-1 text-xs text-muted">
+            <span>Member since {fmtDate(profile.createdAt, false)}</span>
+            <button className="hover:text-text" onClick={() => openLink(`https://t.me/${profile.botUsername}`)}>Open bot chat ↗</button>
           </div>
-
-          {profile.isDemo ? (
-            <button
-              className="btn-ghost w-full"
-              onClick={async () => {
-                await api("/api/auth/logout", { method: "POST" }).catch(() => null);
-                window.location.reload();
-              }}
-            >
-              Exit demo account
-            </button>
-          ) : null}
 
           <Disclaimer />
         </div>
@@ -242,21 +227,22 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
           </p>
         </div>
       ) : null}
-    </Sheet>
+    </section>
   );
 }
 
-function Row({ label, value, onClick, external }: { label: string; value?: string; onClick?: () => void; external?: boolean }) {
-  const content = (
-    <>
-      <span className="text-sm">{label}</span>
-      {value ? <span className="text-sm text-muted">{value}</span> : external ? <IconExternal size={15} className="text-muted" /> : <span className="text-muted">›</span>}
-    </>
-  );
-  if (!onClick) return <div className="flex items-center justify-between px-4 py-3.5">{content}</div>;
+function AccountTile({ icon, label, value, detail, onClick }: { icon: ReactNode; label: string; value: string; detail?: string; onClick: () => void }) {
   return (
-    <button className="flex w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-white/[0.03]" onClick={onClick}>
-      {content}
+    <button className="card flex min-h-[112px] flex-col items-start justify-between p-3.5 text-left transition hover:border-white/15 hover:bg-white/[0.045]" onClick={onClick}>
+      <div className="flex w-full items-center justify-between">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.06]">{icon}</span>
+        <IconExternal size={14} className="text-muted/70" />
+      </div>
+      <div className="mt-3 w-full">
+        <p className="text-xs font-medium text-muted">{label}</p>
+        <p className="mt-0.5 truncate text-sm font-semibold">{value}</p>
+        {detail ? <p className="mt-0.5 text-[10px] text-muted">{detail}</p> : null}
+      </div>
     </button>
   );
 }

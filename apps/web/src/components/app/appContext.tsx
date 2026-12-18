@@ -13,7 +13,7 @@ interface AppState {
   go: (tab: TabId) => void;
 }
 
-export type TabId = "farm" | "tasks" | "trade" | "friends" | "gifts";
+export type TabId = "trade" | "friends" | "farm" | "gifts" | "account" | "tasks";
 
 const Ctx = createContext<AppState | null>(null);
 

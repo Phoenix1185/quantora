@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, fmtDate } from "@/lib/client";
+import { api, fmtDate, pts } from "@/lib/client";
 import type { AgentData, Candle } from "@/lib/types";
 import { useApp } from "./appContext";
-import { Disclaimer, IconBot, IconInfo, IconLock, SectionTitle, Skeleton, useToast } from "./ui";
+import { Disclaimer, IconBot, IconFarm, IconInfo, IconLock, IconTasks, SectionTitle, Skeleton, useToast } from "./ui";
 
 const PERIODS = ["1H", "24H", "7D", "30D"] as const;
 
@@ -32,7 +32,7 @@ function CandleChart({ candles, up = true }: { candles: Candle[]; up?: boolean }
   }, [candles]);
 
   if (!geo) return <div className="skeleton h-[220px] w-full" />;
-  const upColor = "#35F2B3";
+  const upColor = "#C4FF3D";
   const downColor = "#FF5D7A";
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full select-none" role="img" aria-label="Simulated price chart">
@@ -53,18 +53,18 @@ function CandleChart({ candles, up = true }: { candles: Candle[]; up?: boolean }
       ))}
       {geo.bars.length > 3 ? (
         <>
-          <text x={pad.l} y={h - 6} fill="#93A1BE" fontSize="10">
+          <text x={pad.l} y={h - 6} fill="#A4B1D0" fontSize="10">
             {new Date(geo.bars[0].t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
           </text>
-          <text x={w - pad.r} y={h - 6} textAnchor="end" fill="#93A1BE" fontSize="10">
+          <text x={w - pad.r} y={h - 6} textAnchor="end" fill="#A4B1D0" fontSize="10">
             {new Date(geo.bars[geo.bars.length - 1].t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
           </text>
         </>
       ) : null}
-      <text x={pad.l + 4} y={pad.t + 10} fill="#93A1BE" fontSize="10">
+      <text x={pad.l + 4} y={pad.t + 10} fill="#A4B1D0" fontSize="10">
         {geo.hi.toLocaleString(undefined, { maximumFractionDigits: 2 })}
       </text>
-      <text x={pad.l + 4} y={pad.t + geo.ih - 2} fill="#93A1BE" fontSize="10">
+      <text x={pad.l + 4} y={pad.t + geo.ih - 2} fill="#A4B1D0" fontSize="10">
         {geo.lo.toLocaleString(undefined, { maximumFractionDigits: 2 })}
       </text>
     </svg>
@@ -72,7 +72,7 @@ function CandleChart({ candles, up = true }: { candles: Candle[]; up?: boolean }
 }
 
 export function TradeView() {
-  const { cfg } = useApp();
+  const { cfg, profile, go } = useApp();
   const toast = useToast();
   const [data, setData] = useState<AgentData | null>(null);
   const [pair, setPair] = useState<string>("");
@@ -121,10 +121,47 @@ export function TradeView() {
 
   return (
     <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-br from-[#347dff] via-[#2864ec] to-[#2048b7] p-5 shadow-[0_18px_50px_-24px_rgba(37,99,235,0.8)]">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10 blur-3xl" aria-hidden />
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">Total balance</p>
+            <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-base font-semibold">QUANT</span></p>
+            <p className="mt-1 text-xs text-white/70">Virtual points · no cash value</p>
+          </div>
+          <span className="rounded-full border border-white/15 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white">● Simulated</span>
+        </div>
+        <div className="relative mt-5 grid grid-cols-2 gap-2">
+          <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
+            <p className="text-[10px] uppercase tracking-wider text-white/65">Paper trades</p>
+            <p className="mt-1 text-lg font-bold tabular-nums">{data?.portfolio.totalTrades ?? "—"}</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
+            <p className="text-[10px] uppercase tracking-wider text-white/65">Simulated hit rate</p>
+            <p className="mt-1 text-lg font-bold tabular-nums">{data ? `${data.portfolio.winRate}%` : "—"}</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
+            <p className="text-[10px] uppercase tracking-wider text-white/65">Agent level</p>
+            <p className="mt-1 text-lg font-bold">Lv {profile.agent.level} · {profile.agent.name}</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
+            <p className="text-[10px] uppercase tracking-wider text-white/65">Trading mode</p>
+            <p className="mt-1 text-lg font-bold">Paper only</p>
+          </div>
+        </div>
+      </section>
+
+      {cfg.features.farm || cfg.features.tasks ? (
+        <div className={`grid gap-2.5 ${cfg.features.farm && cfg.features.tasks ? "grid-cols-2" : "grid-cols-1"}`}>
+          {cfg.features.farm ? <button className="btn-primary rounded-2xl py-3.5" onClick={() => go("farm")}><IconFarm size={18} /> Claim points</button> : null}
+          {cfg.features.tasks ? <button className="btn-ghost rounded-2xl py-3.5" onClick={() => go("tasks")}><IconTasks size={18} /> Earn from tasks</button> : null}
+        </div>
+      ) : null}
+
       <section className="card p-5">
         <div className="flex items-center justify-between">
           <p className="eyebrow">Simulated market</p>
-          <span className="chip-gold">Demo data</span>
+          <span className="chip-gold">Paper trading</span>
         </div>
         <div className="mt-3 flex items-end justify-between gap-3">
           <div>
@@ -171,7 +208,7 @@ export function TradeView() {
               {pnl >= 0 ? "+" : ""}
               {pnl.toFixed(2)}
             </p>
-            <p className="stat-label">Paper P&L</p>
+            <p className="stat-label">Paper P&amp;L · index units</p>
           </div>
           <div className="stat">
             <p className="stat-value text-base">{data?.portfolio.winRate ?? 0}%</p>
@@ -204,7 +241,7 @@ export function TradeView() {
 
       <section className="card p-5">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-violet/15 text-[#c4b1ff]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-violet/15 text-[#b9d4ff]">
             <IconBot size={22} />
           </span>
           <div>

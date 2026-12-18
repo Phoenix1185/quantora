@@ -6,22 +6,22 @@ import { api, ApiError, pts } from "@/lib/client";
 import { tg } from "@/lib/telegram";
 import type { AppConfigPublic, Profile } from "@/lib/types";
 import { AppProvider, useApp, type TabId } from "./appContext";
-import { AccountSheet } from "./AccountView";
+import { AccountView } from "./AccountView";
 import { FarmView } from "./FarmView";
 import { FriendsView } from "./FriendsView";
 import { GiftsView } from "./GiftsView";
 import { Landing } from "./Landing";
 import { TasksView } from "./TasksView";
 import { TradeView } from "./TradeView";
-import { Avatar, IconBot, IconFarm, IconFriends, IconGift, IconInfo, IconTasks, IconTrade, Skeleton, useToast } from "./ui";
+import { Avatar, IconBot, IconFarm, IconFriends, IconGift, IconInfo, IconTrade, IconUser, Skeleton, useToast } from "./ui";
 
 type Tab = TabId;
-const TABS: { id: Tab; label: string; icon: typeof IconFarm; feature: keyof AppConfigPublic["features"] }[] = [
-  { id: "farm", label: "Farm", icon: IconFarm, feature: "farm" },
-  { id: "tasks", label: "Tasks", icon: IconTasks, feature: "tasks" },
+const TABS: { id: Tab; label: string; icon: typeof IconFarm; feature?: keyof AppConfigPublic["features"] }[] = [
   { id: "trade", label: "Trade", icon: IconTrade, feature: "trade" },
   { id: "friends", label: "Friends", icon: IconFriends, feature: "friends" },
+  { id: "farm", label: "Farm", icon: IconFarm, feature: "farm" },
   { id: "gifts", label: "Gifts", icon: IconGift, feature: "gifts" },
+  { id: "account", label: "Account", icon: IconUser },
 ];
 
 export function AppShell() {
@@ -134,7 +134,7 @@ export function AppShell() {
   }
 
   if (state === "anon" || !profile) {
-    return <Landing demoMode={cfg.demoMode} botUsername={cfg.brand.botUsername} onReady={() => setNonce((n) => n + 1)} />;
+    return <Landing botUsername={cfg.brand.botUsername} />;
   }
 
   return (
@@ -147,8 +147,7 @@ export function AppShell() {
 function Shell() {
   const { profile, cfg } = useApp();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("farm");
-  const [account, setAccount] = useState(false);
+  const [tab, setTab] = useState<Tab>("trade");
 
   useEffect(() => {
     const saved = localStorage.getItem("q_tab") as Tab | null;
@@ -169,8 +168,8 @@ function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.status]);
 
-  const tabs = TABS.filter((t) => cfg.features[t.feature]);
-  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id ?? "farm";
+  const tabs = TABS.filter((t) => !t.feature || cfg.features[t.feature]);
+  const current = tabs.some((t) => t.id === tab) || (tab === "tasks" && cfg.features.tasks) ? tab : tabs.find((t) => t.id === "trade")?.id ?? tabs[0]?.id ?? "account";
   const maintenance = cfg.maintenance.enabled;
 
   return (
@@ -179,16 +178,18 @@ function Shell() {
         <div className="flex items-center gap-3">
           <img src="/brand/svg/logo-mark.svg" alt={BRAND.name} width={34} height={34} className="h-[34px] w-[34px]" />
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-sm font-semibold">{BRAND.name}</p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-mint">AI Agent</p>
-          </div>
-          {profile.isDemo ? <span className="chip-gold">Demo</span> : null}
-          <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-right">
-            <p className="font-display text-sm font-bold tabular-nums text-mint" aria-label="Balance">
-              {pts(profile.balances.main)} <span className="text-[10px] font-semibold text-muted">QUANT</span>
+            <p className="truncate text-sm font-semibold">{profile.displayName}</p>
+            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-mint">
+              <span className="h-1.5 w-1.5 rounded-full bg-mint" /> {profile.username ? `@${profile.username}` : "QUANTORA member"}
             </p>
           </div>
-          <button onClick={() => setAccount(true)} className="rounded-full" aria-label="Account and history">
+          <span className="chip-violet">★ Level {profile.agent.level}</span>
+          <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-right">
+            <p className="font-display text-sm font-bold tabular-nums text-mint" aria-label="Balance">
+              {pts(profile.balances.total)} <span className="text-[10px] font-semibold text-muted">PTS</span>
+            </p>
+          </div>
+          <button onClick={() => setTab("account")} className="rounded-full" aria-label="Account and history">
             <Avatar src={profile.photoUrl} name={profile.displayName} size={36} />
           </button>
         </div>
@@ -213,14 +214,15 @@ function Shell() {
         {current === "trade" ? <TradeView /> : null}
         {current === "friends" ? <FriendsView /> : null}
         {current === "gifts" ? <GiftsView /> : null}
+        {current === "account" ? <AccountView /> : null}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl border-t border-white/[0.06] bg-deep/90 px-2 pb-[var(--safe-bottom)] backdrop-blur-xl" aria-label="Main navigation">
-        <div className="flex">
+      <nav className="fixed inset-x-0 bottom-[calc(10px+var(--safe-bottom))] z-30 mx-auto w-[calc(100%-24px)] max-w-xl rounded-full border border-white/[0.08] bg-deep/95 px-2 py-1.5 shadow-2xl backdrop-blur-xl" aria-label="Main navigation">
+        <div className="flex items-center">
           {tabs.map((t) => {
             const Icon = t.icon;
             return (
-              <button key={t.id} className="nav-item" data-active={current === t.id} onClick={() => setTab(t.id)} aria-current={current === t.id ? "page" : undefined}>
+              <button key={t.id} className={`nav-item ${t.id === "farm" ? "nav-item-farm" : ""}`} data-active={current === t.id} onClick={() => setTab(t.id)} aria-current={current === t.id ? "page" : undefined}>
                 <Icon size={22} />
                 <span>{t.label}</span>
               </button>
@@ -229,7 +231,6 @@ function Shell() {
         </div>
       </nav>
 
-      <AccountSheet open={account} onClose={() => setAccount(false)} />
     </div>
   );
 }

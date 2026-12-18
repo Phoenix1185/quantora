@@ -12,7 +12,6 @@ interface U {
   username: string | null;
   firstName: string | null;
   status: string;
-  isDemo: boolean;
   referralCode: string;
   directReferralCount: number;
   qualifiedAt: string | null;
@@ -42,7 +41,7 @@ export default function UsersPage() {
       <PageHeader
         eyebrow="People"
         title="Users"
-        sub="Search by Telegram username, first name, referral code or Telegram ID. Demo accounts are throwaway test accounts."
+        sub="Search by Telegram username, first name, referral code or Telegram ID."
         actions={
           <a className="admin-btn" href={exportHref} download>
             Export CSV
@@ -85,7 +84,6 @@ export default function UsersPage() {
           <option value="qualified">Qualified</option>
           <option value="referrers">Referrers</option>
           <option value="new">New (7 days)</option>
-          <option value="demo">Demo accounts</option>
         </select>
         <button className="admin-btn-primary">Search</button>
       </form>
@@ -111,7 +109,7 @@ export default function UsersPage() {
                   <tr key={u.id}>
                     <td>
                       <Link href={`/admin/users/${u.id}`} className="font-medium hover:text-mint">
-                        {u.firstName ?? "—"} {u.isDemo ? <span className="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-muted">demo</span> : null}
+                        {u.firstName ?? "—"}
                       </Link>
                       <div className="text-xs text-muted">{u.username ? `@${u.username}` : u.referralCode}</div>
                     </td>

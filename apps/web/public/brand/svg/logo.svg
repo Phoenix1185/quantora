@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" role="img" aria-label="QUANTORA">
   <defs>
     <linearGradient id="qg2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#35F2B3"/>
-      <stop offset="1" stop-color="#0FA97A"/>
+      <stop offset="0" stop-color="#C4FF3D"/>
+      <stop offset="1" stop-color="#7DBB25"/>
     </linearGradient>
   </defs>
   <g transform="translate(8 12) scale(0.66)">
-    <ellipse cx="128" cy="128" rx="112" ry="50" fill="none" stroke="#8B5CF6" stroke-width="5" opacity="0.75" transform="rotate(-28 128 128)"/>
-    <circle cx="222" cy="62" r="9" fill="#8B5CF6"/>
-    <circle cx="128" cy="128" r="68" fill="none" stroke="#EAF0FA" stroke-width="22"/>
+    <ellipse cx="128" cy="128" rx="112" ry="50" fill="none" stroke="#2E82FF" stroke-width="5" opacity="0.75" transform="rotate(-28 128 128)"/>
+    <circle cx="222" cy="62" r="9" fill="#2E82FF"/>
+    <circle cx="128" cy="128" r="68" fill="none" stroke="#F3F6FF" stroke-width="22"/>
     <circle cx="128" cy="128" r="17" fill="url(#qg2)"/>
     <path d="M164 164 L200 200" stroke="url(#qg2)" stroke-width="22" stroke-linecap="round"/>
   </g>
-  <text x="196" y="112" font-family="Sora, Inter, sans-serif" font-weight="800" font-size="72" letter-spacing="6" fill="#EAF0FA">QUANTORA</text>
-  <text x="200" y="152" font-family="Inter, sans-serif" font-weight="600" font-size="22" letter-spacing="8" fill="#35F2B3">AI AGENT</text>
+  <text x="196" y="112" font-family="Sora, Inter, sans-serif" font-weight="800" font-size="72" letter-spacing="6" fill="#F3F6FF">QUANTORA</text>
+  <text x="200" y="152" font-family="Inter, sans-serif" font-weight="600" font-size="22" letter-spacing="8" fill="#C4FF3D">AI AGENT</text>
 </svg>

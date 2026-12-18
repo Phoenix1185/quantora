@@ -18,7 +18,7 @@ export async function dashboardStats() {
   const week = new Date(now.getTime() - 7 * DAY);
   const month = new Date(now.getTime() - 30 * DAY);
   const [
-    usersTotal, usersNew7d, usersNew30d, usersActive7d, usersQualified, usersDemo,
+    usersTotal, usersNew7d, usersNew30d, usersActive7d, usersQualified,
     points, claimsToday, pendingSubs, openTickets, activeTasks, approvedSubs, referralsTotal, qualifiedRefs, broadcasts,
     outboxGroups, outboxOldest,
   ] = await Promise.all([
@@ -27,15 +27,14 @@ export async function dashboardStats() {
     prisma.user.count({ where: { createdAt: { gte: month } } }),
     prisma.user.count({ where: { lastSeenAt: { gte: week } } }),
     prisma.user.count({ where: { qualifiedAt: { not: null } } }),
-    prisma.user.count({ where: { isDemo: true } }),
     totals(),
     prisma.farmClaim.aggregate({ where: { createdAt: { gte: day } }, _sum: { amount: true }, _count: { _all: true } }),
     prisma.taskSubmission.count({ where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } } }),
     prisma.supportTicket.count({ where: { status: { in: ["OPEN", "PENDING"] } } }),
     prisma.task.count({ where: { isActive: true, isArchived: false } }),
     prisma.taskSubmission.count({ where: { status: "APPROVED" } }),
-    prisma.referral.count(),
-    prisma.referral.count({ where: { referred: { qualifiedAt: { not: null } } } }),
+    prisma.referral.count({ where: { level: 1 } }),
+    prisma.referral.count({ where: { level: 1, referred: { qualifiedAt: { not: null } } } }),
     prisma.broadcast.count(),
     prisma.outboxMessage.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.outboxMessage.findFirst({ where: { status: { in: ["PENDING", "FAILED"] } }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
@@ -50,7 +49,7 @@ export async function dashboardStats() {
 
   const [recentAudit, recentUsers, recentBroadcasts] = await Promise.all([
     prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 12 }),
-    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, telegramId: true, username: true, firstName: true, createdAt: true, isDemo: true, qualifiedAt: true } }),
+    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, telegramId: true, username: true, firstName: true, createdAt: true, qualifiedAt: true } }),
     prisma.broadcast.findMany({ orderBy: { createdAt: "desc" }, take: 3, select: { id: true, title: true, status: true, targetCount: true, sentCount: true, createdAt: true } }),
   ]);
 
@@ -66,7 +65,7 @@ export async function dashboardStats() {
   };
 
   return {
-    users: { total: usersTotal, new7d: usersNew7d, new30d: usersNew30d, active7d: usersActive7d, qualified: usersQualified, demo: usersDemo },
+    users: { total: usersTotal, new7d: usersNew7d, new30d: usersNew30d, active7d: usersActive7d, qualified: usersQualified },
     points: { outstanding: points.outstanding, issued: points.issued },
     claimsToday: { count: claimsToday._count._all, total: claimsToday._sum.amount ?? 0n },
     tasks: { pendingSubmissions: pendingSubs, active: activeTasks, approved: approvedSubs },
@@ -123,7 +122,6 @@ export async function listUsersAdmin(f: UserListFilters = {}) {
   if (f.segment === "qualified") where.qualifiedAt = { not: null };
   else if (f.segment === "referrers") where.directReferralCount = { gt: 0 };
   else if (f.segment === "new") where.createdAt = { gte: new Date(Date.now() - 7 * DAY) };
-  else if (f.segment === "demo") where.isDemo = true;
   if (f.q) {
     const q = f.q.trim().slice(0, 64);
     const or: Prisma.UserWhereInput[] = [
@@ -136,7 +134,7 @@ export async function listUsersAdmin(f: UserListFilters = {}) {
     where.OR = or.filter(Boolean) as Prisma.UserWhereInput[];
   }
   const [rows, total] = await Promise.all([
-    prisma.user.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.user.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize, select: { id: true, telegramId: true, username: true, firstName: true, lastName: true, languageCode: true, photoUrl: true, status: true, statusReason: true, referralCode: true, referrerId: true, directReferralCount: true, qualifiedAt: true, welcomeGiftAt: true, lastSeenAt: true, createdAt: true, updatedAt: true } }),
     prisma.user.count({ where }),
   ]);
   const accounts = rows.length
@@ -161,7 +159,10 @@ export async function listUsersAdmin(f: UserListFilters = {}) {
 export async function userDetailAdmin(id: string) {
   const user = await prisma.user.findUnique({
     where: { id },
-    include: {
+    select: {
+      id: true, telegramId: true, username: true, firstName: true, lastName: true, languageCode: true, photoUrl: true,
+      status: true, statusReason: true, referralCode: true, referrerId: true, directReferralCount: true,
+      qualifiedAt: true, welcomeGiftAt: true, lastSeenAt: true, createdAt: true, updatedAt: true,
       accounts: true,
       farm: true,
       referrer: { select: { id: true, username: true, firstName: true } },
@@ -171,13 +172,13 @@ export async function userDetailAdmin(id: string) {
   const [history, submissions, refsOut, refsIn, tickets, gifts, tree] = await Promise.all([
     userHistory(id, { limit: 25 }),
     prisma.taskSubmission.findMany({ where: { userId: id }, orderBy: { createdAt: "desc" }, take: 10, include: { task: { select: { title: true, reward: true } } } }),
-    prisma.referral.findMany({ where: { referrerId: id }, orderBy: { createdAt: "desc" }, take: 10, include: { referred: { select: { id: true, username: true, firstName: true, qualifiedAt: true } } } }),
-    prisma.referral.findFirst({ where: { referredId: id }, include: { referrer: { select: { id: true, username: true, firstName: true } } } }),
+    prisma.referral.findMany({ where: { referrerId: id, level: 1 }, orderBy: { createdAt: "desc" }, take: 10, include: { referred: { select: { id: true, username: true, firstName: true, qualifiedAt: true } } } }),
+    prisma.referral.findFirst({ where: { referredId: id, level: 1 }, include: { referrer: { select: { id: true, username: true, firstName: true } } } }),
     prisma.supportTicket.findMany({ where: { userId: id }, orderBy: { lastMessageAt: "desc" }, take: 5, select: { id: true, subject: true, status: true, lastMessageAt: true } }),
     prisma.giftClaim.findMany({ where: { userId: id }, orderBy: { createdAt: "desc" }, take: 10, include: { campaign: { select: { title: true, kind: true } } } }),
     referralTreeForUser(id),
   ]);
-  const qualifiedRefs = await prisma.referral.count({ where: { referrerId: id, referred: { qualifiedAt: { not: null } } } });
+  const qualifiedRefs = await prisma.referral.count({ where: { referrerId: id, level: 1, referred: { qualifiedAt: { not: null } } } });
   return { ...user, displayName: displayName(user), history, submissions, refsOut, refsIn, tickets, gifts, tree, stats: { referrals: user.directReferralCount, qualifiedReferrals: qualifiedRefs } };
 }
 
@@ -205,8 +206,8 @@ export async function exportUsersCsv(f: UserListFilters = {}): Promise<string> {
     bal.set(a.userId, cur);
   }
   return toCsv(
-    ["id", "telegramId", "username", "firstName", "status", "referralCode", "referrerId", "referrals", "mainPoints", "frozenPoints", "qualifiedAt", "createdAt", "lastSeenAt", "isDemo"],
-    users.map((u) => [u.id, u.telegramId, u.username, u.firstName, u.status, u.referralCode, u.referrerId, u.directReferralCount, bal.get(u.id)?.main ?? 0n, bal.get(u.id)?.frozen ?? 0n, u.qualifiedAt, u.createdAt, u.lastSeenAt, u.isDemo])
+    ["id", "telegramId", "username", "firstName", "status", "referralCode", "referrerId", "referrals", "mainPoints", "frozenPoints", "qualifiedAt", "createdAt", "lastSeenAt"],
+    users.map((u) => [u.id, u.telegramId, u.username, u.firstName, u.status, u.referralCode, u.referrerId, u.directReferralCount, bal.get(u.id)?.main ?? 0n, bal.get(u.id)?.frozen ?? 0n, u.qualifiedAt, u.createdAt, u.lastSeenAt])
   );
 }
 

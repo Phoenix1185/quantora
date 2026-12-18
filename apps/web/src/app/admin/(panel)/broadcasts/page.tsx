@@ -135,7 +135,7 @@ function Composer({ draft, onDone, onClose }: { draft: B | null; onDone: (id: st
           <div className="grid gap-1.5 sm:grid-cols-2">
             {SEGMENTS.map(([k, l]) => (
               <label key={k} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-[#35F2B3]" checked={f.segments.includes(k)} onChange={(e) => set("segments", e.target.checked ? (k === "all" ? ["all"] : [...f.segments.filter((s) => s !== "all"), k]) : f.segments.filter((s) => s !== k))} />
+                <input type="checkbox" className="accent-[#C4FF3D]" checked={f.segments.includes(k)} onChange={(e) => set("segments", e.target.checked ? (k === "all" ? ["all"] : [...f.segments.filter((s) => s !== "all"), k]) : f.segments.filter((s) => s !== k))} />
                 {l}
               </label>
             ))}

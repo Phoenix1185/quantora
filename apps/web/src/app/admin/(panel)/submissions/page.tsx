@@ -114,7 +114,7 @@ function SubmissionsInner() {
         </select>
         <input className="admin-input max-w-[240px]" placeholder="Task ID (optional)" value={taskId} onChange={(e) => { setTaskId(e.target.value.trim()); setPage(1); }} aria-label="Filter by task" />
         <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" checked={duplicates} onChange={(e) => { setDuplicates(e.target.checked); setPage(1); }} className="accent-[#35F2B3]" /> Duplicate proofs only
+          <input type="checkbox" checked={duplicates} onChange={(e) => { setDuplicates(e.target.checked); setPage(1); }} className="accent-[#C4FF3D]" /> Duplicate proofs only
         </label>
         {userId ? <Link className="text-xs text-mint hover:underline" href="/admin/submissions">Clear member filter</Link> : null}
         {canReview && selected.size > 0 ? (
@@ -132,7 +132,7 @@ function SubmissionsInner() {
             <table className="table">
               <thead>
                 <tr>
-                  {canReview ? <th className="w-8"><input type="checkbox" aria-label="Select all pending" checked={allSel} onChange={() => setSelected(allSel ? new Set() : new Set(pendingIds))} className="accent-[#35F2B3]" /></th> : null}
+                  {canReview ? <th className="w-8"><input type="checkbox" aria-label="Select all pending" checked={allSel} onChange={() => setSelected(allSel ? new Set() : new Set(pendingIds))} className="accent-[#C4FF3D]" /></th> : null}
                   <th>Member</th>
                   <th>Task</th>
                   <th className="text-right">Reward</th>
@@ -147,7 +147,7 @@ function SubmissionsInner() {
                     <tr key={s.id} className="cursor-pointer" onClick={() => setOpenId(s.id)}>
                       {canReview ? (
                         <td onClick={(e) => e.stopPropagation()}>
-                          {pending ? <input type="checkbox" aria-label="Select submission" checked={selected.has(s.id)} onChange={() => toggle(s.id)} className="accent-[#35F2B3]" /> : null}
+                          {pending ? <input type="checkbox" aria-label="Select submission" checked={selected.has(s.id)} onChange={() => toggle(s.id)} className="accent-[#C4FF3D]" /> : null}
                         </td>
                       ) : null}
                       <td>

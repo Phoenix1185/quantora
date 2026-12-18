@@ -32,7 +32,7 @@ git clone https://github.com/Phoenix1185/quantora.git
 cd quantora
 cp .env.example .env
 nano .env     # DOMAIN, APP_URL=https://DOMAIN, DB_PASSWORD, JWT_SECRET, BOT_TOKEN,
-              # ADMIN_INITIAL_EMAIL/PASSWORD, ADMIN_TELEGRAM_IDS, DEMO_MODE=false, COOKIE_SECURE=true
+              # ADMIN_INITIAL_EMAIL/PASSWORD, ADMIN_TELEGRAM_IDS, COOKIE_SECURE=true
 docker compose up -d --build
 docker compose logs -f web    # wait for "Ready", note the one-time seed admin password
 ```
@@ -76,11 +76,11 @@ Monitoring: the web app exposes `/api/health`. Watch the outbox numbers on the H
 
 ## 7. Hardening checklist before launch
 
-- [ ] `DEMO_MODE=false`, `COOKIE_SECURE=true`, strong `JWT_SECRET`, unique `DB_PASSWORD`.
+- [ ] `COOKIE_SECURE=true`, strong `JWT_SECRET`, unique `DB_PASSWORD`.
 - [ ] `BOT_TOKEN` only in `.env` on the server; rotate it in @BotFather if it was ever shared or committed.
 - [ ] Replace sample tasks (`example.com` links) with your real tasks, channels and rewards.
 - [ ] Disable the sample promo code `QUANTORA50` (Gifts) if it exists.
-- [ ] Review Settings: farm rate, daily caps, referral levels, submission limits, maintenance message.
+- [ ] Review Settings: farm rate, daily caps, direct invite bonus, submission limits, maintenance message.
 - [ ] Publish Terms, Privacy and a points policy (see `LEGAL_TEMPLATE.md`) and link them from the app.
 - [ ] Backups + monitoring in place.
 - [ ] Re-confirm: no deposits, withdrawals, cash conversion or pay-to-join anywhere in your marketing.

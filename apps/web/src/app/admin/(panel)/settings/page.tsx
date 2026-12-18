@@ -100,9 +100,7 @@ export default function SettingsPage() {
         <Panel title="Referrals">
           <div className="space-y-3">
             <Toggle label="Referrals enabled" checked={c.referrals.enabled} onChange={(b) => up((x) => { x.referrals.enabled = b; })} />
-            <Field label="Bonus levels (points per level, comma separated, max 5)" hint="Referral rewards are paid once per qualified action, capped daily.">
-              <input className="admin-input" value={c.referrals.levels.join(", ")} onChange={(e) => up((x) => { x.referrals.levels = e.target.value.split(/[,\s]+/).map((s) => Math.max(0, Math.min(10000, Math.round(Number(s) || 0)))).slice(0, 5); })} />
-            </Field>
+            <NumField label="Direct invite bonus (points)" hint="Awarded once when a directly invited member first qualifies." value={c.referrals.levels[0] ?? 25} min={0} max={10000} onChange={(v) => up((x) => { x.referrals.levels = [v]; })} />
             <NumField label="Daily referral cap (points)" value={c.referrals.dailyCapPoints} min={0} max={100000} onChange={(v) => up((x) => { x.referrals.dailyCapPoints = v; })} />
           </div>
         </Panel>
@@ -118,7 +116,7 @@ export default function SettingsPage() {
           <div className="space-y-3">
             <Toggle label="Simulated trading view enabled" checked={c.trading.enabled} onChange={(b) => up((x) => { x.trading.enabled = b; })} />
             <Toggle label="Simulation paused" hint="Stops new simulated trades" checked={c.trading.simulationPaused} onChange={(b) => up((x) => { x.trading.simulationPaused = b; })} />
-            <Field label="Pairs (comma separated, e.g. BTC/USDT)"><input className="admin-input" value={pairs} onChange={(e) => setPairs(e.target.value)} /></Field>
+            <Field label="Virtual index symbols (comma separated, e.g. QNT/PTS)"><input className="admin-input" value={pairs} onChange={(e) => setPairs(e.target.value)} /></Field>
             <Alert kind="info">The trading view is illustrative only. QUANT points are not a cryptocurrency and no real trading, deposits or withdrawals take place.</Alert>
           </div>
         </Panel>

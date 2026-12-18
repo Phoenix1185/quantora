@@ -18,7 +18,7 @@ export const configSchema = z.object({
   referrals: z
     .object({
       enabled: z.boolean().default(true),
-      levels: z.array(z.number().int().min(0).max(10000)).max(5).default([25, 10, 5, 3, 2]),
+      levels: z.array(z.number().int().min(0).max(10000)).max(5).default([25]).transform((values) => [values[0] ?? 25]),
       dailyCapPoints: z.number().int().min(0).max(100_000).default(200),
     })
     .default({}),
@@ -44,7 +44,8 @@ export const configSchema = z.object({
         .array(z.string().regex(/^[A-Z0-9]{2,10}\/[A-Z0-9]{2,10}$/))
         .min(1)
         .max(10)
-        .default(["BTC/USDT", "ETH/USDT", "SOL/USDT", "BNB/USDT", "TON/USDT"]),
+        .default(["QNT/PTS", "AGNT/PTS", "FARM/PTS", "TASK/PTS", "GIFT/PTS"])
+        .transform((pairs) => pairs.map((pair) => `${pair.split("/")[0]}/PTS`)),
     })
     .default({}),
   features: z

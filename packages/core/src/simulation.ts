@@ -1,10 +1,10 @@
 /**
  * Deterministic simulation data for the Trade screen.
- * Everything produced here is SIMULATED demo data. It is never connected to an
+ * Everything produced here is simulated data. It is never connected to an
  * exchange, and every response is labelled as such.
  */
 export const SIMULATION_DISCLAIMER =
-  "Simulated demo data. This is not real trading, not an investment product and not a promise of earnings.";
+  "Simulated market data only. This is not real trading, not an investment product and not a promise of earnings.";
 
 export const AGENT_TIERS = [
   { level: 1, name: "Scout", min: 0n },
@@ -77,14 +77,11 @@ const PERIOD_SPEC: Record<ChartPeriod, { points: number; stepMs: number }> = {
 };
 
 const BASE_PRICE: Record<string, number> = {
-  "BTC/USDT": 96_000,
-  "ETH/USDT": 3_400,
-  "SOL/USDT": 190,
-  "BNB/USDT": 610,
-  "TON/USDT": 5.4,
-  "XRP/USDT": 1.9,
-  "DOGE/USDT": 0.17,
-  "ADA/USDT": 0.62,
+  "QNT/PTS": 96,
+  "AGNT/PTS": 34,
+  "FARM/PTS": 19,
+  "TASK/PTS": 6.2,
+  "GIFT/PTS": 4.5,
 };
 
 export interface Candle {

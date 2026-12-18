@@ -10,19 +10,19 @@ QUANTORA is a Telegram-native AI agent companion. You farm QUANT points, complet
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `ink` | `#05080F` | App background, icon background |
-| `deep` | `#0A101E` | Page gradient base |
-| `surface` | `#101A2E` | Cards |
-| `surface2` | `#16233C` | Raised cards, inputs |
-| `mint` | `#35F2B3` | Signature color: primary buttons, balances, positive states |
-| `mintDeep` | `#0FA97A` | Gradient partner for mint, pressed states |
-| `violet` | `#8B5CF6` | AI / orbit accent, secondary highlights |
-| `gold` | `#F5C453` | Points rewards, task badges |
-| `text` | `#EAF0FA` | Primary text on dark |
-| `muted` | `#93A1BE` | Secondary text |
+| `ink` | `#081128` | Midnight-navy app background and icon background |
+| `deep` | `#0D1834` | Raised page surfaces |
+| `surface` | `#142142` | Cards |
+| `surface2` | `#1C2D53` | Raised cards, inputs |
+| `mint` | `#C4FF3D` | Signature lime: primary buttons, balances, positive states |
+| `mintDeep` | `#7DBB25` | Gradient partner for lime and pressed states |
+| `violet` | `#2E82FF` | Electric-blue AI/orbit accent and secondary highlights |
+| `gold` | `#FFC95A` | Points rewards and task badges |
+| `text` | `#F3F6FF` | Primary text on dark |
+| `muted` | `#A4B1D0` | Secondary text |
 | `danger` | `#FF5D7A` | Errors, destructive actions |
 
-Light theme (Account > Theme) swaps backgrounds for `#F4F7FC` / white surfaces while keeping mint, violet and gold.
+The Mini App uses a consistent dark navy theme, with lime for primary actions and electric blue for secondary highlights.
 
 ## Typography
 
@@ -30,7 +30,7 @@ Display and numbers use **Sora** (600–800). Body copy uses **Inter** (400–60
 
 ## Logo
 
-The mark is a Q built from a ring, an inner mint dot and a tail, crossed by a violet orbit ring. It must always keep that geometry and color order. Available files:
+The mark is a Q built from a ring, an inner lime dot and a tail, crossed by an electric-blue orbit ring. It must always keep that geometry and color order. Available files:
 
 | File | Use |
 | --- | --- |

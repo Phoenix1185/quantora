@@ -75,27 +75,26 @@ describe("farm claims", () => {
 });
 
 describe("referrals (points only)", () => {
-  it("pays 5-level chain once when the referred user first claims", async () => {
+  it("pays only the direct inviter once when the referred user first claims", async () => {
     const a = await makeUser(10);
     const b = await makeUser(11, { ref: a.referralCode });
     const c = await makeUser(12, { ref: b.referralCode });
     const d = await makeUser(13, { ref: c.referralCode });
     const rows = await prisma.referral.findMany({ where: { referredId: d.id }, orderBy: { level: "asc" } });
-    expect(rows.map((r) => r.level)).toEqual([1, 2, 3]);
+    expect(rows.map((r) => r.level)).toEqual([1]);
     await backdateFarm(d.id, 2 * HOUR);
     await claimFarm(d.id, "qual_key_1");
-    const refB = await prisma.referral.findFirstOrThrow({ where: { referredId: d.id, referrerId: c.id } });
-    expect(refB.rewardedAt).not.toBeNull();
-    expect(refB.points).toBe(25n);
-    const refC = await prisma.referral.findFirstOrThrow({ where: { referredId: d.id, referrerId: b.id } });
-    expect(refC.points).toBe(10n);
-    const refA = await prisma.referral.findFirstOrThrow({ where: { referredId: d.id, referrerId: a.id } });
-    expect(refA.points).toBe(5n);
+    const direct = await prisma.referral.findFirstOrThrow({ where: { referredId: d.id, referrerId: c.id } });
+    expect(direct.rewardedAt).not.toBeNull();
+    expect(direct.points).toBe(25n);
+    expect(await prisma.referral.count({ where: { referredId: d.id, level: { gt: 1 } } })).toBe(0);
     expect(await mainBalance(c.id)).toBe(75n);
+    expect(await mainBalance(b.id)).toBe(50n);
+    expect(await mainBalance(a.id)).toBe(50n);
     // second claim must not pay again
     await creditReferralQualification(prisma as never, d.id).catch(() => null);
     const after = await prisma.referral.findMany({ where: { referredId: d.id } });
-    expect(after.reduce((s, r) => s + Number(r.points), 0)).toBe(40);
+    expect(after.reduce((s, r) => s + Number(r.points), 0)).toBe(25);
   });
 
   it("summary and overview aggregate correctly", async () => {
@@ -103,13 +102,14 @@ describe("referrals (points only)", () => {
     await makeUser(21, { ref: a.referralCode });
     const s = await getReferralSummary(a.id);
     expect(s.directCount).toBe(1);
-    expect(s.levels.length).toBe(5);
+    expect(s.levels.length).toBe(1);
+    expect(s.levels[0]?.level).toBe(1);
     expect(s.disclaimer).toMatch(/no cash value/i);
     const o = await referralOverview();
     expect(o.total).toBe(1);
   });
 
-  it("blocks referral loops beyond 5 levels and ignores unknown codes", async () => {
+  it("stores only a direct referral and ignores unknown codes", async () => {
     const a = await makeUser(30);
     await makeUser(31, { ref: a.referralCode });
     await makeUser(32, { ref: "ZZZZZZZZ" }); // unknown code: no referral

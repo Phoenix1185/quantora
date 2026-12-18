@@ -33,7 +33,7 @@ export function Panel({ title, sub, actions, children, className = "" }: { title
 }
 
 export function Kpi({ label, value, hint, tone = "text" }: { label: string; value: ReactNode; hint?: string; tone?: "text" | "mint" | "gold" | "danger" | "violet" }) {
-  const c = tone === "mint" ? "text-mint" : tone === "gold" ? "text-gold" : tone === "danger" ? "text-danger" : tone === "violet" ? "text-[#b9a3ff]" : "text-text";
+  const c = tone === "mint" ? "text-mint" : tone === "gold" ? "text-gold" : tone === "danger" ? "text-danger" : tone === "violet" ? "text-[#b9d4ff]" : "text-text";
   return (
     <div className="stat">
       <p className="stat-label">{label}</p>
@@ -169,12 +169,12 @@ export function Drawer({ open, title, onClose, children, width = "max-w-xl" }: {
 const BADGE: Record<string, string> = {
   APPROVED: "bg-mint/15 text-mint",
   SUBMITTED: "bg-gold/15 text-gold",
-  UNDER_REVIEW: "bg-violet/20 text-[#c4b1ff]",
+  UNDER_REVIEW: "bg-violet/20 text-[#b9d4ff]",
   REJECTED: "bg-danger/15 text-danger",
   RESUBMISSION_REQUESTED: "bg-gold/15 text-gold",
   EXPIRED: "bg-white/10 text-muted",
   OPEN: "bg-gold/15 text-gold",
-  PENDING: "bg-violet/20 text-[#c4b1ff]",
+  PENDING: "bg-violet/20 text-[#b9d4ff]",
   RESOLVED: "bg-mint/15 text-mint",
   CLOSED: "bg-white/10 text-muted",
   ACTIVE: "bg-mint/15 text-mint",
@@ -184,7 +184,7 @@ const BADGE: Record<string, string> = {
   SENDING: "bg-gold/15 text-gold",
   SENT: "bg-mint/15 text-mint",
   DRAFT: "bg-white/10 text-muted",
-  SCHEDULED: "bg-violet/20 text-[#c4b1ff]",
+  SCHEDULED: "bg-violet/20 text-[#b9d4ff]",
   PAUSED: "bg-white/10 text-muted",
   FAILED: "bg-danger/15 text-danger",
   CANCELLED: "bg-white/10 text-muted",
@@ -219,7 +219,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 /** Simple inline sparkline for 14-day series. */
-export function Spark({ data, tone = "#35F2B3", height = 48 }: { data: number[]; tone?: string; height?: number }) {
+export function Spark({ data, tone = "#C4FF3D", height = 48 }: { data: number[]; tone?: string; height?: number }) {
   const w = 240;
   const max = Math.max(1, ...data);
   const step = data.length > 1 ? w / (data.length - 1) : w;

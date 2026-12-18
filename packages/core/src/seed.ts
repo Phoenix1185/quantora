@@ -37,9 +37,9 @@ async function main() {
   }
 
   // sample tasks (non-production only, or explicitly requested)
-  const demo = !isProduction() || process.env.SEED_DEMO_TASKS === "true";
+  const seedSamples = !isProduction() || process.env.SEED_SAMPLE_TASKS === "true";
   let createdTasks = 0;
-  if (demo && (await prisma.task.count()) === 0) {
+  if (seedSamples && (await prisma.task.count()) === 0) {
     const note = "Sample task. Edit or replace it in Admin > Tasks before launch.";
     const tasks = [
       { title: "Join the QUANTORA channel", description: "Join our official Telegram channel and get instant points. The bot checks membership automatically.", instructions: "Tap Open channel, join, then come back and press Verify.", category: "TELEGRAM", verification: "AUTO_CHANNEL", chatId: process.env.SEED_CHANNEL_ID ?? "@aiquantora_official", chatLabel: "@aiquantora_official", destinationUrl: null, reward: 30n, isCompulsory: true, sortOrder: 0 },
@@ -54,9 +54,9 @@ async function main() {
     }
   }
 
-  // demo promo code
+  // sample promo code
   let promoCreated = false;
-  if (demo && !(await prisma.giftCampaign.findUnique({ where: { code: "QUANTORA50" } }))) {
+  if (seedSamples && !(await prisma.giftCampaign.findUnique({ where: { code: "QUANTORA50" } }))) {
     await prisma.giftCampaign.create({ data: { title: "Launch promo", description: "Sample promo code for testing. Disable it before launch.", kind: "PROMO", reward: 50n, code: "QUANTORA50", totalBudget: 50_000n, perUserLimit: 1, isActive: true } });
     promoCreated = true;
   }

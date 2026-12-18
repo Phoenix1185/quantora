@@ -16,16 +16,15 @@ export interface TelegramProfile {
   lastName?: string | null;
   languageCode?: string | null;
   photoUrl?: string | null;
-  isDemo?: boolean;
 }
 
 export interface GetOrCreateOptions {
   refCode?: string | null;
-  via?: "bot" | "miniapp" | "demo";
+  via?: "bot" | "miniapp";
   ip?: string;
 }
 
-const MAX_CHAIN = 5;
+const MAX_CHAIN = 1;
 
 interface SanitizedProfile {
   telegramId: bigint;
@@ -34,7 +33,6 @@ interface SanitizedProfile {
   lastName: string | null;
   languageCode: string;
   photoUrl: string | null;
-  isDemo: boolean;
 }
 
 function sanitize(profile: TelegramProfile): SanitizedProfile {
@@ -53,11 +51,10 @@ function sanitize(profile: TelegramProfile): SanitizedProfile {
     lastName: profile.lastName ? truncate(profile.lastName.trim(), 64) || null : null,
     languageCode: profile.languageCode && /^[a-z]{2}(-[A-Z]{2})?$/.test(profile.languageCode) ? profile.languageCode : "en",
     photoUrl: profile.photoUrl && /^https:\/\//i.test(profile.photoUrl) && profile.photoUrl.length <= 512 ? profile.photoUrl : null,
-    isDemo: !!profile.isDemo,
   };
 }
 
-/** Up to 5 ancestor rows for the new user. Cycle-safe. */
+/** One direct referrer row for the new user. */
 async function buildChain(tx: Tx, startReferrerId: string, newUserId: string): Promise<{ referrerId: string; level: number }[]> {
   const rows: { referrerId: string; level: number }[] = [];
   const seen = new Set<string>([newUserId]);
@@ -136,7 +133,6 @@ async function createNewUser(
         lastName: p.lastName ?? null,
         languageCode: p.languageCode ?? "en",
         photoUrl: p.photoUrl ?? null,
-        isDemo: p.isDemo ?? false,
         referralCode: generateReferralCode(),
         referrerId: referrer?.id ?? null,
         lastSeenAt: new Date(),
@@ -197,7 +193,7 @@ async function createNewUser(
       action: "user.created",
       entityType: "User",
       entityId: user.id,
-      after: { telegramId: user.telegramId.toString(), via: opts.via ?? "miniapp", referrerId: referrer?.id ?? null, isDemo: user.isDemo },
+      after: { telegramId: user.telegramId.toString(), via: opts.via ?? "miniapp", referrerId: referrer?.id ?? null },
       ip: opts.ip,
     });
     return { user, created: true };
@@ -226,7 +222,6 @@ export interface ProfileSummary {
   displayName: string;
   photoUrl: string | null;
   languageCode: string;
-  isDemo: boolean;
   status: string;
   statusReason: string | null;
   referralCode: string;
@@ -253,7 +248,6 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
     displayName: displayName(user),
     photoUrl: user.photoUrl,
     languageCode: user.languageCode,
-    isDemo: user.isDemo,
     status: user.status,
     statusReason: user.statusReason,
     referralCode: user.referralCode,

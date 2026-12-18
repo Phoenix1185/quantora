@@ -5,15 +5,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#05080F",
-        deep: "#0A101E",
-        surface: "#101A2E",
-        surface2: "#16233C",
-        mint: { DEFAULT: "#35F2B3", deep: "#0FA97A" },
-        violet: "#8B5CF6",
-        gold: "#F5C453",
-        text: "#EAF0FA",
-        muted: "#93A1BE",
+        ink: "#081128",
+        deep: "#0D1834",
+        surface: "#142142",
+        surface2: "#1C2D53",
+        mint: { DEFAULT: "#C4FF3D", deep: "#7DBB25" },
+        violet: "#2E82FF",
+        gold: "#FFC95A",
+        text: "#F3F6FF",
+        muted: "#A4B1D0",
         danger: "#FF5D7A",
       },
       fontFamily: {
@@ -22,7 +22,7 @@ const config: Config = {
       },
       borderRadius: { sm: "10px", md: "16px", lg: "22px" },
       boxShadow: {
-        glow: "0 0 0 1px rgba(53,242,179,0.18), 0 12px 40px -12px rgba(53,242,179,0.35)",
+        glow: "0 0 0 1px rgba(196,255,61,0.2), 0 12px 40px -12px rgba(196,255,61,0.28)",
         card: "0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px -18px rgba(0,0,0,0.8)",
       },
     },

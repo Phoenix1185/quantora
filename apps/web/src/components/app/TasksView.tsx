@@ -133,7 +133,7 @@ function TaskCard({ t, onOpen }: { t: UserTask; onOpen: () => void }) {
     <li>
       <button onClick={onOpen} className={`card w-full p-4 text-left transition hover:border-mint/25 ${done ? "opacity-70" : ""}`}>
         <div className="flex items-start gap-3">
-          <span className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${done ? "bg-mint/15 text-mint" : "bg-white/[0.05] text-[#c4b1ff]"}`}>
+          <span className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${done ? "bg-mint/15 text-mint" : "bg-white/[0.05] text-[#b9d4ff]"}`}>
             {done ? <IconCheck size={20} /> : <IconTasks size={20} />}
           </span>
           <div className="min-w-0 flex-1">

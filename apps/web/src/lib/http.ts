@@ -113,8 +113,4 @@ export function userRoute<Ctx>(
   });
 }
 
-export function isDemoMode(): boolean {
-  return (process.env.DEMO_MODE ?? "false").toLowerCase() === "true";
-}
-
 export { AppError };

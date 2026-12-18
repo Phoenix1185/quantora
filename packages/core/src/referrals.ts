@@ -31,7 +31,7 @@ export async function creditReferralQualification(tx: Tx, userId: string): Promi
   const cfg = await getConfig();
   if (!cfg.referrals.enabled) return { credited: false, totalPoints: 0n, levels: [] };
 
-  const rows = await tx.referral.findMany({ where: { referredId: userId, rewardedAt: null }, orderBy: { level: "asc" } });
+  const rows = await tx.referral.findMany({ where: { referredId: userId, level: 1, rewardedAt: null }, orderBy: { createdAt: "asc" } });
   if (!rows.length) return { credited: false, totalPoints: 0n, levels: [] };
 
   const ids = rows.map((r) => r.id).sort();
@@ -125,9 +125,9 @@ export async function getReferralSummary(userId: string): Promise<ReferralSummar
   if (!user) throw new AppError(404, "not_found", "User not found.");
   const cfg = await getConfig();
   const [links, recent] = await Promise.all([
-    prisma.referral.findMany({ where: { referrerId: userId }, select: { level: true, points: true, rewardedAt: true, referred: { select: { qualifiedAt: true } } } }),
+    prisma.referral.findMany({ where: { referrerId: userId, level: 1 }, select: { level: true, points: true, rewardedAt: true, referred: { select: { qualifiedAt: true } } } }),
     prisma.referral.findMany({
-      where: { referrerId: userId },
+      where: { referrerId: userId, level: 1 },
       orderBy: { createdAt: "desc" },
       take: 25,
       include: { referred: { select: { firstName: true, username: true, photoUrl: true, qualifiedAt: true } } },
@@ -179,11 +179,11 @@ export interface ReferralOverview {
 
 export async function referralOverview(): Promise<ReferralOverview> {
   const [total, qualified, agg, groups, tops] = await Promise.all([
-    prisma.referral.count(),
-    prisma.referral.count({ where: { referred: { qualifiedAt: { not: null } } } }),
-    prisma.referral.aggregate({ _sum: { points: true } }),
-    prisma.referral.groupBy({ by: ["level"], _count: { _all: true }, _sum: { points: true }, orderBy: { level: "asc" } }),
-    prisma.referral.groupBy({ by: ["referrerId"], _count: { _all: true }, _sum: { points: true }, orderBy: { _sum: { points: "desc" } }, take: 10 }),
+    prisma.referral.count({ where: { level: 1 } }),
+    prisma.referral.count({ where: { level: 1, referred: { qualifiedAt: { not: null } } } }),
+    prisma.referral.aggregate({ where: { level: 1 }, _sum: { points: true } }),
+    prisma.referral.groupBy({ by: ["level"], where: { level: 1 }, _count: { _all: true }, _sum: { points: true }, orderBy: { level: "asc" } }),
+    prisma.referral.groupBy({ by: ["referrerId"], where: { level: 1 }, _count: { _all: true }, _sum: { points: true }, orderBy: { _sum: { points: "desc" } }, take: 10 }),
   ]);
   const userIds = tops.map((t) => t.referrerId);
   const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, firstName: true, username: true } });
@@ -216,7 +216,7 @@ export async function referralOverview(): Promise<ReferralOverview> {
 
 export async function referralTreeForUser(userId: string): Promise<{ level: number; members: { id: string; name: string; username: string | null; joinedAt: Date; qualified: boolean; points: bigint }[] }[]> {
   const rows = await prisma.referral.findMany({
-    where: { referrerId: userId },
+    where: { referrerId: userId, level: 1 },
     orderBy: [{ level: "asc" }, { createdAt: "desc" }],
     take: 300,
     include: { referred: { select: { firstName: true, username: true, createdAt: true, qualifiedAt: true } } },

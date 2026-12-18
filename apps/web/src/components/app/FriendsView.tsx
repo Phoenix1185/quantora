@@ -43,7 +43,7 @@ export function FriendsView() {
         <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-violet/20 blur-3xl" aria-hidden />
         <p className="eyebrow">Your circle</p>
         <h1 className="mt-1 text-2xl font-bold">Invite friends, grow together</h1>
-        <p className="mt-1.5 text-sm text-muted">When a friend opens QUANTORA with your link and becomes active, you earn a small points bonus. Up to five levels. No money, ever.</p>
+        <p className="mt-1.5 text-sm text-muted">When a friend joins with your link and completes their first qualifying action, you may receive a one-time QUANT points bonus. Rewards apply only to friends you invite directly.</p>
 
         <div className="relative mt-5 rounded-md border border-mint/20 bg-mint/[0.06] p-4">
           <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
@@ -78,16 +78,16 @@ export function FriendsView() {
       </section>
 
       <section className="card p-5">
-        <SectionTitle eyebrow="Levels" title="Bonus structure" />
+        <SectionTitle eyebrow="Direct invites" title="Your points bonus" />
         {!summary ? (
           <Skeleton className="h-32 w-full" />
         ) : (
           <ol className="space-y-2">
-            {summary.levels.map((l) => (
+            {summary.levels.filter((l) => l.level === 1).map((l) => (
               <li key={l.level} className="flex items-center gap-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet/20 font-display text-sm font-bold text-[#c4b1ff]">{l.level}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet/20 font-display text-sm font-bold text-[#b9d4ff]">{l.level}</span>
                 <div className="flex-1">
-                  <p className="text-sm font-medium">Level {l.level}</p>
+                  <p className="text-sm font-medium">Direct friend reward</p>
                   <p className="text-[11px] text-muted">{l.count} member{l.count === 1 ? "" : "s"} · {l.qualified} qualified</p>
                 </div>
                 <span className="chip-mint">+{l.points} pts</span>
@@ -99,11 +99,11 @@ export function FriendsView() {
       </section>
 
       <section>
-        <SectionTitle eyebrow="Network" title="Your circle" />
+        <SectionTitle eyebrow="Friends" title="Your direct invites" />
         {tree.length === 0 && summary ? <EmptyState icon={<IconFriends size={30} />} title="No friends yet" body="Share your link to start building your circle." /> : null}
-        {tree.map((lvl) => (
+        {tree.filter((lvl) => lvl.level === 1).map((lvl) => (
           <div key={lvl.level} className="mb-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Level {lvl.level}</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Direct invites</p>
             <ul className="space-y-2">
               {lvl.members.map((m) => (
                 <li key={m.id} className="flex items-center gap-3 rounded-md border border-white/[0.06] bg-surface/60 px-3 py-2.5">

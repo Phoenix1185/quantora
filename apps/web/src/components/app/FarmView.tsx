@@ -151,7 +151,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
             {needTasks && view.compulsory ? (
               <div className="mt-4 rounded-md border border-violet/25 bg-violet/10 p-3">
                 <p className="flex items-center gap-2 text-sm font-medium">
-                  <IconLock size={16} className="text-[#c4b1ff]" /> Unlock farming: complete required tasks
+                  <IconLock size={16} className="text-[#b9d4ff]" /> Unlock farming: complete required tasks
                 </p>
                 <p className="mt-1 text-xs text-muted">
                   {view.compulsory.completed} of {view.compulsory.required} done

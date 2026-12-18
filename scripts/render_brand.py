@@ -21,6 +21,12 @@ TOKENS = json.loads((BRAND / "tokens.json").read_text())
 C = TOKENS["colors"]
 
 
+def rgba(hex_color: str, alpha: float) -> str:
+    value = hex_color.lstrip("#")
+    red, green, blue = (int(value[i : i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({red},{green},{blue},{alpha})"
+
+
 def page(body: str, w: int, h: int, bg: str = "transparent") -> str:
     return f"""<!doctype html><html><head><meta charset="utf-8">
 <style>
@@ -38,8 +44,8 @@ def mark(size: int) -> str:
 
 ICON_BG = f"""
 background:
-  radial-gradient(120% 90% at 20% 0%, rgba(139,92,246,0.45) 0%, rgba(139,92,246,0) 55%),
-  radial-gradient(100% 80% at 90% 100%, rgba(53,242,179,0.35) 0%, rgba(53,242,179,0) 60%),
+  radial-gradient(120% 90% at 20% 0%, {rgba(C['violet'], 0.32)} 0%, {rgba(C['violet'], 0)} 55%),
+  radial-gradient(100% 80% at 90% 100%, {rgba(C['mint'], 0.18)} 0%, {rgba(C['mint'], 0)} 60%),
   {C['ink']};
 """
 
@@ -52,7 +58,7 @@ def render():
 
     icon_html = page(
         f'<div style="width:1024px;height:1024px;display:flex;align-items:center;justify-content:center;{ICON_BG}'
-        f'position:relative"><div style="filter:drop-shadow(0 0 70px rgba(53,242,179,0.45));width:640px;height:640px">'
+        f'position:relative"><div style="filter:drop-shadow(0 0 70px {rgba(C["mint"], 0.38)});width:640px;height:640px">'
         + mark(640)
         + "</div></div>",
         1024,
@@ -68,7 +74,7 @@ def render():
   <div style="position:absolute;left:548px;top:304px;font-weight:600;font-size:30px;letter-spacing:14px;color:{C['mint']}">AI AGENT</div>
   <div style="position:absolute;left:548px;top:372px;font-size:30px;color:{C['muted']};font-weight:500">{TOKENS['tagline']}</div>
   <div style="position:absolute;left:548px;top:448px;display:flex;gap:14px">
-    <span style="padding:12px 22px;border:1px solid rgba(53,242,179,0.5);border-radius:999px;color:{C['mint']};font-weight:600;font-size:22px">Telegram Mini App</span>
+    <span style="padding:12px 22px;border:1px solid {rgba(C['mint'], 0.5)};border-radius:999px;color:{C['mint']};font-weight:600;font-size:22px">Telegram Mini App</span>
     <span style="padding:12px 22px;border:1px solid rgba(255,255,255,0.2);border-radius:999px;color:{C['text']};font-weight:600;font-size:22px">Farm &middot; Tasks &middot; Friends</span>
   </div>
 </div>""",
@@ -79,7 +85,7 @@ def render():
 
     og_html = page(
         f"""<div style="position:relative;width:1200px;height:630px;{ICON_BG}overflow:hidden;font-family:Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px">
-  <div style="width:300px;height:300px;filter:drop-shadow(0 0 60px rgba(53,242,179,0.45))">{mark(300)}</div>
+  <div style="width:300px;height:300px;filter:drop-shadow(0 0 60px {rgba(C['mint'], 0.38)})">{mark(300)}</div>
   <div style="font-family:Sora;font-weight:800;font-size:104px;letter-spacing:10px;color:{C['text']};line-height:1">QUANTORA</div>
   <div style="font-weight:600;font-size:28px;letter-spacing:12px;color:{C['mint']}">AI AGENT &middot; TELEGRAM MINI APP</div>
   <div style="font-size:28px;color:{C['muted']}">{TOKENS['tagline']}</div>

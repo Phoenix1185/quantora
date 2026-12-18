@@ -1,5 +1,5 @@
 import { BRAND, getConfig, getBotToken } from "@quantora/core";
-import { isDemoMode, json } from "@/lib/http";
+import { json } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +11,6 @@ export async function GET() {
     brand: { name: BRAND.name, product: BRAND.product, tagline: BRAND.tagline, botUsername: (process.env.BOT_USERNAME || BRAND.handle).replace(/^@/, ""), disclaimer: BRAND.disclaimer },
     features: cfg.features,
     maintenance: cfg.maintenance,
-    demoMode: isDemoMode(),
     botConfigured: !!getBotToken(),
   });
 }

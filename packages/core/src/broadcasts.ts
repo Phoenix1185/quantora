@@ -202,7 +202,7 @@ export async function testSendBroadcast(actor: { id: string; label: string; tele
   if (!b) throw notFound("Broadcast not found.");
   if (!actor.telegramId) throw badRequest("Add your Telegram ID to your staff profile to receive test sends.");
   const { getOrCreateUser } = await import("./users");
-  const { user } = await getOrCreateUser({ telegramId: actor.telegramId, firstName: actor.label, isDemo: true });
+  const { user } = await getOrCreateUser({ telegramId: actor.telegramId, firstName: actor.label });
   await enqueueNotification(prisma, {
     userId: user.id,
     kind: "SYSTEM",

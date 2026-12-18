@@ -24,7 +24,7 @@ export const adminActor = { id: "admin-1", label: "Test Admin", ip: "127.0.0.1" 
 
 export async function makeUser(n: number, opts: { ref?: string | null; firstName?: string } = {}) {
   const res = await getOrCreateUser(
-    { telegramId: 1_000_000n + BigInt(n), firstName: opts.firstName ?? `User${n}`, username: `user${n}`, isDemo: true },
+    { telegramId: 1_000_000n + BigInt(n), firstName: opts.firstName ?? `User${n}`, username: `user${n}` },
     { refCode: opts.ref ?? null }
   );
   // Pin a deterministic 2 points/hour farm rate so tests don't depend on the global default.

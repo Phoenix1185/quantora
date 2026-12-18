@@ -10,7 +10,7 @@ interface Series {
   value: number;
 }
 interface Dash {
-  users: { total: number; new7d: number; new30d: number; active7d: number; qualified: number; demo: number };
+  users: { total: number; new7d: number; new30d: number; active7d: number; qualified: number };
   points: { outstanding: string; issued: string };
   claimsToday: { count: number; total: string };
   tasks: { pendingSubmissions: number; active: number; approved: number };
@@ -20,7 +20,7 @@ interface Dash {
   series: { signups: Series[]; claims: Series[]; taskRewards: Series[]; issued: Series[] };
   outbox: { pending: number; failed: number; dead: number; oldestPending: string | null };
   recentAudit: { id: string; actorType: string; actorLabel: string | null; action: string; entityType: string | null; createdAt: string }[];
-  recentUsers: { id: string; username: string | null; firstName: string | null; createdAt: string; isDemo: boolean; qualifiedAt: string | null }[];
+  recentUsers: { id: string; username: string | null; firstName: string | null; createdAt: string; qualifiedAt: string | null }[];
 }
 
 export default function DashboardPage() {
@@ -36,7 +36,7 @@ export default function DashboardPage() {
       <PageHeader eyebrow="Overview" title="Control centre" sub="Points-only platform: virtual QUANT points, no cash value, no deposits or withdrawals. All admin actions are audited." actions={<Link className="admin-btn" href="/admin/health">System health</Link>} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Total members" value={pts(d.users.total)} hint={`${d.users.new7d} new in 7 days · ${d.users.demo} demo`} />
+        <Kpi label="Total members" value={pts(d.users.total)} hint={`${d.users.new7d} new in 7 days`} />
         <Kpi label="Active (7d)" value={pts(d.users.active7d)} hint={`${d.users.qualified} qualified`} tone="mint" />
         <Kpi label="Outstanding points" value={pts(d.points.outstanding)} hint={`${pts(d.points.issued)} issued lifetime`} tone="gold" />
         <Kpi label="Farm claims today" value={pts(d.claimsToday.count)} hint={`${pts(d.claimsToday.total)} points`} tone="violet" />
@@ -73,14 +73,14 @@ export default function DashboardPage() {
           </p>
         </Panel>
         <Panel title="Points issued · last 14 days">
-          <Spark data={d.series.issued.map((s) => s.value)} tone="#F5C453" />
+          <Spark data={d.series.issued.map((s) => s.value)} tone="#FFC95A" />
           <p className="mt-1 text-xs text-muted">{pts(d.series.issued.reduce((a, b) => a + b.value, 0))} points minted</p>
         </Panel>
         <Panel title="Farm claims · points per day">
-          <Spark data={d.series.claims.map((s) => s.value)} tone="#35F2B3" />
+          <Spark data={d.series.claims.map((s) => s.value)} tone="#C4FF3D" />
         </Panel>
         <Panel title="Task rewards · points per day">
-          <Spark data={d.series.taskRewards.map((s) => s.value)} tone="#8B5CF6" />
+          <Spark data={d.series.taskRewards.map((s) => s.value)} tone="#2E82FF" />
         </Panel>
       </div>
 
@@ -93,7 +93,7 @@ export default function DashboardPage() {
               {d.recentUsers.map((u) => (
                 <li key={u.id}>
                   <Link href={`/admin/users/${u.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-mint">
-                    <span className="truncate">{u.firstName ?? u.username ?? "Member"} {u.isDemo ? <span className="text-[10px] text-muted">demo</span> : null}</span>
+                    <span className="truncate">{u.firstName ?? u.username ?? "Member"}</span>
                     <span className="shrink-0 text-xs text-muted">{timeAgo(u.createdAt)}</span>
                   </Link>
                 </li>

@@ -1,27 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { BRAND } from "@/lib/brand";
-import { api } from "@/lib/client";
 import { openLink } from "@/lib/telegram";
-import { Disclaimer, IconBot, IconExternal, IconFarm, IconGift, IconTasks, IconFriends, Spinner, useToast } from "./ui";
+import { Disclaimer, IconBot, IconExternal, IconFarm, IconGift, IconTasks, IconFriends } from "./ui";
 
-export function Landing({ demoMode, botUsername, onReady }: { demoMode: boolean; botUsername: string; onReady: () => void }) {
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  const [name, setName] = useState("");
-
-  async function startDemo() {
-    setBusy(true);
-    try {
-      await api("/api/auth/demo", { body: { name: name.trim() || "Guest" } });
-      onReady();
-    } catch (err) {
-      toast(err instanceof Error ? err.message : "Could not start the demo", "error");
-    } finally {
-      setBusy(false);
-    }
-  }
+export function Landing({ botUsername }: { botUsername: string }) {
 
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col px-5 pb-10 pt-6">
@@ -48,14 +31,6 @@ export function Landing({ demoMode, botUsername, onReady }: { demoMode: boolean;
             <button className="btn-primary px-6 py-3.5 text-base" onClick={() => openLink(`https://t.me/${botUsername}`)}>
               <IconBot size={20} /> Open in Telegram <IconExternal size={16} />
             </button>
-            {demoMode ? (
-              <div className="flex gap-2">
-                <input className="input max-w-[160px]" placeholder="Nickname" maxLength={16} value={name} onChange={(e) => setName(e.target.value)} aria-label="Demo nickname" />
-                <button className="btn-ghost" onClick={startDemo} disabled={busy}>
-                  {busy ? <Spinner size={16} /> : null} Try the demo
-                </button>
-              </div>
-            ) : null}
           </div>
           <p className="mt-3 text-xs text-muted">The full experience runs inside the Telegram app at @{botUsername}.</p>
         </div>

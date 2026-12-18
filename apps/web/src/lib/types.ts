@@ -18,7 +18,6 @@ export interface Profile {
   firstName: string | null;
   displayName: string;
   photoUrl: string | null;
-  isDemo: boolean;
   status: "ACTIVE" | "RESTRICTED" | "SUSPENDED";
   statusReason: string | null;
   referralCode: string;
@@ -35,7 +34,6 @@ export interface AppConfigPublic {
   brand: { name: string; product: string; tagline: string; botUsername: string; disclaimer: string };
   features: { farm: boolean; tasks: boolean; friends: boolean; gifts: boolean; trade: boolean };
   maintenance: { enabled: boolean; message: string };
-  demoMode: boolean;
   botConfigured: boolean;
 }
 

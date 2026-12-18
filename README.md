@@ -31,11 +31,11 @@ pnpm dev:web                  # http://localhost:3000
 pnpm dev:bot                  # needs BOT_TOKEN
 ```
 
-Without a Telegram bot token you can still explore the app: set `DEMO_MODE=true`, open http://localhost:3000 and tap **Try the demo**. The control centre is at `/admin` (use `ADMIN_INITIAL_EMAIL` / `ADMIN_INITIAL_PASSWORD`; the seed prints the password once). Demo mode must be `false` in production.
+Mini App sign-in requires a valid Telegram bot token and launch from Telegram so signed identity data can be verified. The control centre is at `/admin` (use `ADMIN_INITIAL_EMAIL` / `ADMIN_INITIAL_PASSWORD`; the seed prints the password once).
 
 ### Bot development without a real token
 
-`apps/bot/scripts/fake-telegram.mjs` is a small fake Bot API server used by our integration checks:
+`apps/bot/scripts/fake-telegram.mjs` is a local Bot API test stub used by integration checks:
 
 ```bash
 FAKE_UPDATES_FILE=/tmp/updates.json node apps/bot/scripts/fake-telegram.mjs
@@ -74,7 +74,7 @@ docker compose up -d --build
 
 ## Brand
 
-All UI, bot copy, icons, the PWA manifest, OG image and the admin control centre read from `packages/brand` (Sora display font, Inter body font, ink/mint/violet/gold palette). Change `tokens.json` or the assets, run `pnpm sync:brand`, and everything stays consistent.
+All UI, bot copy, icons, the PWA manifest, OG image and the admin control centre read from `packages/brand` (Sora display font, Inter body font, midnight-navy, lime and electric-blue palette). Change `tokens.json` or the assets, run `pnpm sync:brand`, and everything stays consistent.
 
 ## Project layout
 

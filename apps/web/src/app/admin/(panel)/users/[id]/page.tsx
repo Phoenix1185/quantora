@@ -25,12 +25,11 @@ interface Detail {
   welcomeGiftAt: string | null;
   lastSeenAt: string | null;
   createdAt: string;
-  isDemo: boolean;
   accounts: { kind: string; balance: string }[];
   farm: { rateMilliPerHour: string; paused: boolean; pausedReason: string | null; totalClaimed: string; claimCount: number; lastClaimAt: string | null } | null;
   history: { id: string; kind: string; delta: string; balanceAfter: string; memo: string | null; createdAt: string }[];
   submissions: { id: string; status: string; createdAt: string; task: { title: string; reward: string } }[];
-  refsOut: { id: string; level: number; points: string; createdAt: string; referred: { id: string; username: string | null; firstName: string | null; qualifiedAt: string | null } }[];
+        refsOut: { id: string; level: number; points: string; createdAt: string; referred: { id: string; username: string | null; firstName: string | null; qualifiedAt: string | null } }[];
   refsIn: { referrer: { id: string; username: string | null; firstName: string | null } } | null;
   tickets: { id: string; subject: string; status: string; lastMessageAt: string }[];
   gifts: { id: string; reward: string; createdAt: string; campaign: { title: string; kind: string } }[];
@@ -166,7 +165,6 @@ export default function UserDetailPage() {
               ["Joined", fmtDate(u.createdAt)],
               ["Last seen", timeAgo(u.lastSeenAt)],
               ["Language", u.languageCode],
-              ["Demo account", u.isDemo ? "Yes" : "No"],
               ["Referred by", u.refsIn?.referrer ? <Link href={`/admin/users/${u.refsIn.referrer.id}`} className="text-mint hover:underline">{u.refsIn.referrer.firstName ?? u.refsIn.referrer.username ?? "Member"}</Link> : "—"],
               ["Direct referrals", `${u.stats.referrals} (${u.stats.qualifiedReferrals} qualified)`],
             ].map(([k, v]) => (
