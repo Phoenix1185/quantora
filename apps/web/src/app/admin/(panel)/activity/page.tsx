@@ -36,14 +36,15 @@ export default function ActivityPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Governance" title="Activity log" sub="Every staff action and every automated system change (ledger, broadcasts, reviews) is recorded. Entries cannot be edited or deleted." />
+      <PageHeader eyebrow="Governance" title="Activity log" sub="Recorded member, staff and system events. Not every interaction is logged." />
       <form
         className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6"
         onSubmit={(e) => { e.preventDefault(); setPage(1); setApplied({ q: q.trim(), entityType: entityType.trim(), from, to }); }}
       >
         <input className="admin-input" placeholder="Search action, actor, id…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
-        <select className="admin-input" value={actorType} onChange={(e) => setActorType(e.target.value)} aria-label="Actor type">
+        <select className="admin-input" value={actorType} onChange={(e) => { setPage(1); setActorType(e.target.value); }} aria-label="Actor type">
           <option value="all">Any actor</option>
+          <option value="USER">Member</option>
           <option value="ADMIN">Staff</option>
           <option value="SYSTEM">System</option>
           <option value="BOT">Bot</option>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { pts, timeAgo } from "@/lib/client";
 import { useApi } from "@/components/admin/hooks";
 import { Alert, Empty, Kpi, Loading, PageHeader, Panel, Spark, Tag } from "@/components/admin/ui";
@@ -24,9 +25,14 @@ interface Dash {
 }
 
 export default function DashboardPage() {
-  const { data, error, loading } = useApi<Dash>("/api/admin/dashboard");
+  const { data, error, loading, reload } = useApi<Dash>("/api/admin/dashboard");
 
-  if (error) return <Alert kind="error">{error}</Alert>;
+  useEffect(() => {
+    const timer = window.setInterval(() => void reload(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [reload]);
+
+  if (error && !data) return <Alert kind="error">{error}</Alert>;
   if (loading && !data) return <Loading rows={8} />;
   if (!data) return null;
   const d = data;
@@ -65,6 +71,28 @@ export default function DashboardPage() {
         </Link>
       </div>
 
+      <div className="mt-6">
+        {error ? <Alert kind="error">Could not refresh activity: {error}</Alert> : null}
+        <Panel title="Recent recorded activity" actions={<Link className="text-xs text-mint hover:underline" href="/admin/activity">View log</Link>}>
+          {d.recentAudit.length === 0 ? (
+            <Empty>Nothing logged yet.</Empty>
+          ) : (
+            <ul className="space-y-2 text-xs">
+              {d.recentAudit.map((a) => (
+                <li key={a.id} className="flex items-start justify-between gap-2">
+                  <span className="truncate">
+                    <span className="font-mono text-[11px] text-text">{a.action}</span>
+                    <span className="block text-muted">{a.actorLabel ?? a.actorType}</span>
+                  </span>
+                  <span className="shrink-0 text-muted">{timeAgo(a.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <p className="mt-2 text-xs text-muted">Latest recorded member, staff and system events. Not every interaction is logged.</p>
+      </div>
+
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Panel title="Sign-ups · last 14 days">
           <Spark data={d.series.signups.map((s) => s.value)} />
@@ -84,7 +112,7 @@ export default function DashboardPage() {
         </Panel>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Panel title="New members" className="lg:col-span-1">
           {d.recentUsers.length === 0 ? (
             <Empty>No members yet.</Empty>
@@ -119,23 +147,7 @@ export default function DashboardPage() {
             </ul>
           )}
         </Panel>
-        <Panel title="Recent admin activity" className="lg:col-span-1" actions={<Link className="text-xs text-mint hover:underline" href="/admin/activity">All</Link>}>
-          {d.recentAudit.length === 0 ? (
-            <Empty>Nothing logged yet.</Empty>
-          ) : (
-            <ul className="space-y-2 text-xs">
-              {d.recentAudit.map((a) => (
-                <li key={a.id} className="flex items-start justify-between gap-2">
-                  <span className="truncate">
-                    <span className="font-mono text-[11px] text-text">{a.action}</span>
-                    <span className="block text-muted">{a.actorLabel ?? a.actorType}</span>
-                  </span>
-                  <span className="shrink-0 text-muted">{timeAgo(a.createdAt)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+
       </div>
 
       <div className="mt-6 card p-4 text-xs text-muted">

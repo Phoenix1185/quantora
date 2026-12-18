@@ -5,7 +5,8 @@ import { api, fmtDate, pts, timeAgo } from "@/lib/client";
 import { openLink } from "@/lib/telegram";
 import type { HistoryEntry, SupportTicket } from "@/lib/types";
 import { useApp } from "./appContext";
-import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
+import { SECTIONS } from "./rewardsTerms";
+import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Sheet, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
 
 const KIND_LABEL: Record<string, string> = {
   WELCOME_GIFT: "Welcome gift",
@@ -32,6 +33,7 @@ export function AccountView() {
   const [referralSummary, setReferralSummary] = useState<{ pointsEarned: string; directCount: number } | null>(null);
   const [msg, setMsg] = useState("");
   const [sending, setSending] = useState(false);
+  const [rewardsOpen, setRewardsOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const loadHistory = useCallback(async (next?: string) => {
@@ -144,7 +146,7 @@ export function AccountView() {
             {cfg.features.tasks ? <AccountTile icon={<IconTasks size={19} className="text-violet" />} label="Tasks" value="Earn rewards" onClick={() => go("tasks")} /> : null}
             <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Balance history" value="View ledger" onClick={() => setView("history")} />
             <AccountTile icon={<IconBot size={19} className="text-mint" />} label="Help & support" value="Message our team" onClick={() => setView("support")} />
-            <AccountTile icon={<IconExternal size={19} className="text-muted" />} label="FAQ & legal" value="How rewards work" onClick={() => openLink("/legal")} />
+            <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Rewards FAQ" value="How rewards work" onClick={() => setRewardsOpen(true)} />
           </div>
 
           {cfg.features.friends ? <div className="card flex items-center justify-between gap-3 p-4">
@@ -161,6 +163,16 @@ export function AccountView() {
           </div>
 
           <Disclaimer />
+          <Sheet open={rewardsOpen} onClose={() => setRewardsOpen(false)} title="How QUANT rewards work">
+            <div className="space-y-4 text-sm leading-relaxed text-muted">
+              {SECTIONS.map((section) => (
+                <section key={section.h}>
+                  <h4 className="font-semibold text-text">{section.h}</h4>
+                  <p className="mt-1">{section.p}</p>
+                </section>
+              ))}
+            </div>
+          </Sheet>
         </div>
       ) : null}
 
