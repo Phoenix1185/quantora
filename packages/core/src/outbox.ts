@@ -93,7 +93,7 @@ export function renderNotification(kind: OutboxKindName, payload: OutboxPayload,
 
   switch (kind) {
     case "WELCOME":
-      text = `<b>Welcome to ${name}</b>\n\nYour account is ready. ${pts ? `We added <b>${pts}</b> QUANT points as a welcome gift.` : "We added a welcome gift to your account."}\n\nStart farming points, complete tasks and invite friends.\n\n<i>${DISCLAIMER}</i>`;
+      text = `<b>Welcome to ${name}</b>\n\nYour account is ready. ${pts ? "A welcome reward was added to your account. It cannot be withdrawn." : "Your account is ready to use."}\n\nStart earning rewards, complete tasks and invite friends.\n\n<i>${DISCLAIMER}</i>`;
       tab = "gifts";
       break;
     case "FARM":

@@ -36,7 +36,7 @@ export function GiftsView() {
       const r = await fn();
       haptic("success");
       setMainBalance(r.balance);
-      toast(`+${pts(r.points)} QUANT rewards!`, "success");
+      toast("Reward credited. Rewards are not funds.", "success");
       setCode("");
       await load();
       await refresh();

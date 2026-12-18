@@ -3,7 +3,7 @@ import { prisma, type Tx } from "./db";
 import { writeAudit } from "./audit";
 
 export const configSchema = z.object({
-  welcomePoints: z.number().int().min(0).max(10000).default(50),
+  welcomePoints: z.number().int().min(0).max(10000).default(0),
   farm: z
     .object({
       enabled: z.boolean().default(true),

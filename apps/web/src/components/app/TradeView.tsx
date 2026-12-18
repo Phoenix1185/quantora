@@ -133,7 +133,7 @@ export function TradeView() {
         </div>
         <div className="relative mt-5 grid grid-cols-2 gap-2">
           <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
-            <p className="text-[10px] uppercase tracking-wider text-white/65">Paper trades</p>
+            <p className="text-[10px] uppercase tracking-wider text-white/65">Market activity</p>
             <p className="mt-1 text-lg font-bold tabular-nums">{data?.portfolio.totalTrades ?? "—"}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
@@ -146,7 +146,7 @@ export function TradeView() {
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#0b1a42]/35 p-3">
             <p className="text-[10px] uppercase tracking-wider text-white/65">Trading mode</p>
-            <p className="mt-1 text-lg font-bold">Paper only</p>
+            <p className="mt-1 text-lg font-bold">Preview only</p>
           </div>
         </div>
       </section>
@@ -161,7 +161,7 @@ export function TradeView() {
       <section className="card p-5">
         <div className="flex items-center justify-between">
           <p className="eyebrow">Preview market</p>
-          <span className="chip-gold">Paper trading</span>
+          <span className="chip-gold">Market preview</span>
         </div>
         <div className="mt-3 flex items-end justify-between gap-3">
           <div>
@@ -201,14 +201,14 @@ export function TradeView() {
       </section>
 
       <section className="card p-5">
-        <SectionTitle eyebrow="Agent portfolio" title="Paper trades" right={<span className="chip-violet">{data?.portfolio.totalTrades ?? 0} trades</span>} />
+        <SectionTitle eyebrow="Agent portfolio" title="Preview activity" right={<span className="chip-violet">{data?.portfolio.totalTrades ?? 0} trades</span>} />
         <div className="grid grid-cols-3 gap-2">
           <div className="stat">
             <p className={`stat-value text-base ${pnl >= 0 ? "text-mint" : "text-danger"}`}>
               {pnl >= 0 ? "+" : ""}
               {pnl.toFixed(2)}
             </p>
-            <p className="stat-label">Paper P&amp;L · index units</p>
+            <p className="stat-label">Preview P&amp;L · index units</p>
           </div>
           <div className="stat">
             <p className="stat-value text-base">{data?.portfolio.winRate ?? 0}%</p>
@@ -250,7 +250,7 @@ export function TradeView() {
           </div>
         </div>
         <div className="mt-4 flex items-center gap-2 rounded-md border border-gold/20 bg-gold/[0.06] p-3 text-xs text-gold">
-          <IconLock size={16} className="shrink-0" /> Live execution is disabled. Points are not a currency and can't be used for trading.
+          <IconLock size={16} className="shrink-0" /> This is a market preview. Rewards are not funds and cannot be used for trading or withdrawal.
         </div>
       </section>
 
