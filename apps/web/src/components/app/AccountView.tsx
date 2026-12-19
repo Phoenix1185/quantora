@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, fmtDate, pts, timeAgo } from "@/lib/client";
-import { openLink } from "@/lib/telegram";
 import type { HistoryEntry, SupportTicket } from "@/lib/types";
 import { useApp } from "./appContext";
 import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
@@ -153,16 +152,13 @@ export function AccountView() {
 
           {cfg.features.friends ? <div className="card flex items-center justify-between gap-3 p-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
-              <p className="mt-1 truncate text-sm">{profile.referralLink}</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted">Your referral code</p>
+              <p className="mt-1 truncate text-sm font-semibold text-mint">{profile.referralCode}</p>
             </div>
-            <CopyButton text={profile.referralLink} label="Copy" />
+            <CopyButton text={profile.referralCode} label="Copy code" />
           </div> : null}
 
-          <div className="flex items-center justify-between px-1 text-xs text-muted">
-            <span>Member since {fmtDate(profile.createdAt, false)}</span>
-            <button className="hover:text-text" onClick={() => openLink(`https://t.me/${profile.botUsername}`)}>Open bot chat ↗</button>
-          </div>
+          <div className="px-1 text-xs text-muted">Member since {fmtDate(profile.createdAt, false)}</div>
 
           <Disclaimer />
         </div>

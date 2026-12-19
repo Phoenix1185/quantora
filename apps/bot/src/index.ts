@@ -195,7 +195,7 @@ async function inviteText(ctx: Context): Promise<string> {
     `<b>Invite friends</b>`,
     ``,
     `Your code: <code>${p.referralCode}</code>`,
-    `Your link: ${p.referralLink}`,
+    `Your referral code: <code>${p.referralCode}</code>`,
     ``,
     `You earn a bonus when a friend qualifies through an eligible farm claim or approved task. Bonuses are capped daily.`,
     ``,
@@ -207,7 +207,7 @@ bot.command("balance", async (ctx) => {
   await ctx.reply(await balanceText(ctx), { parse_mode: "HTML", link_preview_options: { is_disabled: true } });
 });
 bot.command("invite", async (ctx) => {
-  await ctx.reply(await inviteText(ctx), { parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+  await ctx.reply(await inviteText(ctx), { parse_mode: "HTML", reply_markup: { inline_keyboard: [[webAppButton("Open Friends", `${APP_URL}/?tab=friends`)]] } });
 });
 bot.command("faq", async (ctx) => {
   await ensureUser(ctx);
