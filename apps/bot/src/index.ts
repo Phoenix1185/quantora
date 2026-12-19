@@ -36,6 +36,7 @@ import {
   TelegramApiError,
   type OutboxKindName,
   type OutboxPayload,
+  type InlineButton,
   type TelegramApi,
 } from "@quantora/core";
 
@@ -80,8 +81,8 @@ const api: TelegramApi = createTelegramApi(TOKEN, fetch, API_ROOT);
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Telegram only accepts web_app buttons for https URLs (and not in groups). */
-function webAppButton(text: string, url: string) {
-  return /^https:\/\//i.test(url) ? ({ text, web_app: { url } } as never) : ({ text, url } as never);
+function webAppButton(text: string, url: string): InlineButton {
+  return /^https:\/\//i.test(url) ? { text, web_app: { url } } : { text, url };
 }
 
 function fromCtx(ctx: Context) {
@@ -259,7 +260,7 @@ bot.command("stats", async (ctx) => {
       `Pending reviews: ${s.tasks.pendingSubmissions} · open tickets: ${s.support.openTickets}`,
       `Outbox: ${s.outbox.pending} pending, ${s.outbox.failed} failed, ${s.outbox.dead} dead`,
     ].join("\n"),
-    { parse_mode: "HTML", reply_markup: { inline_keyboard: [[{ text: "Open control centre", url: `${APP_URL}/admin` }]] } }
+    { parse_mode: "HTML", reply_markup: { inline_keyboard: [[webAppButton("Open control centre", `${APP_URL}/admin`)]] } }
   );
 });
 
@@ -318,7 +319,7 @@ async function deliverOutbox(): Promise<void> {
     }
     try {
       const r = renderNotification(row.kind, row.payload, APP_URL);
-      await api.sendMessage(chatId, r.text, { buttons: [[{ text: r.buttonText, url: r.buttonUrl }]], disablePreview: true });
+      await api.sendMessage(chatId, r.text, { buttons: [[webAppButton(r.buttonText, r.buttonUrl)]], disablePreview: true });
       await prisma.outboxMessage.update({ where: { id: row.id }, data: { status: "SENT", sentAt: new Date(), lastError: null } });
     } catch (err) {
       const blocked = err instanceof TelegramApiError && err.blocked;
@@ -349,7 +350,7 @@ async function alertStaff(): Promise<void> {
   for (const t of tickets) {
     const text = `<b>New support ticket</b>\n\n${esc(t.subject)}\nFrom: ${t.username ? "@" + esc(t.username) : "member"}\n\nReply in the control centre.`;
     for (const id of admins) {
-      await api.sendMessage(id, text, { buttons: [[{ text: "Open ticket", url: `${APP_URL}/admin/support?id=${encodeURIComponent(t.id)}` }]], disablePreview: true }).catch((e) => log.warn("staff alert failed", { err: e }));
+      await api.sendMessage(id, text, { buttons: [[webAppButton("Open ticket", `${APP_URL}/admin/support?id=${encodeURIComponent(t.id)}`)]], disablePreview: true }).catch((e) => log.warn("staff alert failed", { err: e }));
     }
   }
 }

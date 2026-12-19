@@ -12,10 +12,9 @@ export class TelegramApiError extends Error {
   }
 }
 
-export interface InlineButton {
-  text: string;
-  url: string;
-}
+export type InlineButton =
+  | { text: string; url: string }
+  | { text: string; web_app: { url: string } };
 
 export interface SendMessageOptions {
   buttons?: InlineButton[][];
