@@ -150,7 +150,11 @@ function Shell() {
 
   useEffect(() => {
     const saved = localStorage.getItem("q_tab") as Tab | null;
-    if (saved === "trade") {
+    const requested = new URLSearchParams(window.location.search).get("tab") as Tab | null;
+    if (requested && TABS.some((t) => t.id === requested)) {
+      setTab(requested);
+      localStorage.setItem("q_tab", requested);
+    } else if (saved === "trade") {
       localStorage.setItem("q_tab", "farm");
       setTab("farm");
     } else if (saved && TABS.some((t) => t.id === saved)) setTab(saved);
@@ -183,7 +187,7 @@ function Shell() {
           <h1 className="mt-2 text-2xl font-bold">Account restricted</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">Rule violation: according to the rules, only one account per person is allowed.</p>
           <p className="mt-2 text-sm leading-relaxed text-muted">Contact support if you feel like you are wrong accuse.</p>
-          <a className="btn-primary mt-6 block w-full" href="/support">Contact support</a>
+          <button className="btn-primary mt-6 block w-full" onClick={() => tg()?.showAlert?.("Please contact QUANTORA support through the Telegram chat.")}>Contact support</button>
         </section>
       </main>
     );

@@ -211,7 +211,7 @@ bot.command("invite", async (ctx) => {
 });
 bot.command("faq", async (ctx) => {
   await ensureUser(ctx);
-  await ctx.reply(FAQ, { parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+  await ctx.reply("Open QUANTORA FAQ and help:", { reply_markup: { inline_keyboard: [[webAppButton("Open FAQ", `${APP_URL}/?tab=account&info=legal`)]] } });
 });
 bot.command("help", async (ctx) => {
   await ensureUser(ctx);

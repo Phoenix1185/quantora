@@ -24,7 +24,7 @@ const KIND_LABEL: Record<string, string> = {
 export function AccountView() {
   const { profile, cfg, go } = useApp();
   const toast = useToast();
-  const [view, setView] = useState<"home" | "history" | "support">("home");
+  const [view, setView] = useState<"home" | "history" | "support" | "legal">("home");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
@@ -54,6 +54,10 @@ export function AccountView() {
     } catch {
       setTicket(null);
     }
+  }, []);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("info") === "legal") setView("legal");
   }, []);
 
   useEffect(() => {
@@ -88,7 +92,7 @@ export function AccountView() {
     }
   }
 
-  const title = view === "home" ? "Your account" : view === "history" ? "Balance history" : "Help & support";
+  const title = view === "home" ? "Your account" : view === "history" ? "Balance history" : view === "legal" ? "FAQ & legal" : "Help & support";
 
   return (
     <section className="space-y-4">
@@ -144,7 +148,7 @@ export function AccountView() {
             {cfg.features.tasks ? <AccountTile icon={<IconTasks size={19} className="text-violet" />} label="Tasks" value="Earn rewards" onClick={() => go("tasks")} /> : null}
             <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Balance history" value="View ledger" onClick={() => setView("history")} />
             <AccountTile icon={<IconBot size={19} className="text-mint" />} label="Help & support" value="Message our team" onClick={() => setView("support")} />
-            <AccountTile icon={<IconExternal size={19} className="text-muted" />} label="FAQ & legal" value="How rewards work" onClick={() => openLink("/legal")} />
+            <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="FAQ & legal" value="How rewards work" onClick={() => setView("legal")} />
           </div>
 
           {cfg.features.friends ? <div className="card flex items-center justify-between gap-3 p-4">
@@ -238,6 +242,28 @@ export function AccountView() {
           <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
             <IconExternal size={12} /> You'll also get our replies in the Telegram chat.
           </p>
+        </div>
+      ) : null}
+
+      {view === "legal" ? (
+        <div className="space-y-4">
+          <section className="card p-4">
+            <p className="eyebrow">QUANTORA FAQ</p>
+            <h2 className="mt-1 text-xl font-bold">How rewards work</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">QUANT is your in-app reward balance for Farm claims, verified tasks, gifts and referrals.</p>
+          </section>
+          {[
+            ["How do I earn?", "Use Farm, complete verified tasks, claim gifts and invite friends. Each activity has its own eligibility and verification rules."],
+            ["What are the account rules?", "One person, one account. Multi-accounting, bots, referral abuse and forged proof are prohibited and may lead to restriction."],
+            ["How is my information used?", "QUANTORA receives the Telegram profile data needed to operate the Mini App and stores reward activity, submissions, support messages and security logs."],
+            ["Need help?", "Use Help & support in this Account section. Staff replies appear here and in the Telegram chat."],
+          ].map(([heading, copy]) => (
+            <section key={heading} className="card p-4">
+              <h2 className="font-display text-base font-semibold">{heading}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{copy}</p>
+            </section>
+          ))}
+          <p className="text-xs leading-relaxed text-muted">These rules and the reward structure may change. The current version shown inside QUANTORA applies to your account.</p>
         </div>
       ) : null}
     </section>
