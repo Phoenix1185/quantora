@@ -61,6 +61,19 @@ export interface FarmView {
   requiresCompulsoryTasks: boolean;
   compulsory: { required: number; completed: number; allDone: boolean } | null;
   userStatus: string;
+  usdt: {
+    totalBalance: string;
+    depositedPrincipal: string;
+    accruedProfit: string;
+    availableProfit: string;
+    reservedProfit: string;
+    liveAccruedProfit: string;
+    dailyRate: string;
+    hourlyRate: string;
+    dailyRateAmount: string;
+    thirtyDayRateAmount: string;
+    profitAccruedAt: string;
+  };
 }
 
 export interface FarmClaimRow {
@@ -193,4 +206,23 @@ export interface SupportTicket {
   subject: string;
   status: string;
   messages: SupportMessage[];
+}
+
+
+export interface UsdtBalance {
+  depositedBalance: string;
+  profitBalance: string;
+  reservedProfitBalance: string;
+  availableProfitBalance: string;
+}
+
+export interface UsdtWithdrawal {
+  id: string;
+  amount: string;
+  destination: string;
+  network: string;
+  status: "PENDING" | "APPROVED" | "SENT" | "REJECTED";
+  txHash: string | null;
+  requestedAt: string;
+  createdAt: string;
 }

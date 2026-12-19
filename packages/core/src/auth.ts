@@ -50,6 +50,7 @@ export type Permission =
   | "users.read"
   | "users.manage"
   | "points.manage"
+  | "withdrawals.manage"
   | "tasks.read"
   | "tasks.manage"
   | "tasks.review"
@@ -66,6 +67,7 @@ const ALL_PERMS: Permission[] = [
   "users.read",
   "users.manage",
   "points.manage",
+  "withdrawals.manage",
   "tasks.read",
   "tasks.manage",
   "tasks.review",

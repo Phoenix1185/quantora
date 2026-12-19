@@ -131,6 +131,13 @@ enum TicketPriority {
   URGENT
 }
 
+enum UsdtWithdrawalStatus {
+  PENDING
+  APPROVED
+  SENT
+  REJECTED
+}
+
 model User {
   id                  String    @id @default(cuid())
   telegramId          BigInt    @unique
@@ -156,6 +163,7 @@ model User {
   accounts            Account[]
   farm                FarmState?
   farmClaims          FarmClaim[]
+  farmProfitClaims    FarmProfitClaim[]
   refLinksOut         Referral[]             @relation("RefReferrer")
   refLinksIn          Referral[]             @relation("RefReferred")
   submissions         TaskSubmission[]
@@ -164,6 +172,10 @@ model User {
   tickets             SupportTicket[]
   supportMessages     SupportMessage[]
   broadcastRecipients BroadcastRecipient[]
+  usdtBalance        UsdtBalance?
+  usdtDeposits       UsdtDeposit[]
+  usdtWithdrawals    UsdtWithdrawalRequest[]
+  usdtProfitCredits  UsdtProfitCredit[]
 
   @@index([createdAt])
   @@index([referrerId])
@@ -223,6 +235,7 @@ model FarmState {
   lastClaimAt     DateTime?
   totalClaimed    BigInt     @default(0)
   claimCount      Int        @default(0)
+  profitAccruedAt DateTime   @default(now())
   paused          Boolean    @default(false)
   pausedReason    String?
   updatedAt       DateTime   @updatedAt
@@ -238,6 +251,21 @@ model FarmClaim {
   periodEnd        DateTime
   txId             String   @unique
   createdAt        DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model FarmProfitClaim {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  idempotencyKey    String   @unique
+  dailyRate         Decimal  @db.Decimal(18, 12)
+  principalSnapshot Decimal  @db.Decimal(36, 18)
+  profitAmount      Decimal  @db.Decimal(36, 18)
+  periodStart       DateTime
+  periodEnd         DateTime
+  createdAt         DateTime @default(now())
 
   @@index([userId, createdAt])
 }
@@ -424,6 +452,7 @@ model AdminUser {
   createdAt    DateTime      @default(now())
   sessions     AdminSession[]
   auditLogs    AuditLog[]    @relation("Actor")
+  usdtWithdrawalActions UsdtWithdrawalAction[]
 
   @@index([isActive])
 }
@@ -503,4 +532,83 @@ model TelegramNonce {
   id        String   @id @default(cuid())
   hash      String   @unique
   createdAt DateTime @default(now())
+}
+
+
+model UsdtBalance {
+  userId                 String   @id
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  depositedBalance       Decimal  @default(0) @db.Decimal(36, 18)
+  profitBalance          Decimal  @default(0) @db.Decimal(36, 18)
+  reservedProfitBalance  Decimal  @default(0) @db.Decimal(36, 18)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model UsdtDeposit {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  network        String
+  txHash         String
+  amount         Decimal  @db.Decimal(36, 18)
+  confirmedAt    DateTime
+  createdAt      DateTime @default(now())
+
+  @@unique([network, txHash])
+  @@index([userId, createdAt])
+}
+
+model UsdtProfitCredit {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount         Decimal  @db.Decimal(36, 18)
+  idempotencyKey String   @unique
+  memo           String?
+  actorId        String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model UsdtWithdrawalRequest {
+  id              String                @id @default(cuid())
+  userId          String
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount          Decimal              @db.Decimal(36, 18)
+  destination     String
+  network         String
+  status          UsdtWithdrawalStatus @default(PENDING)
+  txHash          String?
+  idempotencyKey  String                @unique
+  rejectionReason String?
+  requestedAt     DateTime              @default(now())
+  approvedAt      DateTime?
+  sentAt          DateTime?
+  rejectedAt      DateTime?
+  approvedById    String?
+  sentById        String?
+  rejectedById    String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  actions         UsdtWithdrawalAction[]
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model UsdtWithdrawalAction {
+  id            String                @id @default(cuid())
+  withdrawalId  String
+  withdrawal    UsdtWithdrawalRequest  @relation(fields: [withdrawalId], references: [id], onDelete: Cascade)
+  action        String
+  idempotencyKey String                @unique
+  adminId       String
+  admin         AdminUser             @relation(fields: [adminId], references: [id])
+  reason        String?
+  txHash        String?
+  createdAt     DateTime              @default(now())
+
+  @@index([withdrawalId, createdAt])
 }

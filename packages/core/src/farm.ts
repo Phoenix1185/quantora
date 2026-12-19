@@ -11,6 +11,8 @@ import { requireUser } from "./users";
 
 const KEY_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const MS_PER_HOUR = 3_600_000n;
+const MS_PER_DAY = 86_400_000;
+const FARM_DAILY_RATE = new Prisma.Decimal("0.0002"); // 0.02% per day
 
 export interface Accrual {
   points: bigint;
@@ -63,6 +65,19 @@ export interface FarmView {
   requiresCompulsoryTasks: boolean;
   compulsory: { required: number; completed: number; allDone: boolean } | null;
   userStatus: string;
+  usdt: {
+    totalBalance: string;
+    depositedPrincipal: string;
+    accruedProfit: string;
+    availableProfit: string;
+    reservedProfit: string;
+    liveAccruedProfit: string;
+    dailyRate: string;
+    hourlyRate: string;
+    dailyRateAmount: string;
+    thirtyDayRateAmount: string;
+    profitAccruedAt: Date;
+  };
 }
 
 export async function ensureFarmState(userId: string): Promise<void> {
@@ -81,11 +96,20 @@ export async function getFarmView(userId: string): Promise<FarmView> {
   const state = await prisma.farmState.findUniqueOrThrow({ where: { userId } });
   const now = new Date();
   const acc = computeAccrual({ rateMilliPerHour: state.rateMilliPerHour, accruedAt: state.accruedAt, carryMilli: state.carryMilli, now, maxAccrualHours: cfg.farm.maxAccrualHours });
-  const [todayAgg, compulsory] = await Promise.all([
+  const [todayAgg, compulsory, usdtBalance] = await Promise.all([
     prisma.farmClaim.aggregate({ where: { userId, createdAt: { gte: startOfUtcDay(now) } }, _sum: { amount: true } }),
     cfg.farm.requiresCompulsoryTasks ? getCompulsoryStatus(userId) : Promise.resolve(null),
+    prisma.usdtBalance.findUnique({ where: { userId } }),
   ]);
   const claimedToday = todayAgg._sum.amount ?? 0n;
+  const principal = usdtBalance?.depositedBalance ?? new Prisma.Decimal(0);
+  const profitBalance = usdtBalance?.profitBalance ?? new Prisma.Decimal(0);
+  const reservedProfit = usdtBalance?.reservedProfitBalance ?? new Prisma.Decimal(0);
+  const profitElapsedMs = Math.max(0, now.getTime() - state.profitAccruedAt.getTime());
+  const liveAccruedProfit = principal.mul(FARM_DAILY_RATE).mul(new Prisma.Decimal(profitElapsedMs)).div(MS_PER_DAY);
+  const availableProfit = profitBalance.plus(liveAccruedProfit).minus(reservedProfit);
+  const dailyRateAmount = principal.mul(FARM_DAILY_RATE);
+  const hourlyRateAmount = dailyRateAmount.div(24);
   const dailyCapRemaining = BigInt(Math.max(0, cfg.farm.dailyCapPoints)) - claimedToday;
   const intervalMs = cfg.farm.minClaimIntervalMinutes * 60_000;
   const nextClaimAt = state.lastClaimAt && intervalMs > 0 ? new Date(state.lastClaimAt.getTime() + intervalMs) : null;
@@ -128,6 +152,19 @@ export async function getFarmView(userId: string): Promise<FarmView> {
     requiresCompulsoryTasks: cfg.farm.requiresCompulsoryTasks,
     compulsory: compulsory ? { required: compulsory.required, completed: compulsory.completed, allDone: compulsory.allDone } : null,
     userStatus: user.status,
+    usdt: {
+      totalBalance: principal.plus(profitBalance).plus(liveAccruedProfit).toFixed(18),
+      depositedPrincipal: principal.toFixed(18),
+      accruedProfit: profitBalance.toFixed(18),
+      availableProfit: availableProfit.lt(0) ? "0" : availableProfit.toFixed(18),
+      reservedProfit: reservedProfit.toFixed(18),
+      liveAccruedProfit: liveAccruedProfit.toFixed(18),
+      dailyRate: FARM_DAILY_RATE.toFixed(6),
+      hourlyRate: FARM_DAILY_RATE.div(24).toFixed(12),
+      dailyRateAmount: dailyRateAmount.toFixed(18),
+      thirtyDayRateAmount: dailyRateAmount.mul(30).toFixed(18),
+      profitAccruedAt: state.profitAccruedAt,
+    },
   };
 }
 
@@ -259,4 +296,49 @@ export async function adminPauseFarm(actor: { id: string; label: string; ip?: st
     await enqueueNotification(tx, { userId, kind: "SECURITY", payload: { body: paused ? `Farming on your account is paused: ${reason.trim()}` : "Farming on your account is active again." } });
     await writeAudit(tx, { actorType: "ADMIN", actorId: actor.id, actorLabel: actor.label, actorAdminId: actor.id, action: paused ? "farm.paused" : "farm.resumed", entityType: "User", entityId: userId, after: { reason: reason.trim() }, ip: actor.ip });
   });
+}
+
+
+export interface FarmProfitClaimResult {
+  id: string;
+  amount: string;
+  principalSnapshot: string;
+  dailyRate: string;
+  balance: { depositedBalance: string; profitBalance: string; reservedProfitBalance: string; availableProfitBalance: string };
+  periodStart: Date;
+  periodEnd: Date;
+  idempotent: boolean;
+}
+
+export async function claimFarmProfit(userId: string, idempotencyKey: string): Promise<FarmProfitClaimResult> {
+  if (!KEY_RE.test(idempotencyKey)) throw badRequest("Invalid claim key.", "bad_idempotency_key");
+  await ensureFarmState(userId);
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.farmProfitClaim.findUnique({ where: { idempotencyKey: `farm-profit:${userId}:${idempotencyKey}` } });
+    if (existing) {
+      const b = await tx.usdtBalance.findUnique({ where: { userId } });
+      return profitClaimResult(existing, b, true);
+    }
+    const locked = await tx.$queryRaw<{ userId: string; profitAccruedAt: Date }[]>(Prisma.sql`SELECT "userId", "profitAccruedAt" FROM "FarmState" WHERE "userId" = ${userId} FOR UPDATE`);
+    if (!locked[0]) throw new AppError(404, "not_found", "Farm not found.");
+    const now = new Date();
+    const balance = await tx.usdtBalance.upsert({ where: { userId }, create: { userId }, update: {} });
+    const principal = balance.depositedBalance;
+    const elapsedMs = Math.max(0, now.getTime() - locked[0].profitAccruedAt.getTime());
+    const profit = principal.mul(FARM_DAILY_RATE).mul(new Prisma.Decimal(elapsedMs)).div(MS_PER_DAY);
+    if (profit.lte(0)) throw conflict("No USDT profit has accrued yet.", "nothing_to_claim");
+    const claim = await tx.farmProfitClaim.create({ data: {
+      userId, idempotencyKey: `farm-profit:${userId}:${idempotencyKey}`, dailyRate: FARM_DAILY_RATE,
+      principalSnapshot: principal, profitAmount: profit, periodStart: locked[0].profitAccruedAt, periodEnd: now,
+    } });
+    const updated = await tx.usdtBalance.update({ where: { userId }, data: { profitBalance: { increment: profit } } });
+    await tx.farmState.update({ where: { userId }, data: { profitAccruedAt: now } });
+    await writeAudit(tx, { actorType: "USER", actorId: userId, action: "farm.usdt_profit.claimed", entityType: "FarmProfitClaim", entityId: claim.id, after: { amount: profit.toFixed(18), principalSnapshot: principal.toFixed(18), dailyRate: FARM_DAILY_RATE.toFixed(6), periodStart: locked[0].profitAccruedAt.toISOString(), periodEnd: now.toISOString() } });
+    return profitClaimResult(claim, updated, false);
+  });
+}
+
+function profitClaimResult(claim: { id: string; profitAmount: Prisma.Decimal; principalSnapshot: Prisma.Decimal; dailyRate: Prisma.Decimal; periodStart: Date; periodEnd: Date }, balance: { depositedBalance: Prisma.Decimal; profitBalance: Prisma.Decimal; reservedProfitBalance: Prisma.Decimal } | null, idempotent: boolean): FarmProfitClaimResult {
+  const b = balance ?? { depositedBalance: new Prisma.Decimal(0), profitBalance: new Prisma.Decimal(0), reservedProfitBalance: new Prisma.Decimal(0) };
+  return { id: claim.id, amount: claim.profitAmount.toFixed(18), principalSnapshot: claim.principalSnapshot.toFixed(18), dailyRate: claim.dailyRate.toFixed(6), balance: { depositedBalance: b.depositedBalance.toFixed(18), profitBalance: b.profitBalance.toFixed(18), reservedProfitBalance: b.reservedProfitBalance.toFixed(18), availableProfitBalance: b.profitBalance.minus(b.reservedProfitBalance).toFixed(18) }, periodStart: claim.periodStart, periodEnd: claim.periodEnd, idempotent };
 }
