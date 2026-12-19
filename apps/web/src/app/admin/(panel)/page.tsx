@@ -33,7 +33,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Overview" title="Control centre" sub="Reward mode platform: virtual QUANT rewards, no cash value, no deposits or withdrawals. All admin actions are audited." actions={<Link className="admin-btn" href="/admin/health">System health</Link>} />
+      <PageHeader eyebrow="Overview" title="Control centre" sub="Monitor members, verified activity, restrictions, rewards and support from one place. All admin actions are audited." actions={<Link className="admin-btn" href="/admin/health">System health</Link>} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Total members" value={pts(d.users.total)} hint={`${d.users.new7d} new in 7 days`} />
@@ -139,7 +139,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-6 card p-4 text-xs text-muted">
-        <Tag value="POINTS-ONLY" /> QUANT rewards are virtual in-app rewards. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview and are not connected to live execution.
+        <Tag value="ACCOUNT MONITORING" /> Farm claims, verified task activity, restrictions, support and reward operations are monitored here.
       </div>
     </>
   );

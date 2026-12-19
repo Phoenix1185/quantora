@@ -11,7 +11,7 @@ import { requireActiveUser } from "./users";
 import { BRAND } from "./generated/brand";
 
 export const GIFTS_DISCLAIMER =
-  "Gift rewards are virtual QUANT points with no cash value. They cannot be bought, sold, deposited or withdrawn.";
+  "Gift campaigns credit eligible QUANT rewards to your account after the campaign rules are met.";
 
 interface GiftCampaignRow {
   id: string;

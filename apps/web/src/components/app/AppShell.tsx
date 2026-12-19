@@ -12,14 +12,13 @@ import { FriendsView } from "./FriendsView";
 import { GiftsView } from "./GiftsView";
 import { Landing } from "./Landing";
 import { TasksView } from "./TasksView";
-import { TradeView } from "./TradeView";
-import { Avatar, IconBot, IconFarm, IconFriends, IconGift, IconInfo, IconTrade, IconUser, Skeleton, useToast } from "./ui";
+import { Avatar, IconBot, IconFarm, IconFriends, IconGift, IconInfo, IconUser, Skeleton, useToast } from "./ui";
 
 type Tab = TabId;
 const TABS: { id: Tab; label: string; icon: typeof IconFarm; feature?: keyof AppConfigPublic["features"] }[] = [
-  { id: "trade", label: "Trade", icon: IconTrade, feature: "trade" },
-  { id: "friends", label: "Friends", icon: IconFriends, feature: "friends" },
   { id: "farm", label: "Farm", icon: IconFarm, feature: "farm" },
+  { id: "friends", label: "Friends", icon: IconFriends, feature: "friends" },
+  { id: "tasks", label: "Tasks", icon: IconBot, feature: "tasks" },
   { id: "gifts", label: "Gifts", icon: IconGift, feature: "gifts" },
   { id: "account", label: "Account", icon: IconUser },
 ];
@@ -147,11 +146,14 @@ export function AppShell() {
 function Shell() {
   const { profile, cfg } = useApp();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("trade");
+  const [tab, setTab] = useState<Tab>("farm");
 
   useEffect(() => {
     const saved = localStorage.getItem("q_tab") as Tab | null;
-    if (saved && TABS.some((t) => t.id === saved)) setTab(saved);
+    if (saved === "trade") {
+      localStorage.setItem("q_tab", "farm");
+      setTab("farm");
+    } else if (saved && TABS.some((t) => t.id === saved)) setTab(saved);
   }, []);
   useEffect(() => localStorage.setItem("q_tab", tab), [tab]);
   useEffect(() => {
@@ -169,8 +171,23 @@ function Shell() {
   }, [profile.status]);
 
   const tabs = TABS.filter((t) => !t.feature || cfg.features[t.feature]);
-  const current = tabs.some((t) => t.id === tab) || (tab === "tasks" && cfg.features.tasks) ? tab : tabs.find((t) => t.id === "trade")?.id ?? tabs[0]?.id ?? "account";
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs.find((t) => t.id === "farm")?.id ?? tabs[0]?.id ?? "account";
   const maintenance = cfg.maintenance.enabled;
+
+  if (profile.status !== "ACTIVE") {
+    return (
+      <main className="mx-auto flex min-h-[100dvh] max-w-xl items-center justify-center px-5 py-10">
+        <section className="card w-full border-danger/30 p-6 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger/15 text-danger"><IconBot size={28} /></div>
+          <p className="eyebrow mt-5 text-danger">Access restricted</p>
+          <h1 className="mt-2 text-2xl font-bold">Account restricted</h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted">Rule violation: according to the rules, only one account per person is allowed.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Contact support if you feel like you are wrong accuse.</p>
+          <a className="btn-primary mt-6 block w-full" href="/support">Contact support</a>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-xl flex-col">
@@ -186,7 +203,7 @@ function Shell() {
           <span className="chip-violet">★ Level {profile.agent.level}</span>
           <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-right">
             <p className="font-display text-sm font-bold tabular-nums text-mint" aria-label="Balance">
-              {pts(profile.balances.total)} <span className="text-[10px] font-semibold text-muted">PTS</span>
+              {pts(profile.balances.total)} <span className="text-[10px] font-semibold text-muted">QUANT</span>
             </p>
           </div>
           <button onClick={() => setTab("account")} className="rounded-full" aria-label="Account and history">
@@ -211,7 +228,6 @@ function Shell() {
       <main className="flex-1 px-5 pb-[calc(96px+var(--safe-bottom))]">
         {current === "farm" ? <FarmView onGoTasks={() => setTab("tasks")} /> : null}
         {current === "tasks" ? <TasksView /> : null}
-        {current === "trade" ? <TradeView /> : null}
         {current === "friends" ? <FriendsView /> : null}
         {current === "gifts" ? <GiftsView /> : null}
         {current === "account" ? <AccountView /> : null}

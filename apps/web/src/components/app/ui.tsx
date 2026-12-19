@@ -297,7 +297,7 @@ export function Disclaimer({ children }: { children?: ReactNode }) {
   return (
     <div className="flex gap-2.5 rounded-md border border-white/[0.06] bg-white/[0.02] p-3 text-[11px] leading-relaxed text-muted">
       <IconShield size={16} className="mt-0.5 shrink-0 text-mint/80" />
-      <p>{children ?? "QUANT rewards are virtual in-app points with no cash value. They can't be bought, sold, deposited or withdrawn. Nothing in the app is financial advice."}</p>
+      <p>{children ?? "QUANT is the in-app reward balance for farm claims, verified tasks, gifts and referrals. Account rails are shown separately when connected."}</p>
     </div>
   );
 }

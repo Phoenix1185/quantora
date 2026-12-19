@@ -48,7 +48,7 @@ export async function dashboardStats() {
   ]);
 
   const [recentAudit, recentUsers, recentBroadcasts] = await Promise.all([
-    prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 12 }),
+    prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, telegramId: true, username: true, firstName: true, createdAt: true, qualifiedAt: true } }),
     prisma.broadcast.findMany({ orderBy: { createdAt: "desc" }, take: 3, select: { id: true, title: true, status: true, targetCount: true, sentCount: true, createdAt: true } }),
   ]);

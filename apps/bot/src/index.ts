@@ -6,7 +6,7 @@
  *  - a small worker that delivers the notification outbox, processes broadcasts,
  *    expires overdue submissions and alerts staff about new support tickets.
  *
- * Everything is reward mode: the bot never asks for deposits, wallets or seed phrases.
+ * The bot never asks users for private keys or seed phrases.
  */
 import http from "node:http";
 import path from "node:path";
@@ -58,7 +58,7 @@ const log = logger;
 const APP_URL = getAppUrl();
 const API_ROOT = (process.env.TELEGRAM_API_ROOT ?? "https://api.telegram.org").replace(/\/+$/, "");
 const TOKEN = getBotToken();
-const DISCLAIMER = "QUANT rewards are virtual in-app rewards. They have no cash value and cannot be bought, sold, deposited or withdrawn. Trading views are preview.";
+const DISCLAIMER = "QUANTORA tracks farm claims, verified task rewards and account activity.";
 
 if (!TOKEN) {
   console.error(
@@ -108,17 +108,14 @@ async function isAdmin(ctx: Context): Promise<boolean> {
 const FAQ = [
   `<b>QUANTORA FAQ</b>`,
   ``,
-  `<b>What are QUANT rewards?</b>`,
-  `Virtual in-app points for activity (farming, tasks, gifts, referrals). They have no cash value and cannot be bought, sold, deposited or withdrawn.`,
+  `<b>What is QUANT?</b>`,
+  `QUANT is your account reward balance for farming, verified tasks, gifts and referrals.`,
   ``,
   `<b>How do I earn?</b>`,
-  `• <b>Farm</b>: your agent accrues points over time. Claim from the Farm tab.`,
-  `• <b>Tasks</b>: join channels, visit links or send proofs, get reviewed and rewarded.`,
+  `• <b>Farm</b>: your agent accrues eligible balance over time. Claim from the Farm tab.`,
+  `• <b>Tasks</b>: join channels, visit links or send proofs, get verified and rewarded.`,
   `• <b>Gifts</b>: daily gift and promo codes.`,
-  `• <b>Friends</b>: invite people; you earn a capped bonus when they qualify (first claim or approved task). No joining fee, no purchases.`,
-  ``,
-  `<b>Is trading real?</b>`,
-  `No. The trading view is a preview with virtual points and is not connected to live execution.`,
+  `• <b>Friends</b>: invite people and follow qualifying activity in your account.`,
   ``,
   `<b>Need help?</b> Send /support followed by your question, or write any message to this chat.`,
 ].join("\n");
@@ -148,7 +145,7 @@ bot.command("start", async (ctx) => {
     ``,
     `<b>${BRAND.name}</b> — ${esc(BRAND.tagline)}`,
     ``,
-    `Tap the button below to open the app. Your agent is ready: farm points, complete tasks, collect gifts and grow your circle.`,
+    `Tap the button below to open the app. Your agent is ready: farm daily, complete verified tasks, collect gifts and grow your circle.`,
     ``,
     `<i>${DISCLAIMER}</i>`,
   ].join("\n");
@@ -181,9 +178,9 @@ async function balanceText(ctx: Context): Promise<string> {
   return [
     `<b>Your QUANT balance</b>`,
     ``,
-    `Main: <b>${formatPoints(p.balances.main)}</b> pts`,
-    p.balances.frozen > 0n ? `Frozen (under review): <b>${formatPoints(p.balances.frozen)}</b> pts` : null,
-    `Lifetime earned: ${formatPoints(p.lifetimeEarned)} pts`,
+    `Main QUANT: <b>${formatPoints(p.balances.main)}</b>`,
+    p.balances.frozen > 0n ? `Under review: <b>${formatPoints(p.balances.frozen)}</b>` : null,
+    `Lifetime earned: ${formatPoints(p.lifetimeEarned)}`,
     ``,
     `<i>${DISCLAIMER}</i>`,
   ]
@@ -199,7 +196,7 @@ async function inviteText(ctx: Context): Promise<string> {
     `Your code: <code>${p.referralCode}</code>`,
     `Your link: ${p.referralLink}`,
     ``,
-    `You earn bonus points when a friend qualifies (first farm claim or approved task). Rewards are capped daily. No fee or purchase is ever required.`,
+    `You earn a bonus when a friend qualifies through an eligible farm claim or approved task. Bonuses are capped daily.`,
     ``,
     `<i>${DISCLAIMER}</i>`,
   ].join("\n");
@@ -399,8 +396,8 @@ let webhookServer: http.Server | null = null;
 
 async function setProfile(): Promise<void> {
   try {
-    await bot.api.setMyDescription(DISCLAIMER.slice(0, 512));
-    await bot.api.setMyShortDescription(`${BRAND.name}: ${BRAND.tagline} Virtual points only, no cash value.`.slice(0, 120));
+    await bot.api.setMyDescription(`${BRAND.name}: activate your personal AI agent, farm daily, complete verified tasks and manage your account from Telegram.`.slice(0, 512));
+    await bot.api.setMyShortDescription(`${BRAND.name}: activate your personal AI agent and earn daily.`.slice(0, 120));
     await bot.api.setMyCommands([
       { command: "start", description: "Open QUANTORA" },
       { command: "app", description: "Open the Mini App" },

@@ -2,7 +2,7 @@
 
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/telegram";
-import { Disclaimer, IconBot, IconExternal, IconFarm, IconGift, IconTasks, IconFriends } from "./ui";
+import { IconBot, IconExternal, IconFarm, IconTasks, IconFriends } from "./ui";
 
 export function Landing({ botUsername }: { botUsername: string }) {
 
@@ -20,11 +20,10 @@ export function Landing({ botUsername }: { botUsername: string }) {
         <div>
           <p className="eyebrow mb-3">Telegram Mini App</p>
           <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
-            Build rewards with your <span className="bg-gradient-to-r from-mint via-mint to-violet bg-clip-text text-transparent">personal AI agent.</span>
+            Activate your <span className="bg-gradient-to-r from-mint via-mint to-violet bg-clip-text text-transparent">personal AI agent.</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">
-            {BRAND.name} is a reward mode companion for Telegram. Claim QUANT rewards as they accrue, complete simple tasks, invite friends and unlock gift
-            drops. Your agent levels up as you grow. Everything is virtual and free.
+            {BRAND.name} is your Telegram AI agent workspace. Farm your daily balance, complete verified tasks, grow your circle and track your account from one place.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -40,7 +39,7 @@ export function Landing({ botUsername }: { botUsername: string }) {
           <img src="/brand/banner.png" alt="QUANTORA AI Agent" className="relative w-full rounded-lg border border-white/10 shadow-2xl" width={1600} height={600} />
           <div className="relative -mt-6 grid grid-cols-3 gap-2 px-3 sm:gap-3">
             {[
-              { icon: <IconFarm size={20} />, label: "Build rewards" },
+              { icon: <IconFarm size={20} />, label: "Farm daily" },
               { icon: <IconTasks size={20} />, label: "Complete tasks" },
               { icon: <IconFriends size={20} />, label: "Invite friends" },
             ].map((f) => (
@@ -55,9 +54,9 @@ export function Landing({ botUsername }: { botUsername: string }) {
 
       <section className="mt-14 grid gap-4 sm:grid-cols-3">
         {[
-          { t: "Accrue, then claim", b: "Your farm ticks up QUANT rewards every second. Claim them when ready, within a fair daily cap.", i: <IconFarm size={22} /> },
-          { t: "Earn through tasks", b: "Join channels, visit links or show proof of work. Rewards land after checks by our team.", i: <IconTasks size={22} /> },
-          { t: "Grow with friends", b: "Invite friends with your link. When they become active, you earn a small rewards bonus. No money involved.", i: <IconFriends size={22} /> },
+          { t: "Farm daily", b: "Your personal agent tracks eligible activity and prepares your next claim.", i: <IconFarm size={22} /> },
+          { t: "Verified tasks", b: "Join the official channel, visit destinations or submit proof. Verification happens before crediting.", i: <IconTasks size={22} /> },
+          { t: "Grow with friends", b: "Invite friends with your link and follow qualifying activity in your account.", i: <IconFriends size={22} /> },
         ].map((c) => (
           <div key={c.t} className="card p-5">
             <span className="text-mint">{c.i}</span>
@@ -67,15 +66,7 @@ export function Landing({ botUsername }: { botUsername: string }) {
         ))}
       </section>
 
-      <section className="mt-8 flex items-center gap-3 rounded-lg border border-gold/20 bg-gold/[0.06] p-4">
-        <IconGift size={26} className="shrink-0 text-gold" />
-        <p className="text-sm">
-          <span className="font-semibold text-gold">Free welcome gift.</span> New members get QUANT rewards as soon as they open the app. No purchase, ever.
-        </p>
-      </section>
-
       <footer className="mt-auto pt-12">
-        <Disclaimer />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <span>© {new Date().getFullYear()} {BRAND.name}</span>
           <a href="/admin" className="hover:text-text">Staff sign-in</a>

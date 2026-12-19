@@ -79,7 +79,7 @@ function appLink(appUrl: string, tab?: string): string {
   return tab && TAB_PATH[tab] ? `${base}/?tab=${TAB_PATH[tab]}` : base;
 }
 
-const DISCLAIMER = "QUANT points are virtual and have no cash value.";
+const DISCLAIMER = "QUANT is the account reward balance for farm claims, verified tasks, gifts and referrals.";
 
 /** Renders a notification into Telegram HTML plus an Open App button. */
 export function renderNotification(kind: OutboxKindName, payload: OutboxPayload, appUrl: string): RenderedMessage {

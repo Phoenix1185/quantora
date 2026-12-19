@@ -7,7 +7,7 @@ import { writeAudit } from "./audit";
 import { startOfUtcDay, displayName, formatPoints } from "./utils";
 
 export const REFERRAL_DISCLAIMER =
-  "Referral rewards are virtual QUANT points with no cash value. Nobody is paid to recruit. Self-referrals, duplicate accounts and circular chains are blocked.";
+  "Referral activity credits eligible QUANT rewards after qualification. Self-referrals, duplicate accounts and circular chains are blocked.";
 
 export interface QualificationResult {
   credited: boolean;

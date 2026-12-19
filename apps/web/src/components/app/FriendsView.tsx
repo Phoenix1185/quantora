@@ -126,7 +126,7 @@ export function FriendsView() {
         {summary && tree.length > 0 ? <p className="text-[11px] text-muted">Names are shown only for people who joined through your link.</p> : null}
       </section>
 
-      <Disclaimer>{summary?.disclaimer ?? "Referral rewards are virtual QUANT rewards with no cash value. There is no payout, withdrawal or deposit feature."}</Disclaimer>
+      <Disclaimer>{summary?.disclaimer ?? "Referral activity credits eligible QUANT rewards to your account after qualification checks."}</Disclaimer>
     </div>
   );
 }
