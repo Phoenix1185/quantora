@@ -77,6 +77,11 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
   const blocked = !view.enabled || view.paused || view.userStatus !== "ACTIVE";
   const principal = Number(view.usdt.depositedPrincipal || 0);
   const totalUsdt = Number(view.usdt.totalBalance || 0);
+  const liveIncrement = Math.max(0, Number(liveProfit) - Number(view.usdt.liveAccruedProfit || 0));
+  const liveUsdtBalance = totalUsdt + liveIncrement;
+  const withdrawableUsdt = Number(view.usdt.availableWithdrawableBalance || 0) + liveIncrement;
+  const quantBalance = Number(profile.balances.total || 0);
+  const totalBalanceValue = liveUsdtBalance + quantBalance;
   const daily = Number(view.usdt.dailyRateAmount || 0);
   const hourly = Number(view.usdt.hourlyRate || 0);
   const monthly = Number(view.usdt.thirtyDayRateAmount || 0);
@@ -89,8 +94,9 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
         <div className="relative flex items-start justify-between gap-3">
           <div>
             <p className="eyebrow">Total balance</p>
-            <p className="mt-1 font-display text-[40px] font-extrabold leading-none tabular-nums">${money(totalUsdt, 2)} <span className="align-top text-xs font-semibold text-muted">USDT</span></p>
-            <p className="mt-2 text-xs text-muted">Principal ${money(principal, 2)} · profit ${money(view.usdt.availableProfit, 6)} available</p>
+            <p className="mt-1 font-display text-[40px] font-extrabold leading-none tabular-nums">${money(totalBalanceValue, 2)} <span className="align-top text-xs font-semibold text-muted">USD value</span></p>
+            <p className="mt-2 text-xs text-muted">QUANT ${money(quantBalance, 2)} + USDT ${money(liveUsdtBalance, 2)}</p>
+            <p className="mt-1 text-xs text-muted">USDT withdrawable: ${money(withdrawableUsdt, 6)} · deposited principal included</p>
           </div>
           <span className="chip-violet">Lv {profile.agent.level}</span>
         </div>
@@ -107,7 +113,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
           <span className="chip-mint">{dailyRatePercent}% / day</span>
         </div>
         <p className={`mt-5 font-display text-5xl font-extrabold tabular-nums ${blocked ? "opacity-40" : "text-mint"}`}>${money(liveProfit, 8)}</p>
-        <p className="mt-1 text-xs text-muted">Unclaimed USDT profit · deposited principal is not withdrawable</p>
+        <p className="mt-1 text-xs text-muted">Unclaimed USDT profit · deposited principal and profit are withdrawable after manual approval</p>
         {view.reason ? <p className="mt-3 rounded-md bg-gold/10 p-3 text-xs text-gold"><IconInfo size={14} className="mr-1 inline" />{view.reason}</p> : null}
         <button className="btn-primary mt-5 w-full py-4 text-base" onClick={() => void claimProfit()} disabled={blocked || busy || Number(liveProfit) <= 0}>
           {busy ? <Spinner size={18} /> : null}{blocked ? "Farming paused" : Number(liveProfit) > 0 ? "Claim profit" : "Profit is accruing"}
@@ -115,8 +121,8 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
       </section>
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="card p-4"><p className="text-xs text-muted">Coins</p><p className="mt-1 font-display text-3xl font-bold">{pts(profile.balances.total)} <span className="text-xs text-muted">QUANT</span></p><p className="mt-1 text-[11px] text-muted">Daily gift: 0.05 QUANT</p></div>
-        <div className="card p-4"><p className="text-xs text-muted">USDT balance</p><p className="mt-1 font-display text-3xl font-bold">${money(view.usdt.availableProfit, 4)}</p><p className="mt-1 text-[11px] text-muted">Profit available</p></div>
+        <div className="card p-4"><p className="text-xs text-muted">QUANT balance</p><p className="mt-1 font-display text-3xl font-bold">{pts(profile.balances.total)} <span className="text-xs text-muted">QUANT</span></p><p className="mt-1 text-[11px] text-mint">${money(quantBalance, 2)} included in total</p><p className="mt-1 text-[11px] text-muted">Not withdrawable · daily gift: 0.05 QUANT</p></div>
+        <div className="card p-4"><p className="text-xs text-muted">USDT balance</p><p className="mt-1 font-display text-3xl font-bold">${money(withdrawableUsdt, 4)}</p><p className="mt-1 text-[11px] text-muted">Principal + profit withdrawable</p></div>
       </section>
 
       <section><SectionTitle eyebrow="Shortcuts" title="Keep growing" /><div className="grid grid-cols-3 gap-2.5">{[
@@ -126,7 +132,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
       ].map((a) => <button key={a.label} className="card-2 flex flex-col items-center gap-2 py-4 text-sm font-medium" onClick={a.onClick}><span className="text-mint">{a.icon}</span>{a.label}<IconChevron size={14} /></button>)}</div></section>
 
       <section><SectionTitle eyebrow="Ledger" title="Recent QUANT claims" />{history.length === 0 ? <p className="rounded-md border border-dashed border-white/10 p-5 text-center text-sm text-muted">Your first QUANT claim will show up here.</p> : <ul className="divide-y divide-white/[0.05] overflow-hidden rounded-md border border-white/[0.06] bg-surface/50">{history.map((h) => <li key={h.id} className="flex items-center justify-between px-4 py-3"><div><p className="text-sm font-medium">+{pts(h.amount)} QUANT</p><p className="text-[11px] text-muted">{timeAgo(h.createdAt)}</p></div></li>)}</ul>}</section>
-      <Disclaimer>QUANT is the coin balance for gifts and task rewards. USDT principal stays in the account; only accrued profit can be withdrawn after manual approval.</Disclaimer>
+      <Disclaimer>QUANT is the in-app balance used for gifts and task rewards. USDT deposits and accrued profit remain in your USDT balance and can be withdrawn after manual approval.</Disclaimer>
     </div>
   );
 }

@@ -60,7 +60,7 @@ export async function createUsdtWithdrawal(args: { userId: string; amount: strin
     const existing = await db.usdtWithdrawalRequest.findUnique({ where: { idempotencyKey: k } });
     if (existing) { if (existing.userId !== args.userId || existing.amount.toString() !== a.toString()) throw new AppError(409, "withdrawal_conflict", "Idempotency key already used."); return { withdrawal: existing, created: false }; }
     const b = await lockBalance(db, args.userId);
-    if (b.profitBalance.minus(b.reservedProfitBalance).lt(a)) throw new AppError(422, "insufficient_usdt_profit", "Not enough available USDT profit balance.");
+    if (b.depositedBalance.plus(b.profitBalance).minus(b.reservedProfitBalance).lt(a)) throw new AppError(422, "insufficient_usdt_balance", "Not enough available USDT balance.");
     const withdrawal = await db.usdtWithdrawalRequest.create({ data: { userId: args.userId, amount: a, destination: d, network: n, idempotencyKey: k } });
     await db.usdtBalance.update({ where: { userId: args.userId }, data: { reservedProfitBalance: { increment: a } } });
     await writeAudit(db, { actorType: "USER", actorId: args.userId, action: "usdt.withdrawal.requested", entityType: "UsdtWithdrawalRequest", entityId: withdrawal.id, after: { amount: a.toString(), network: n, destination: d } });
@@ -84,11 +84,16 @@ export async function adminUsdtWithdrawalAction(args: { adminId: string; actorLa
     const next = args.action === "approve" ? { status: "APPROVED" as const, approvedAt: new Date(), approvedById: args.adminId } : args.action === "reject" ? { status: "REJECTED" as const, rejectedAt: new Date(), rejectedById: args.adminId, rejectionReason: args.reason?.slice(0, 500) ?? "Rejected by administrator" } : { status: "SENT" as const, sentAt: new Date(), sentById: args.adminId, txHash: args.txHash!.trim() };
     const updated = await db.usdtWithdrawalRequest.update({ where: { id: w.id }, data: next });
     if (args.action === "reject") await db.usdtBalance.update({ where: { userId: w.userId }, data: { reservedProfitBalance: { decrement: w.amount } } });
-    if (args.action === "sent") { if (b.reservedProfitBalance.lt(w.amount) || b.profitBalance.lt(w.amount)) throw new AppError(409, "usdt_balance_mismatch", "Reserved USDT profit balance is inconsistent."); await db.usdtBalance.update({ where: { userId: w.userId }, data: { reservedProfitBalance: { decrement: w.amount }, profitBalance: { decrement: w.amount } } }); }
+    if (args.action === "sent") {
+      if (b.reservedProfitBalance.lt(w.amount) || b.depositedBalance.plus(b.profitBalance).lt(w.amount)) throw new AppError(409, "usdt_balance_mismatch", "Reserved USDT balance is inconsistent.");
+      const fromDeposited = Prisma.Decimal.min(b.depositedBalance, w.amount);
+      const fromProfit = w.amount.minus(fromDeposited);
+      await db.usdtBalance.update({ where: { userId: w.userId }, data: { reservedProfitBalance: { decrement: w.amount }, depositedBalance: { decrement: fromDeposited }, profitBalance: { decrement: fromProfit } } });
+    }
     await db.usdtWithdrawalAction.create({ data: { withdrawalId: w.id, action: args.action, idempotencyKey: k, adminId: args.adminId, reason: args.reason?.slice(0, 500), txHash: args.txHash?.trim() } });
     await writeAudit(db, { actorType: "ADMIN", actorId: args.adminId, actorLabel: args.actorLabel, actorAdminId: args.adminId, action: `usdt.withdrawal.${args.action}`, entityType: "UsdtWithdrawalRequest", entityId: w.id, before: { status: w.status, amount: w.amount.toString() }, after: { status: updated.status, txHash: updated.txHash }, ip: args.ip });
     return { withdrawal: publicWithdrawal(updated), created: true };
   });
 }
 
-export async function getUsdtBalance(userId: string) { const b = await prisma.usdtBalance.findUnique({ where: { userId } }); return b ? { depositedBalance: b.depositedBalance.toString(), profitBalance: b.profitBalance.toString(), reservedProfitBalance: b.reservedProfitBalance.toString(), availableProfitBalance: b.profitBalance.minus(b.reservedProfitBalance).toString() } : { depositedBalance: "0", profitBalance: "0", reservedProfitBalance: "0", availableProfitBalance: "0" }; }
+export async function getUsdtBalance(userId: string) { const b = await prisma.usdtBalance.findUnique({ where: { userId } }); return b ? { depositedBalance: b.depositedBalance.toString(), profitBalance: b.profitBalance.toString(), reservedProfitBalance: b.reservedProfitBalance.toString(), availableProfitBalance: b.profitBalance.minus(b.reservedProfitBalance).toString(), availableWithdrawableBalance: b.depositedBalance.plus(b.profitBalance).minus(b.reservedProfitBalance).toString() } : { depositedBalance: "0", profitBalance: "0", reservedProfitBalance: "0", availableProfitBalance: "0", availableWithdrawableBalance: "0" }; }

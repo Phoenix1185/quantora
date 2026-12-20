@@ -66,6 +66,7 @@ export interface FarmView {
   userStatus: string;
   usdt: {
     totalBalance: string;
+    availableWithdrawableBalance: string;
     depositedPrincipal: string;
     accruedProfit: string;
     availableProfit: string;
@@ -108,6 +109,7 @@ export async function getFarmView(userId: string): Promise<FarmView> {
   const profitElapsedMs = Math.max(0, now.getTime() - state.profitAccruedAt.getTime());
   const liveAccruedProfit = principal.mul(farmDailyRate).mul(new Prisma.Decimal(profitElapsedMs)).div(MS_PER_DAY);
   const availableProfit = profitBalance.plus(liveAccruedProfit).minus(reservedProfit);
+  const availableWithdrawableBalance = principal.plus(profitBalance).plus(liveAccruedProfit).minus(reservedProfit);
   const dailyRateAmount = principal.mul(farmDailyRate);
   const hourlyRateAmount = dailyRateAmount.div(24);
   const dailyCapRemaining = BigInt(Math.max(0, cfg.farm.dailyCapPoints)) - claimedToday;
@@ -154,6 +156,7 @@ export async function getFarmView(userId: string): Promise<FarmView> {
     userStatus: user.status,
     usdt: {
       totalBalance: principal.plus(profitBalance).plus(liveAccruedProfit).toFixed(18),
+      availableWithdrawableBalance: availableWithdrawableBalance.lt(0) ? "0" : availableWithdrawableBalance.toFixed(18),
       depositedPrincipal: principal.toFixed(18),
       accruedProfit: profitBalance.toFixed(18),
       availableProfit: availableProfit.lt(0) ? "0" : availableProfit.toFixed(18),

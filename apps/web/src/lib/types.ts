@@ -63,6 +63,7 @@ export interface FarmView {
   userStatus: string;
   usdt: {
     totalBalance: string;
+    availableWithdrawableBalance: string;
     depositedPrincipal: string;
     accruedProfit: string;
     availableProfit: string;
