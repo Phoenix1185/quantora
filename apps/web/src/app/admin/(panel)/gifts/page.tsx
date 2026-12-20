@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { api, fmtDate, pts } from "@/lib/client";
+import { api, fmtDate, qpts } from "@/lib/client";
 import { errMsg, useApi } from "@/components/admin/hooks";
 import { Alert, Empty, Field, Loading, Modal, PageHeader, Tag, Toggle } from "@/components/admin/ui";
 
@@ -50,7 +50,7 @@ function toLocal(iso: string | null): string {
 function GiftForm({ editing, onDone, onClose }: { editing: Gift | null; onDone: (msg: string) => void; onClose: () => void }) {
   const [f, setF] = useState<Form>(() =>
     editing
-      ? { title: editing.title, description: editing.description ?? "", kind: editing.kind === "PROMO" ? "PROMO" : "CAMPAIGN", reward: editing.reward, code: editing.code ?? "", startsAt: toLocal(editing.startsAt), endsAt: toLocal(editing.endsAt), totalBudget: editing.totalBudget ?? "", perUserLimit: String(editing.perUserLimit), isActive: editing.isActive }
+      ? { title: editing.title, description: editing.description ?? "", kind: editing.kind === "PROMO" ? "PROMO" : "CAMPAIGN", reward: qpts(editing.reward), code: editing.code ?? "", startsAt: toLocal(editing.startsAt), endsAt: toLocal(editing.endsAt), totalBudget: editing.totalBudget === null ? "" : qpts(editing.totalBudget), perUserLimit: String(editing.perUserLimit), isActive: editing.isActive }
       : empty
   );
   const [err, setErr] = useState<string | null>(null);
@@ -96,13 +96,13 @@ function GiftForm({ editing, onDone, onClose }: { editing: Gift | null; onDone: 
               <option value="CAMPAIGN">Campaign (one-tap claim)</option>
             </select>
           </Field>
-          <Field label="Reward (points)"><input className="admin-input" inputMode="numeric" value={f.reward} onChange={(e) => set("reward", e.target.value.replace(/\D/g, ""))} /></Field>
+          <Field label="Reward (QUANT)"><input className="admin-input" inputMode="decimal" step="0.001" value={f.reward} onChange={(e) => set("reward", e.target.value.replace(/[^0-9.]/g, ""))} /></Field>
         </div>
         {f.kind === "PROMO" ? <Field label="Promo code" hint="3–32 letters, digits, - or _. Stored hashed for matching; unique."><input className="admin-input font-mono uppercase" value={f.code} onChange={(e) => set("code", e.target.value)} /></Field> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Starts (optional)"><input type="datetime-local" className="admin-input" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
           <Field label="Ends (optional)"><input type="datetime-local" className="admin-input" value={f.endsAt} onChange={(e) => set("endsAt", e.target.value)} /></Field>
-          <Field label="Total budget (points, optional)"><input className="admin-input" inputMode="numeric" value={f.totalBudget} onChange={(e) => set("totalBudget", e.target.value.replace(/\D/g, ""))} /></Field>
+          <Field label="Total budget (QUANT, optional)"><input className="admin-input" inputMode="decimal" step="0.001" value={f.totalBudget} onChange={(e) => set("totalBudget", e.target.value.replace(/[^0-9.]/g, ""))} /></Field>
           <Field label="Per-member limit (1–100)"><input className="admin-input" inputMode="numeric" value={f.perUserLimit} onChange={(e) => set("perUserLimit", e.target.value.replace(/\D/g, ""))} /></Field>
         </div>
         <Toggle label="Active" hint="Inactive gifts are hidden from members" checked={f.isActive} onChange={(b) => set("isActive", b)} />
@@ -142,11 +142,11 @@ export default function GiftsPage() {
                 </div>
                 <p className="text-xs text-muted">{g.kind === "PROMO" ? "Promo code" : g.kind === "CAMPAIGN" ? "Campaign" : g.kind.toLowerCase()} {g.isSystem ? "· system" : ""}</p>
                 {g.description ? <p className="mt-2 line-clamp-2 text-sm text-muted">{g.description}</p> : null}
-                <p className="mt-3 font-display text-xl font-bold text-mint">+{pts(g.reward)} <span className="text-xs font-normal text-muted">points</span></p>
+                <p className="mt-3 font-display text-xl font-bold text-mint">+{qpts(g.reward)} <span className="text-xs font-normal text-muted">QUANT</span></p>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted">
                   <div><dt>Claimed</dt><dd className="text-sm text-text">{g.claimedCount}</dd></div>
-                  <div><dt>Points paid</dt><dd className="text-sm text-text">{pts(g.claimedPoints)}</dd></div>
-                  <div><dt>Budget left</dt><dd className="text-sm text-text">{g.budgetLeft === null ? "No cap" : pts(g.budgetLeft)}</dd></div>
+                  <div><dt>QUANT paid</dt><dd className="text-sm text-text">{qpts(g.claimedPoints)}</dd></div>
+                  <div><dt>QUANT budget left</dt><dd className="text-sm text-text">{g.budgetLeft === null ? "No cap" : qpts(g.budgetLeft)}</dd></div>
                   <div><dt>Per member</dt><dd className="text-sm text-text">{g.perUserLimit}</dd></div>
                   <div className="col-span-2"><dt>Window</dt><dd className="text-text">{g.startsAt ? fmtDate(g.startsAt, false) : "Any time"} → {g.endsAt ? fmtDate(g.endsAt, false) : "No end"}</dd></div>
                 </dl>

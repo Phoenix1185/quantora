@@ -11,7 +11,7 @@
 import http from "node:http";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { Bot, webhookCallback, type Context } from "grammy";
+import { Bot, InputFile, webhookCallback, type Context } from "grammy";
 import {
   BRAND,
   Prisma,
@@ -397,6 +397,12 @@ let webhookServer: http.Server | null = null;
 
 async function setProfile(): Promise<void> {
   try {
+    const avatarCandidates = [
+      path.resolve(process.cwd(), "packages/brand/assets/png/bot-avatar-512.png"),
+      path.resolve(process.cwd(), "../../packages/brand/assets/png/bot-avatar-512.png"),
+    ];
+    const avatar = avatarCandidates.find((file) => existsSync(file));
+    if (avatar) await bot.api.setMyProfilePhoto({ type: "static", photo: new InputFile(avatar) });
     await bot.api.setMyDescription(`${BRAND.name}: activate your personal AI agent, farm daily, complete verified tasks and manage your account from Telegram.`.slice(0, 512));
     await bot.api.setMyShortDescription(`${BRAND.name}: activate your personal AI agent and earn daily.`.slice(0, 120));
     await bot.api.setMyCommands([

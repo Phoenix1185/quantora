@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { pts } from "@/lib/client";
+import { pts, qpts } from "@/lib/client";
 import { useApi } from "@/components/admin/hooks";
 import { Alert, Empty, Kpi, Loading, PageHeader, Panel } from "@/components/admin/ui";
 
@@ -24,7 +24,7 @@ export default function ReportsPage() {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Kpi label="Total referrals" value={pts(data.total)} />
             <Kpi label="Qualified" value={pts(data.qualified)} tone="mint" hint={data.total ? `${Math.round((data.qualified / data.total) * 100)}% conversion` : undefined} />
-            <Kpi label="Points distributed" value={pts(data.pointsDistributed)} tone="gold" />
+            <Kpi label="QUANT distributed" value={qpts(data.pointsDistributed)} tone="gold" />
             <Kpi label="Top referrer" value={data.topReferrers[0] ? pts(data.topReferrers[0].directCount) : "—"} hint={data.topReferrers[0]?.name} />
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -34,7 +34,7 @@ export default function ReportsPage() {
                   <thead><tr><th>Level</th><th className="text-right">Members</th><th className="text-right">Qualified</th><th className="text-right">Points</th></tr></thead>
                   <tbody>
                     {data.byLevel.map((l) => (
-                      <tr key={l.level}><td>Level {l.level}</td><td className="text-right tabular-nums">{l.count}</td><td className="text-right tabular-nums">{l.qualified}</td><td className="text-right tabular-nums">{pts(l.points)}</td></tr>
+                      <tr key={l.level}><td>Level {l.level}</td><td className="text-right tabular-nums">{l.count}</td><td className="text-right tabular-nums">{l.qualified}</td><td className="text-right tabular-nums">{qpts(l.points)}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -46,7 +46,7 @@ export default function ReportsPage() {
                   {data.topReferrers.map((r, i) => (
                     <li key={r.userId} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                       <span><span className="mr-2 text-muted">{i + 1}.</span><Link href={`/admin/users/${r.userId}`} className="hover:text-mint">{r.name}</Link> {r.username ? <span className="text-xs text-muted">@{r.username}</span> : null}</span>
-                      <span className="text-xs text-muted">{r.directCount} refs · {pts(r.points)} pts</span>
+                      <span className="text-xs text-muted">{r.directCount} refs · {qpts(r.points)} QUANT</span>
                     </li>
                   ))}
                 </ul>

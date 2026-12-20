@@ -1,6 +1,6 @@
 "use client";
 
-import { pts, timeAgo } from "@/lib/client";
+import { pts, qpts, timeAgo } from "@/lib/client";
 import { useApi } from "@/components/admin/hooks";
 import { Alert, Kpi, Loading, PageHeader, Panel } from "@/components/admin/ui";
 
@@ -28,9 +28,9 @@ export default function HealthPage() {
           </div>
           {data.ledger ? (
             <div className="mt-4 grid gap-4 md:grid-cols-3">
-              <Panel title="Mint account"><p className="font-display text-xl font-bold tabular-nums">{pts(data.ledger.mintBalance)}</p><p className="text-xs text-muted">Points issued minus returned</p></Panel>
-              <Panel title="Sum of member balances"><p className="font-display text-xl font-bold tabular-nums">{pts(data.ledger.userSum)}</p><p className="text-xs text-muted">Main + frozen across all members</p></Panel>
-              <Panel title="Drift"><p className={`font-display text-xl font-bold tabular-nums ${data.ledger.ok ? "text-mint" : "text-danger"}`}>{pts(data.ledger.drift)}</p><p className="text-xs text-muted">{data.ledger.discrepancies} discrepanc{data.ledger.discrepancies === 1 ? "y" : "ies"}</p></Panel>
+              <Panel title="Mint account"><p className="font-display text-xl font-bold tabular-nums">{qpts(data.ledger.mintBalance)}</p><p className="text-xs text-muted">QUANT issued minus returned</p></Panel>
+              <Panel title="Sum of member balances"><p className="font-display text-xl font-bold tabular-nums">{qpts(data.ledger.userSum)}</p><p className="text-xs text-muted">Main + frozen across all members</p></Panel>
+              <Panel title="Drift"><p className={`font-display text-xl font-bold tabular-nums ${data.ledger.ok ? "text-mint" : "text-danger"}`}>{qpts(data.ledger.drift)}</p><p className="text-xs text-muted">{data.ledger.discrepancies} discrepanc{data.ledger.discrepancies === 1 ? "y" : "ies"}</p></Panel>
             </div>
           ) : null}
           <Panel title="Outbox" className="mt-4">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { pts, timeAgo } from "@/lib/client";
+import { qpts, timeAgo } from "@/lib/client";
 import { qs, useApi } from "@/components/admin/hooks";
 import { Alert, Empty, Loading, PageHeader, Pager, Tag } from "@/components/admin/ui";
 
@@ -115,8 +115,8 @@ export default function UsersPage() {
                       <div className="text-xs text-muted">{u.username ? `@${u.username}` : u.referralCode}</div>
                     </td>
                     <td className="hidden font-mono text-xs sm:table-cell">{u.telegramId}</td>
-                    <td className="text-right font-semibold tabular-nums">{pts(u.balances.main)}</td>
-                    <td className="hidden text-right tabular-nums text-muted sm:table-cell">{pts(u.balances.frozen)}</td>
+                    <td className="text-right font-semibold tabular-nums">{qpts(u.balances.main)}</td>
+                    <td className="hidden text-right tabular-nums text-muted sm:table-cell">{qpts(u.balances.frozen)}</td>
                     <td className="hidden tabular-nums md:table-cell">
                       {u.directReferralCount}
                       {u.qualifiedAt ? <span className="ml-1 text-[10px] text-mint">qualified</span> : null}

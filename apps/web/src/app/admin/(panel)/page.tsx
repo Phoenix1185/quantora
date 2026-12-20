@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { pts, timeAgo } from "@/lib/client";
+import { pts, qpts, timeAgo } from "@/lib/client";
 import { useApi } from "@/components/admin/hooks";
 import { Alert, Empty, Kpi, Loading, PageHeader, Panel, Spark, Tag } from "@/components/admin/ui";
 
@@ -38,8 +38,8 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Total members" value={pts(d.users.total)} hint={`${d.users.new7d} new in 7 days`} />
         <Kpi label="Active (7d)" value={pts(d.users.active7d)} hint={`${d.users.qualified} qualified`} tone="mint" />
-        <Kpi label="Outstanding rewards" value={pts(d.points.outstanding)} hint={`${pts(d.points.issued)} issued lifetime`} tone="gold" />
-        <Kpi label="Farm claims today" value={pts(d.claimsToday.count)} hint={`${pts(d.claimsToday.total)} points`} tone="violet" />
+        <Kpi label="Outstanding QUANT" value={qpts(d.points.outstanding)} hint={`${qpts(d.points.issued)} issued lifetime`} tone="gold" />
+        <Kpi label="Farm claims today" value={pts(d.claimsToday.count)} hint={`${qpts(d.claimsToday.total)} QUANT`} tone="violet" />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -72,14 +72,14 @@ export default function DashboardPage() {
             {pts(d.series.signups.reduce((a, b) => a + b.value, 0))} members joined in the period
           </p>
         </Panel>
-        <Panel title="Points issued · last 14 days">
+        <Panel title="QUANT issued · last 14 days">
           <Spark data={d.series.issued.map((s) => s.value)} tone="#FFC95A" />
-          <p className="mt-1 text-xs text-muted">{pts(d.series.issued.reduce((a, b) => a + b.value, 0))} points minted</p>
+          <p className="mt-1 text-xs text-muted">{qpts(d.series.issued.reduce((a, b) => a + b.value, 0))} QUANT minted</p>
         </Panel>
-        <Panel title="Farm claims · points per day">
+        <Panel title="Farm claims · QUANT per day">
           <Spark data={d.series.claims.map((s) => s.value)} tone="#C4FF3D" />
         </Panel>
-        <Panel title="Task rewards · points per day">
+        <Panel title="Task rewards · QUANT per day">
           <Spark data={d.series.taskRewards.map((s) => s.value)} tone="#2E82FF" />
         </Panel>
       </div>
