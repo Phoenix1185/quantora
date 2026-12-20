@@ -61,6 +61,19 @@ async function main() {
     promoCreated = true;
   }
 
+  // Production announcement gate: one permanent, compulsory channel task.
+  const announcement = await prisma.task.findFirst({ where: { verification: "AUTO_CHANNEL", chatId: "@aiagentquantora" } });
+  if (announcement) {
+    await prisma.task.update({
+      where: { id: announcement.id },
+      data: { title: "Join the QUANTORA announcement channel", description: "Join the official QUANTORA announcement channel to enter the Mini App.", instructions: "Open the channel, join it, then return and verify your membership.", destinationUrl: "https://t.me/aiagentquantora", chatLabel: "@aiagentquantora", reward: 20000n, totalSlots: null, budget: null, startsAt: null, endsAt: null, isCompulsory: true, isActive: true, isArchived: false, sortOrder: 0 },
+    });
+  } else {
+    await prisma.task.create({
+      data: { title: "Join the QUANTORA announcement channel", description: "Join the official QUANTORA announcement channel to enter the Mini App.", instructions: "Open the channel, join it, then return and verify your membership.", category: "TELEGRAM", verification: "AUTO_CHANNEL", destinationUrl: "https://t.me/aiagentquantora", chatId: "@aiagentquantora", chatLabel: "@aiagentquantora", reward: 20000n, totalSlots: null, budget: null, perUserLimit: 1, startsAt: null, endsAt: null, isCompulsory: true, isActive: true, isArchived: false, sortOrder: 0, createdById: admin?.id ?? null },
+    });
+  }
+
   console.log("\nQUANTORA seed complete");
   console.log("  admin email:", email);
   if (createdAdmin) console.log("  admin password:", password, "(change it after first login)");

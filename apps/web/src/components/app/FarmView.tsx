@@ -80,7 +80,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
   const liveIncrement = Math.max(0, Number(liveProfit) - Number(view.usdt.liveAccruedProfit || 0));
   const liveUsdtBalance = totalUsdt + liveIncrement;
   const withdrawableUsdt = Number(view.usdt.availableWithdrawableBalance || 0) + liveIncrement;
-  const quantBalance = Number(profile.balances.total || 0);
+  const quantBalance = Number(profile.balances.total || 0) / 1000;
   const totalBalanceValue = liveUsdtBalance + quantBalance;
   const daily = Number(view.usdt.dailyRateAmount || 0);
   const hourly = Number(view.usdt.hourlyRate || 0);
@@ -112,7 +112,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
           <div><p className="eyebrow">Farm income</p><p className="mt-1 text-sm text-muted">Profit accrues from deposited USDT at {dailyRatePercent}% per day.</p></div>
           <span className="chip-mint">{dailyRatePercent}% / day</span>
         </div>
-        <p className={`mt-5 font-display text-5xl font-extrabold tabular-nums ${blocked ? "opacity-40" : "text-mint"}`}>${money(liveProfit, 8)}</p>
+        <p className={`mt-5 font-display text-5xl font-extrabold tabular-nums ${blocked ? "opacity-40" : "text-mint animate-pop"}`}>${money(liveProfit, 8)} <span className="ml-1 inline-block h-2 w-2 animate-pulse rounded-full bg-mint align-middle" aria-label="Live accrual" /></p>
         <p className="mt-1 text-xs text-muted">Unclaimed USDT profit · deposited principal and profit are withdrawable after manual approval</p>
         {view.reason ? <p className="mt-3 rounded-md bg-gold/10 p-3 text-xs text-gold"><IconInfo size={14} className="mr-1 inline" />{view.reason}</p> : null}
         <button className="btn-primary mt-5 w-full py-4 text-base" onClick={() => void claimProfit()} disabled={blocked || busy || Number(liveProfit) <= 0}>
