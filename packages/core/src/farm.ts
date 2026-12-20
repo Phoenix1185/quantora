@@ -61,6 +61,7 @@ export interface FarmView {
   maxAccrualHours: number;
   canClaim: boolean;
   reason: string | null;
+  profitReason: string | null;
   requiresCompulsoryTasks: boolean;
   compulsory: { required: number; completed: number; allDone: boolean } | null;
   userStatus: string;
@@ -130,12 +131,18 @@ export async function getFarmView(userId: string): Promise<FarmView> {
   else if (state.paused) reason = state.pausedReason || "Farming is paused on your account.";
   else if (compulsory && !compulsory.allDone) reason = "Complete the required tasks to unlock farming.";
   else if (cooldownMs > 0) reason = "Claim cooldown active.";
-  // Claims are not subject to a minimum amount. The accrued balance may be
-  // small, and the USDT profit claim must remain available for any positive
-  // amount that has accrued.
-  else if (acc.points <= 0n) reason = "Nothing accrued yet.";
   else if (dailyCapRemaining <= 0n) reason = "Daily claim limit reached. Come back tomorrow.";
   else if (acc.points > dailyCapRemaining) reason = null; // partial claim is allowed
+
+  const profitReason = user.status !== "ACTIVE"
+    ? (user.status === "SUSPENDED" ? "Your account is suspended." : "Your account is restricted.")
+    : !cfg.farm.enabled || !cfg.features.farm
+      ? "Farming is paused right now."
+      : state.paused
+        ? (state.pausedReason || "Farming is paused on your account.")
+        : compulsory && !compulsory.allDone
+          ? "Complete the required tasks to unlock farming."
+          : null;
 
   const enabled = cfg.farm.enabled && cfg.features.farm;
   return {
@@ -161,6 +168,7 @@ export async function getFarmView(userId: string): Promise<FarmView> {
     maxAccrualHours: cfg.farm.maxAccrualHours,
     canClaim: reason === null,
     reason,
+    profitReason,
     requiresCompulsoryTasks: cfg.farm.requiresCompulsoryTasks,
     compulsory: compulsory ? { required: compulsory.required, completed: compulsory.completed, allDone: compulsory.allDone } : null,
     userStatus: user.status,

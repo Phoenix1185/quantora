@@ -74,7 +74,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
   if (!view) return <div className="space-y-4"><Skeleton className="h-72 w-full" /><Skeleton className="h-36 w-full" /></div>;
   if (error) return <div className="card p-6 text-center"><p className="text-sm text-danger">{error}</p><button className="btn-ghost mt-3" onClick={() => void load()}>Retry</button></div>;
 
-  const blocked = !view.enabled || view.paused || view.userStatus !== "ACTIVE";
+  const blocked = Boolean(view.profitReason);
   const principal = Number(view.usdt.depositedPrincipal || 0);
   const totalUsdt = Number(view.usdt.totalBalance || 0);
   const liveIncrement = Math.max(0, Number(liveProfit) - Number(view.usdt.liveAccruedProfit || 0));
@@ -115,9 +115,9 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
         </div>
         <p className={`mt-5 font-display text-5xl font-extrabold tabular-nums ${blocked ? "opacity-40" : "text-mint animate-pop"}`}>${money(liveProfit, 8)} <span className="ml-1 inline-block h-2 w-2 animate-pulse rounded-full bg-mint align-middle" aria-label="Live accrual" /></p>
         <p className="mt-1 text-xs text-muted">Unclaimed USDT profit · deposited principal and profit are withdrawable after manual approval</p>
-        {view.reason ? <p className="mt-3 rounded-md bg-gold/10 p-3 text-xs text-gold"><IconInfo size={14} className="mr-1 inline" />{view.reason}</p> : null}
+        {view.profitReason ? <p className="mt-3 rounded-md bg-gold/10 p-3 text-xs text-gold"><IconInfo size={14} className="mr-1 inline" />{view.profitReason}</p> : null}
         <button className="btn-primary mt-5 w-full py-4 text-base" onClick={() => void claimProfit()} disabled={blocked || busy || Number(liveProfit) <= 0}>
-          {busy ? <Spinner size={18} /> : null}{blocked ? "Farming paused" : Number(liveProfit) > 0 ? "Claim profit" : "Profit is accruing"}
+          {busy ? <Spinner size={18} /> : null}{blocked ? "Profit claim unavailable" : Number(liveProfit) > 0 ? "Claim profit" : "Profit is accruing"}
         </button>
       </section>
 

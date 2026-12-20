@@ -58,6 +58,7 @@ export interface FarmView {
   maxAccrualHours: number;
   canClaim: boolean;
   reason: string | null;
+  profitReason: string | null;
   requiresCompulsoryTasks: boolean;
   compulsory: { required: number; completed: number; allDone: boolean } | null;
   userStatus: string;
