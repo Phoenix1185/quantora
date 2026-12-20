@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { api, ApiError, pts } from "@/lib/client";
-import { tg } from "@/lib/telegram";
-import type { AppConfigPublic, Profile } from "@/lib/types";
+import { openLink, tg } from "@/lib/telegram";
+import type { AppConfigPublic, Profile, UserTask } from "@/lib/types";
 import { AppProvider, useApp, type TabId } from "./appContext";
 import { AccountView } from "./AccountView";
 import { FarmView } from "./FarmView";
@@ -147,6 +147,8 @@ function Shell() {
   const { profile, cfg } = useApp();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("farm");
+  const [gateTask, setGateTask] = useState<UserTask | null>(null);
+  const [gateBusy, setGateBusy] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("q_tab") as Tab | null;
@@ -173,6 +175,31 @@ function Shell() {
     if (profile.status !== "ACTIVE") toast(profile.statusReason || "Your account has limited access.", "error");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.status]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void api<{ tasks: UserTask[] }>("/api/tasks").then((r) => {
+      if (!cancelled) {
+        const required = r.tasks.find((task) => task.isCompulsory && task.approvedByUser < task.perUserLimit);
+        setGateTask(required ?? null);
+      }
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+
+  async function verifyGate() {
+    if (!gateTask) return;
+    setGateBusy(true);
+    try {
+      await api(`/api/tasks/${gateTask.id}/submit`, { body: {} });
+      setGateTask(null);
+      toast("Announcement channel membership verified.", "success");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Join the announcement channel first, then try again.", "error");
+    } finally {
+      setGateBusy(false);
+    }
+  }
 
   const tabs = TABS.filter((t) => !t.feature || cfg.features[t.feature]);
   const current = tabs.some((t) => t.id === tab) ? tab : tabs.find((t) => t.id === "farm")?.id ?? tabs[0]?.id ?? "account";
@@ -250,6 +277,18 @@ function Shell() {
           })}
         </div>
       </nav>
+
+      {gateTask ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center">
+          <section className="card w-full max-w-md border-mint/25 p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="announcement-gate-title">
+            <p className="eyebrow text-mint">Required before entry</p>
+            <h2 id="announcement-gate-title" className="mt-2 text-2xl font-bold">Join the QUANTORA announcement channel</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted">Join <strong className="text-text">@aiagentquantora</strong> to receive official announcements. You must complete this compulsory task before using the Mini App.</p>
+            <button className="btn-primary mt-6 w-full" onClick={() => openLink("https://t.me/aiagentquantora")}>Open announcement channel</button>
+            <button className="btn-ghost mt-2 w-full" onClick={() => void verifyGate()} disabled={gateBusy}>{gateBusy ? "Checking membership…" : "I joined — verify membership"}</button>
+          </section>
+        </div>
+      ) : null}
 
     </div>
   );
