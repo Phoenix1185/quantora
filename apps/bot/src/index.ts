@@ -195,7 +195,7 @@ async function inviteText(ctx: Context): Promise<string> {
     `<b>Invite friends</b>`,
     ``,
     `Your code: <code>${p.referralCode}</code>`,
-    `Your referral code: <code>${p.referralCode}</code>`,
+    `Your referral link: ${p.referralLink}`,
     ``,
     `You earn a bonus when a friend qualifies through an eligible farm claim or approved task. Bonuses are capped daily.`,
     ``,

@@ -152,10 +152,10 @@ export function AccountView() {
 
           {cfg.features.friends ? <div className="card flex items-center justify-between gap-3 p-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] uppercase tracking-wider text-muted">Your referral code</p>
-              <p className="mt-1 truncate text-sm font-semibold text-mint">{profile.referralCode}</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
+              <p className="mt-1 truncate text-sm">{profile.referralLink}</p>
             </div>
-            <CopyButton text={profile.referralCode} label="Copy code" />
+            <CopyButton text={profile.referralLink} label="Copy link" />
           </div> : null}
 
           <div className="px-1 text-xs text-muted">Member since {fmtDate(profile.createdAt, false)}</div>

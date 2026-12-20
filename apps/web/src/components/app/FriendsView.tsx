@@ -47,12 +47,12 @@ export function FriendsView() {
 
         <div className="relative mt-5 rounded-md border border-mint/20 bg-mint/[0.06] p-4">
           <p className="text-[11px] uppercase tracking-wider text-muted">Your referral link</p>
-          <p className="mt-1 text-sm font-medium text-mint">Referral code: {summary?.referralCode ?? "Loading…"}</p>
+          <p className="mt-1 truncate text-sm font-medium">{summary?.referralLink ?? "Loading…"}</p>
           <div className="mt-3 flex gap-2">
             <button className="btn-primary btn-sm flex-1" onClick={share} disabled={!summary}>
               <IconFriends size={16} /> Share invite
             </button>
-            <CopyButton text={summary?.referralCode ?? ""} label="Copy code" />
+            <CopyButton text={summary?.referralLink ?? ""} label="Copy link" />
           </div>
           {summary ? (
             <p className="mt-2.5 text-[11px] text-muted">
