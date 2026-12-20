@@ -51,6 +51,17 @@ const KINDS: Record<string, string> = {
   ADMIN_UNFREEZE: "Unfreeze",
 };
 
+function safeBigInt(value: unknown): bigint {
+  try {
+    if (typeof value === "bigint") return value;
+    if (typeof value === "number" && Number.isInteger(value)) return BigInt(value);
+    if (typeof value === "string" && /^-?\d+$/.test(value)) return BigInt(value);
+  } catch {
+    // Keep a damaged legacy ledger row visible instead of crashing the page.
+  }
+  return 0n;
+}
+
 export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data, error, loading, reload } = useApi<Detail>(`/api/admin/users/${id}`);
@@ -68,7 +79,19 @@ export default function UserDetailPage() {
   if (error) return <Alert kind="error">{error}</Alert>;
   if (loading && !data) return <Loading rows={6} />;
   if (!data) return null;
-  const u = data;
+  // Older records and partially migrated accounts may not contain every
+  // optional collection. Normalize them before rendering so one bad row does
+  // not take down the complete admin detail route.
+  const u = {
+    ...data,
+    accounts: Array.isArray(data.accounts) ? data.accounts : [],
+    history: Array.isArray(data.history) ? data.history : [],
+    submissions: Array.isArray(data.submissions) ? data.submissions : [],
+    refsOut: Array.isArray(data.refsOut) ? data.refsOut : [],
+    tickets: Array.isArray(data.tickets) ? data.tickets : [],
+    gifts: Array.isArray(data.gifts) ? data.gifts : [],
+    tree: Array.isArray(data.tree) ? data.tree : [],
+  };
   const main = u.accounts.find((a) => a.kind === "MAIN");
   const frozen = u.accounts.find((a) => a.kind === "FROZEN");
   const rate = u.farm ? Number(u.farm.rateMilliPerHour) / 1000 : null;
@@ -213,7 +236,7 @@ export default function UserDetailPage() {
                   <tr key={h.id}>
                     <td className="whitespace-nowrap text-xs text-muted">{fmtDate(h.createdAt)}</td>
                     <td>{KINDS[h.kind] ?? h.kind}</td>
-                    <td className={`text-right font-semibold tabular-nums ${BigInt(h.delta) < 0n ? "text-danger" : "text-mint"}`}>{BigInt(h.delta) > 0n ? "+" : ""}{qpts(h.delta)}</td>
+                    <td className={`text-right font-semibold tabular-nums ${safeBigInt(h.delta) < 0n ? "text-danger" : "text-mint"}`}>{safeBigInt(h.delta) > 0n ? "+" : ""}{qpts(h.delta)}</td>
                     <td className="text-right tabular-nums">{qpts(h.balanceAfter)}</td>
                     <td className="max-w-[260px] truncate text-xs text-muted">{h.memo ?? ""}</td>
                   </tr>
@@ -230,9 +253,9 @@ export default function UserDetailPage() {
               <tbody>
                 {u.submissions.map((s) => (
                   <tr key={s.id}>
-                    <td>{s.task.title}</td>
+                    <td>{s.task?.title ?? "Deleted task"}</td>
                     <td><Tag value={s.status} /></td>
-                    <td className="text-right tabular-nums">{qpts(s.task.reward)}</td>
+                    <td className="text-right tabular-nums">{qpts(s.task?.reward)}</td>
                     <td className="text-xs text-muted">{timeAgo(s.createdAt)}</td>
                   </tr>
                 ))}
