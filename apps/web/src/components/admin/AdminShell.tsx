@@ -44,6 +44,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Governance",
     items: [
+      { href: "/admin/wallet", label: "Wallet custody", icon: "₿", perm: "withdrawals.manage" },
       { href: "/admin/activity", label: "Activity log", icon: "≡", perm: "audit.read" },
       { href: "/admin/settings", label: "Settings & features", icon: "⚙", perm: "settings.manage" },
       { href: "/admin/staff", label: "Staff & roles", icon: "⌂", perm: "staff.manage" },
