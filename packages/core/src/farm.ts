@@ -112,7 +112,9 @@ export async function getFarmView(userId: string): Promise<FarmView> {
   const quantValue = new Prisma.Decimal(quantMilli.toString()).div(1000);
   const profitBaseBalance = principal.plus(profitBalance).plus(quantValue);
   const profitElapsedMs = Math.max(0, now.getTime() - state.profitAccruedAt.getTime());
-  const liveAccruedProfit = profitBaseBalance.mul(farmDailyRate).mul(new Prisma.Decimal(profitElapsedMs)).div(MS_PER_DAY);
+  const liveAccruedProfit = user.status === "ACTIVE"
+    ? profitBaseBalance.mul(farmDailyRate).mul(new Prisma.Decimal(profitElapsedMs)).div(MS_PER_DAY)
+    : new Prisma.Decimal(0);
   const availableProfit = profitBalance.plus(liveAccruedProfit).minus(reservedProfit);
   const availableWithdrawableBalance = principal.plus(profitBalance).plus(liveAccruedProfit).minus(reservedProfit);
   const dailyRateAmount = profitBaseBalance.mul(farmDailyRate);

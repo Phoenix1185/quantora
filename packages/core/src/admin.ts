@@ -164,8 +164,8 @@ export async function userDetailAdmin(id: string) {
       id: true, telegramId: true, username: true, firstName: true, lastName: true, languageCode: true, photoUrl: true,
       status: true, statusReason: true, referralCode: true, referrerId: true, directReferralCount: true,
       qualifiedAt: true, welcomeGiftAt: true, lastSeenAt: true, createdAt: true, updatedAt: true,
-      accounts: true,
-      farm: true,
+      accounts: { select: { kind: true, balance: true } },
+      farm: { select: { rateMilliPerHour: true, paused: true, pausedReason: true, totalClaimed: true, claimCount: true, lastClaimAt: true } },
       referrer: { select: { id: true, username: true, firstName: true } },
     },
   });

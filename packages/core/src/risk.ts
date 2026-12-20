@@ -68,6 +68,11 @@ export async function recordAccessSignal(userId: string, context: AccessContext)
     if (autoBlock) {
       const blockedIds = [userId, ...relatedIds];
       await tx.user.updateMany({ where: { id: { in: blockedIds }, status: { not: "SUSPENDED" } }, data: { status: "SUSPENDED", statusReason: "Account restricted, rule violation: only one account per person is allowed. Contact support if you believe this is incorrect." } });
+      // Stop both QUANT and USDT farm clocks at automatic suspension. Claims
+      // are already blocked by account status; this also prevents accrual from
+      // building silently while the account is under review.
+      const frozenAt = new Date();
+      await tx.farmState.updateMany({ where: { userId: { in: blockedIds } }, data: { accruedAt: frozenAt, profitAccruedAt: frozenAt } });
       await tx.riskEvent.createMany({ data: relatedIds.map((relatedUserId) => ({ userId: relatedUserId, type, severity: "CRITICAL" as const, score, evidence })) });
       for (const blockedId of blockedIds) {
         await enqueueNotification(tx, { userId: blockedId, kind: "SECURITY", payload: { body: "Account restricted, rule violation: only one account per person is allowed. Contact support if you believe this is incorrect." }, dedupeKey: `risk-block:${blockedId}:${type}` });

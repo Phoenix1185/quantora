@@ -274,6 +274,10 @@ export async function setUserStatus(
   if (user.status === status) throw badRequest("Account is already in that state.");
   await prisma.$transaction(async (tx) => {
     await tx.user.update({ where: { id: userId }, data: { status, statusReason: reason.trim().slice(0, 280) } });
+    if (status !== "ACTIVE") {
+      const frozenAt = new Date();
+      await tx.farmState.updateMany({ where: { userId }, data: { accruedAt: frozenAt, profitAccruedAt: frozenAt } });
+    }
     await enqueueNotification(tx, {
       userId,
       kind: "SECURITY",

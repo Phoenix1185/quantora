@@ -83,7 +83,12 @@ const DISCLAIMER = "QUANT is the account reward balance for farm claims, verifie
 
 /** Renders a notification into Telegram HTML plus an Open App button. */
 export function renderNotification(kind: OutboxKindName, payload: OutboxPayload, appUrl: string): RenderedMessage {
-  const pts = payload.points !== undefined ? formatPoints(payload.points) : null;
+  // Notification payloads persist ledger values as decimal strings because
+  // JSON columns cannot safely store bigint. Those strings are raw
+  // milli-QUANT units, not major-unit configuration values.
+  const rawPoints = (value: string | number | bigint): bigint => typeof value === "bigint" ? value : BigInt(String(value));
+  const pts = payload.points !== undefined ? formatPoints(rawPoints(payload.points)) : null;
+  const balance = payload.balance !== undefined ? formatPoints(rawPoints(payload.balance)) : null;
   const title = payload.title ? escapeHtml(payload.title) : "";
   const body = payload.body ? escapeHtml(payload.body) : "";
   const name = BRAND.name;
@@ -97,12 +102,12 @@ export function renderNotification(kind: OutboxKindName, payload: OutboxPayload,
       tab = "gifts";
       break;
     case "FARM":
-      text = `<b>Farm claim confirmed</b>\n\nYou claimed <b>+${pts ?? "0"}</b> QUANT points.${payload.balance !== undefined ? `\nBalance: <b>${formatPoints(payload.balance)}</b>` : ""}\n\nKeep it growing.`;
+      text = `<b>Farm claim confirmed</b>\n\nYou claimed <b>+${pts ?? "0"}</b> QUANT.${balance !== null ? `\nBalance: <b>${balance}</b> QUANT` : ""}\n\nKeep it growing.`;
       tab = "farm";
       buttonText = "Open Farm";
       break;
     case "TASK_APPROVED":
-      text = `<b>Task approved</b>\n\n${payload.taskTitle ? `"${escapeHtml(payload.taskTitle)}"\n` : ""}${pts ? `You earned <b>+${pts}</b> QUANT points.` : "Your reward was credited."}\n\n<i>${DISCLAIMER}</i>`;
+      text = `<b>Task approved</b>\n\n${payload.taskTitle ? `"${escapeHtml(payload.taskTitle)}"\n` : ""}${pts ? `You earned <b>+${pts}</b> QUANT.` : "Your reward was credited."}\n\n<i>${DISCLAIMER}</i>`;
       tab = "tasks";
       buttonText = "Open Tasks";
       break;
@@ -116,12 +121,12 @@ export function renderNotification(kind: OutboxKindName, payload: OutboxPayload,
       tab = "tasks";
       break;
     case "GIFT":
-      text = `<b>${title || "Gift claimed"}</b>\n\n${pts ? `You received <b>+${pts}</b> QUANT points.` : ""}\n\n<i>${DISCLAIMER}</i>`;
+      text = `<b>${title || "Gift claimed"}</b>\n\n${pts ? `You received <b>+${pts}</b> QUANT.` : ""}\n\n<i>${DISCLAIMER}</i>`;
       tab = "gifts";
       buttonText = "Open Gifts";
       break;
     case "REFERRAL":
-      text = `<b>Referral activity</b>\n\n${payload.referredName ? `${escapeHtml(payload.referredName)} completed a qualifying action.` : "Someone in your circle completed a qualifying action."}${pts ? `\nYou earned <b>+${pts}</b> QUANT points.` : ""}\n\n<i>${DISCLAIMER}</i>`;
+      text = `<b>Referral activity</b>\n\n${payload.referredName ? `${escapeHtml(payload.referredName)} completed a qualifying action.` : "Someone in your circle completed a qualifying action."}${pts ? `\nYou earned <b>+${pts}</b> QUANT.` : ""}\n\n<i>${DISCLAIMER}</i>`;
       tab = "friends";
       buttonText = "Open Friends";
       break;
