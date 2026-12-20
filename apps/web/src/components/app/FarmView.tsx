@@ -47,10 +47,10 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
   const liveProfit = useMemo(() => {
     if (!view) return "0";
     const elapsed = Math.max(0, now - loadedAt);
-    const principal = Number(view.usdt.depositedPrincipal || 0);
+    const totalBalance = Number(view.usdt.profitBaseBalance || 0);
     const dailyRate = Number(view.usdt.dailyRate || 0);
     const prior = Number(view.usdt.liveAccruedProfit || 0);
-    return (prior + principal * dailyRate * elapsed / 86_400_000).toFixed(8);
+    return (prior + totalBalance * dailyRate * elapsed / 86_400_000).toFixed(8);
   }, [view, now, loadedAt]);
 
   async function claimProfit() {
@@ -109,7 +109,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
 
       <section className="card p-5" aria-label="Farm profit">
         <div className="flex items-start justify-between gap-3">
-          <div><p className="eyebrow">Farm income</p><p className="mt-1 text-sm text-muted">Profit accrues from deposited USDT at {dailyRatePercent}% per day.</p></div>
+          <div><p className="eyebrow">Farm income</p><p className="mt-1 text-sm text-muted">Profit accrues from your total balance at {dailyRatePercent}% per day.</p></div>
           <span className="chip-mint">{dailyRatePercent}% / day</span>
         </div>
         <p className={`mt-5 font-display text-5xl font-extrabold tabular-nums ${blocked ? "opacity-40" : "text-mint animate-pop"}`}>${money(liveProfit, 8)} <span className="ml-1 inline-block h-2 w-2 animate-pulse rounded-full bg-mint align-middle" aria-label="Live accrual" /></p>

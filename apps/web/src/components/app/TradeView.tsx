@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, fmtDate, pts } from "@/lib/client";
+import { api, fmtDate, qpts } from "@/lib/client";
 import type { AgentData, Candle } from "@/lib/types";
 import { useApp } from "./appContext";
 import { Disclaimer, IconBot, IconFarm, IconInfo, IconLock, IconTasks, SectionTitle, Skeleton, useToast } from "./ui";
@@ -126,7 +126,7 @@ export function TradeView() {
         <div className="relative flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">Total balance</p>
-            <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-base font-semibold">QUANT</span></p>
+            <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">{qpts(profile.balances.total)} <span className="text-base font-semibold">QUANT</span></p>
             <p className="mt-1 text-xs text-white/70">Wallet connection pending</p>
           </div>
           <span className="rounded-full border border-white/15 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white">● Preview</span>

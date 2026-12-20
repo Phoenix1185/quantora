@@ -109,7 +109,7 @@ export function TasksView() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{s.task.title}</p>
                   <p className="text-[11px] text-muted">
-                    Attempt {s.attempt} · {timeAgo(s.createdAt)} · +{qpts(s.task.reward)} pts
+                    Attempt {s.attempt} · {timeAgo(s.createdAt)} · +{qpts(s.task.reward)} QUANT
                   </p>
                 </div>
                 <StatusBadge status={s.status} />

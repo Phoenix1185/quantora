@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, pts, timeAgo } from "@/lib/client";
+import { api, qpts, timeAgo } from "@/lib/client";
 import { haptic, tg } from "@/lib/telegram";
 import type { ReferralSummary, ReferralTree } from "@/lib/types";
 import { Avatar, CopyButton, Disclaimer, EmptyState, IconCheck, IconFriends, SectionTitle, Skeleton, useToast } from "./ui";
@@ -68,7 +68,7 @@ export function FriendsView() {
         {[
           { v: summary ? String(summary.directCount) : "—", l: "Direct" },
           { v: summary ? String(summary.qualifiedCount) : "—", l: "Qualified" },
-          { v: summary ? pts(summary.pointsEarned) : "—", l: "Rewards earned" },
+          { v: summary ? qpts(summary.pointsEarned) : "—", l: "QUANT earned" },
         ].map((s) => (
           <div key={s.l} className="stat text-center">
             <p className="stat-value">{s.v}</p>
@@ -90,7 +90,7 @@ export function FriendsView() {
                   <p className="text-sm font-medium">Direct friend reward</p>
                   <p className="text-[11px] text-muted">{l.count} member{l.count === 1 ? "" : "s"} · {l.qualified} qualified</p>
                 </div>
-                <span className="chip-mint">+{l.points} pts</span>
+                <span className="chip-mint">+{qpts(l.points)} QUANT</span>
               </li>
             ))}
           </ol>
@@ -117,7 +117,7 @@ export function FriendsView() {
                   ) : (
                     <span className="chip">Pending</span>
                   )}
-                  <span className="w-16 text-right text-sm font-semibold tabular-nums text-mint">+{pts(m.points)}</span>
+                  <span className="w-16 text-right text-sm font-semibold tabular-nums text-mint">+{qpts(m.points)} QUANT</span>
                 </li>
               ))}
             </ul>

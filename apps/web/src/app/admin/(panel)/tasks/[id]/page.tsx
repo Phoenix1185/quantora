@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { api, qpts } from "@/lib/client";
+import { api, pts, qpts } from "@/lib/client";
 import { errMsg, useApi } from "@/components/admin/hooks";
 import { usePerm } from "@/components/admin/perm";
 import TaskEditor, { VERIFICATION_SHORT, type TaskLike } from "@/components/admin/TaskEditor";
@@ -53,7 +53,7 @@ export default function TaskDetailPage() {
       <PageHeader
         eyebrow="Task"
         title={task.title}
-        sub={`${VERIFICATION_SHORT[task.verification]} · reward ${qpts(task.reward)} pts · ${task.isArchived ? "archived" : task.isActive ? "active" : "paused"}`}
+        sub={`${VERIFICATION_SHORT[task.verification]} · reward ${qpts(task.reward)} QUANT · ${task.isArchived ? "archived" : task.isActive ? "active" : "paused"}`}
         actions={
           canManage ? (
             <>
@@ -70,10 +70,10 @@ export default function TaskDetailPage() {
       {msg ? <div className="mb-4"><Alert kind={msg.k}>{msg.t}</Alert></div> : null}
 
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Approved" value={qpts(analytics.counts.APPROVED ?? 0)} tone="mint" />
-        <Kpi label="Pending" value={qpts((analytics.counts.SUBMITTED ?? 0) + (analytics.counts.UNDER_REVIEW ?? 0))} tone="gold" hint={<Link className="hover:underline" href={`/admin/submissions?taskId=${id}`}>Open review queue →</Link> as never} />
-        <Kpi label="Rejected" value={qpts(analytics.counts.REJECTED ?? 0)} tone="danger" />
-        <Kpi label="Approval rate" value={analytics.approvalRate === null ? "—" : `${analytics.approvalRate}%`} hint={`${qpts(analytics.rewardCost)} pts paid out`} />
+        <Kpi label="Approved" value={pts(analytics.counts.APPROVED ?? 0)} tone="mint" />
+        <Kpi label="Pending" value={pts((analytics.counts.SUBMITTED ?? 0) + (analytics.counts.UNDER_REVIEW ?? 0))} tone="gold" hint={<Link className="hover:underline" href={`/admin/submissions?taskId=${id}`}>Open review queue →</Link> as never} />
+        <Kpi label="Rejected" value={pts(analytics.counts.REJECTED ?? 0)} tone="danger" />
+        <Kpi label="Approval rate" value={analytics.approvalRate === null ? "—" : `${analytics.approvalRate}%`} hint={`${qpts(analytics.rewardCost)} QUANT paid out`} />
       </div>
 
       <Panel title={canManage ? "Edit task" : "Task details"} className="mb-4">

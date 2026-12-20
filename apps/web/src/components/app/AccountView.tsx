@@ -140,9 +140,9 @@ export function AccountView() {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${qpts(profile.balances.main)} pts`} onClick={() => setView("history")} />
-            <AccountTile icon={<span className="text-lg font-bold text-gold">◌</span>} label="Frozen" value={`${qpts(profile.balances.frozen)} pts`} onClick={() => setView("history")} />
-            {cfg.features.friends ? <AccountTile icon={<IconFriends size={19} className="text-violet" />} label="Referral rewards" value={referralSummary ? `${qpts(referralSummary.pointsEarned)} pts` : "View friends"} detail={`${referralSummary?.directCount ?? profile.referralCount} invited`} onClick={() => go("friends")} /> : null}
+            <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${qpts(profile.balances.main)} QUANT`} onClick={() => setView("history")} />
+            <AccountTile icon={<span className="text-lg font-bold text-gold">◌</span>} label="Frozen" value={`${qpts(profile.balances.frozen)} QUANT`} onClick={() => setView("history")} />
+            {cfg.features.friends ? <AccountTile icon={<IconFriends size={19} className="text-violet" />} label="Referral rewards" value={referralSummary ? `${qpts(referralSummary.pointsEarned)} QUANT` : "View friends"} detail={`${referralSummary?.directCount ?? profile.referralCount} invited`} onClick={() => go("friends")} /> : null}
             {cfg.features.farm ? <AccountTile icon={<IconFarm size={19} className="text-mint" />} label="Farm" value="Claim rewards" onClick={() => go("farm")} /> : null}
             {cfg.features.tasks ? <AccountTile icon={<IconTasks size={19} className="text-violet" />} label="Tasks" value="Earn rewards" onClick={() => go("tasks")} /> : null}
             <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Balance history" value="View ledger" onClick={() => setView("history")} />

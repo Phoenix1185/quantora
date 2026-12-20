@@ -69,6 +69,7 @@ export interface FarmView {
     availableProfit: string;
     reservedProfit: string;
     liveAccruedProfit: string;
+    profitBaseBalance: string;
     dailyRate: string;
     hourlyRate: string;
     dailyRateAmount: string;

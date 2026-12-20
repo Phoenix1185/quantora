@@ -116,7 +116,7 @@ export function GiftsView() {
                   <li key={p.id} className="flex items-center justify-between gap-2 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{p.title}</p>
-                      <p className="text-[11px] text-muted">+{qpts(p.points)} pts{p.endsAt ? ` · until ${fmtDate(p.endsAt, false)}` : ""}</p>
+                      <p className="text-[11px] text-muted">+{qpts(p.points)} QUANT{p.endsAt ? ` · until ${fmtDate(p.endsAt, false)}` : ""}</p>
                     </div>
                     {p.claimed ? <span className="chip-mint"><IconCheck size={12} /> Used</span> : <span className="chip">Code</span>}
                   </li>

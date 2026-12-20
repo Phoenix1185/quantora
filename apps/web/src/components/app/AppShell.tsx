@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BRAND } from "@/lib/brand";
-import { api, ApiError, pts } from "@/lib/client";
+import { api, ApiError, qpts } from "@/lib/client";
 import { openLink, tg } from "@/lib/telegram";
 import type { AppConfigPublic, Profile, UserTask } from "@/lib/types";
 import { AppProvider, useApp, type TabId } from "./appContext";
@@ -234,7 +234,7 @@ function Shell() {
           <span className="chip-violet">★ Level {profile.agent.level}</span>
           <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-right">
             <p className="font-display text-sm font-bold tabular-nums text-mint" aria-label="Balance">
-              {pts(profile.balances.total)} <span className="text-[10px] font-semibold text-muted">QUANT</span>
+              {qpts(profile.balances.total)} <span className="text-[10px] font-semibold text-muted">QUANT</span>
             </p>
           </div>
           <button onClick={() => setTab("account")} className="rounded-full" aria-label="Account and history">
