@@ -93,8 +93,58 @@ export async function openRiskEvents(limit = 100) {
 export async function reviewRiskEvent(actor: { id: string; label: string; ip?: string }, id: string, status: "REVIEWED" | "DISMISSED" | "CONFIRMED", note: string) {
   const event = await prisma.riskEvent.findUnique({ where: { id } });
   if (!event) throw new Error("Risk event not found.");
+  const reviewNote = note.trim().slice(0, 500);
+  if (reviewNote.length < 3) throw new Error("Add a review note (at least 3 characters).");
   await prisma.$transaction(async (tx) => {
-    await tx.riskEvent.update({ where: { id }, data: { status, reviewNote: note.trim().slice(0, 500), reviewedById: actor.id, reviewedAt: new Date() } });
-    await writeAudit(tx, { actorType: "ADMIN", actorId: actor.id, actorLabel: actor.label, actorAdminId: actor.id, action: `risk.flag.${status.toLowerCase()}`, entityType: "RiskEvent", entityId: id, before: { status: event.status }, after: { status, note }, ip: actor.ip });
+    await tx.riskEvent.update({ where: { id }, data: { status, reviewNote, reviewedById: actor.id, reviewedAt: new Date() } });
+
+    // Automatic blocking records the related cluster in evidence. A review
+    // decision must operate on that same cluster, not only on the account that
+    // happened to trigger the signal.
+    const evidence = event.evidence && typeof event.evidence === "object" && !Array.isArray(event.evidence) ? event.evidence as { relatedUserIds?: unknown } : {};
+    const relatedUserIds = Array.isArray(evidence.relatedUserIds) ? evidence.relatedUserIds.filter((v): v is string => typeof v === "string" && v.length > 0) : [];
+    const affectedIds = [...new Set([event.userId, ...relatedUserIds])];
+    const affectedUsers = await tx.user.findMany({ where: { id: { in: affectedIds } }, select: { id: true, status: true } });
+    const now = new Date();
+
+    if (status === "CONFIRMED") {
+      const permanentReason = `Account permanently suspended after abuse review: ${reviewNote}`.slice(0, 280);
+      await tx.user.updateMany({ where: { id: { in: affectedIds } }, data: { status: "SUSPENDED", statusReason: permanentReason } });
+      await tx.farmState.updateMany({ where: { userId: { in: affectedIds } }, data: { accruedAt: now, profitAccruedAt: now } });
+      for (const user of affectedUsers) {
+        await enqueueNotification(tx, {
+          userId: user.id,
+          kind: "SECURITY",
+          payload: { body: `Your account has been permanently suspended after review. ${reviewNote} If you believe this is incorrect, contact support.` },
+          dedupeKey: `risk-review:${id}:confirmed:${user.id}`,
+        });
+      }
+    } else if (status === "DISMISSED") {
+      // Do not release an account that still has another open high-severity
+      // risk event. This prevents one dismissed flag from overriding a
+      // separate confirmed or unresolved abuse signal.
+      const openRisks = await tx.riskEvent.findMany({
+        where: { userId: { in: affectedIds }, status: "OPEN", severity: { in: ["HIGH", "CRITICAL"] }, id: { not: id } },
+        select: { userId: true },
+      });
+      const blockedByOtherRisk = new Set(openRisks.map((r) => r.userId));
+      const releaseIds = affectedUsers.filter((u) => u.status !== "ACTIVE" && !blockedByOtherRisk.has(u.id)).map((u) => u.id);
+      if (releaseIds.length) {
+        await tx.user.updateMany({ where: { id: { in: releaseIds } }, data: { status: "ACTIVE", statusReason: null } });
+        // The account was paused while under review. Restart from now rather
+        // than granting retroactive farm or USDT profit on release.
+        await tx.farmState.updateMany({ where: { userId: { in: releaseIds } }, data: { accruedAt: now, profitAccruedAt: now } });
+      }
+      for (const user of affectedUsers.filter((u) => releaseIds.includes(u.id))) {
+        await enqueueNotification(tx, {
+          userId: user.id,
+          kind: "SECURITY",
+          payload: { body: `Your account review is complete and your account has been released. ${reviewNote}` },
+          dedupeKey: `risk-review:${id}:dismissed:${user.id}`,
+        });
+      }
+    }
+
+    await writeAudit(tx, { actorType: "ADMIN", actorId: actor.id, actorLabel: actor.label, actorAdminId: actor.id, action: `risk.flag.${status.toLowerCase()}`, entityType: "RiskEvent", entityId: id, before: { status: event.status }, after: { status, note: reviewNote, affectedUserIds: affectedIds }, ip: actor.ip });
   });
 }
