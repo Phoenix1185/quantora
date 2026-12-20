@@ -127,6 +127,7 @@ export async function listUsersAdmin(f: UserListFilters = {}) {
     const or: Prisma.UserWhereInput[] = [
       { username: { contains: q.replace(/^@/, ""), mode: "insensitive" } },
       { firstName: { contains: q, mode: "insensitive" } },
+      { lastName: { contains: q, mode: "insensitive" } },
       { referralCode: { equals: q.toUpperCase() } },
       { id: q.length >= 20 ? q : undefined },
     ];

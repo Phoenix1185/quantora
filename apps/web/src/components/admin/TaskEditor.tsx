@@ -204,9 +204,9 @@ export default function TaskEditor({ initial }: { initial?: TaskLike | null }) {
       <div className="space-y-4">
         <Panel title="Reward & budget">
           <div className="space-y-3">
-            <Field label="Reward (points, 1–10000)"><input className="admin-input" inputMode="numeric" required value={f.reward} onChange={(e) => set("reward", e.target.value.replace(/\D/g, ""))} /></Field>
+            <Field label="Reward (QUANT, 1–10000)" hint="Every task type credits the same QUANT reward ledger."><input className="admin-input" inputMode="numeric" required value={f.reward} onChange={(e) => set("reward", e.target.value.replace(/\D/g, ""))} /></Field>
             <Field label="Total slots (optional)" hint="Approvals allowed across all members."><input className="admin-input" inputMode="numeric" value={f.totalSlots} onChange={(e) => set("totalSlots", e.target.value.replace(/\D/g, ""))} /></Field>
-            <Field label="Points budget (optional)" hint="Hard cap on points paid out for this task."><input className="admin-input" inputMode="numeric" value={f.budget} onChange={(e) => set("budget", e.target.value.replace(/\D/g, ""))} /></Field>
+            <Field label="QUANT budget (optional)" hint="Hard cap on QUANT paid out for this task."><input className="admin-input" inputMode="numeric" value={f.budget} onChange={(e) => set("budget", e.target.value.replace(/\D/g, ""))} /></Field>
             <Field label="Per-member limit (1–10)"><input className="admin-input" inputMode="numeric" value={f.perUserLimit} onChange={(e) => set("perUserLimit", e.target.value.replace(/\D/g, ""))} /></Field>
           </div>
         </Panel>

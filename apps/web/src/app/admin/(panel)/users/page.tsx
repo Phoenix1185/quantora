@@ -11,6 +11,7 @@ interface U {
   telegramId: string;
   username: string | null;
   firstName: string | null;
+  lastName: string | null;
   status: string;
   referralCode: string;
   directReferralCount: number;
@@ -109,7 +110,7 @@ export default function UsersPage() {
                   <tr key={u.id}>
                     <td>
                       <Link href={`/admin/users/${u.id}`} className="font-medium hover:text-mint">
-                        {u.firstName ?? "—"}
+                        {[u.firstName, u.lastName].filter(Boolean).join(" ") || "—"}
                       </Link>
                       <div className="text-xs text-muted">{u.username ? `@${u.username}` : u.referralCode}</div>
                     </td>
