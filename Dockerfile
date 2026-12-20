@@ -12,7 +12,8 @@ COPY apps/web/package.json apps/web/package.json
 COPY apps/bot/package.json apps/bot/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/brand/package.json packages/brand/package.json
-RUN pnpm install --frozen-lockfile
+ENV NODE_OPTIONS=--max-old-space-size=1024
+RUN pnpm install --frozen-lockfile --child-concurrency=1 --network-concurrency=1
 
 # Copy sources, generate the Prisma client, build Next.js
 COPY . .
