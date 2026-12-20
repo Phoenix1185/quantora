@@ -29,6 +29,8 @@ export function AccountView() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [ticket, setTicket] = useState<SupportTicket | null | undefined>(undefined);
   const [referralSummary, setReferralSummary] = useState<{ pointsEarned: string; directCount: number } | null>(null);
+  const [depositAddress, setDepositAddress] = useState<string | null>(null);
+  const [depositAddressLoading, setDepositAddressLoading] = useState(false);
   const [msg, setMsg] = useState("");
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,16 @@ export function AccountView() {
     void api<{ summary: { pointsEarned: string; directCount: number } }>("/api/me/referrals")
       .then((r) => { if (alive) setReferralSummary(r.summary); })
       .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    setDepositAddressLoading(true);
+    void api<{ address: string }>("/api/me/deposit-address")
+      .then((r) => { if (alive) setDepositAddress(r.address); })
+      .catch(() => { if (alive) setDepositAddress(null); })
+      .finally(() => { if (alive) setDepositAddressLoading(false); });
     return () => { alive = false; };
   }, []);
 
@@ -122,19 +134,20 @@ export function AccountView() {
             <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#347dff] to-[#2048b7] p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/70">Account balance</p>
               <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{qpts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
-              <p className="mt-1 text-[11px] text-white/70">Wallet connection pending</p>
+              <p className="mt-1 text-[11px] text-white/70">QUANT account balance</p>
             </div>
-            <div className="mt-3 rounded-2xl border border-gold/20 bg-gold/[0.06] p-3">
+            <div className="mt-3 rounded-2xl border border-mint/20 bg-mint/[0.05] p-3">
               <div className="flex items-start gap-2">
                 <IconInfo size={16} className="mt-0.5 shrink-0 text-gold" />
                 <div>
-                  <p className="text-sm font-semibold text-gold">Wallet service not connected</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">Top up and withdrawal controls are ready for the separate HD wallet service, but remain disabled until verified deposit and payout rails are deployed.</p>
+                  <p className="text-sm font-semibold text-mint">Your BEP20 USDT deposit address</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">Send USDT on BEP20 only to this address. Deposits are monitored and credited after the required confirmations.</p>
+                  {depositAddressLoading ? <p className="mt-2 text-xs text-muted">Loading deposit address…</p> : depositAddress ? <div className="mt-2 flex items-center gap-2 rounded-xl bg-black/20 p-2"><span className="min-w-0 flex-1 break-all font-mono text-[10px] text-white/85">{depositAddress}</span><CopyButton text={depositAddress} label="Copy deposit address" className="btn-ghost btn-sm shrink-0" /></div> : <p className="mt-2 text-xs text-gold">Deposit address is temporarily unavailable. Please try again shortly.</p>}
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button className="btn-ghost rounded-xl py-2.5 text-xs" disabled title="Available after wallet service deployment">Top up USDT</button>
-                <button className="btn-ghost rounded-xl py-2.5 text-xs" disabled title="Available after wallet service deployment">Withdraw</button>
+                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">Receive-only custody</span>
+                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">Withdrawals by admin</span>
               </div>
             </div>
           </div>
