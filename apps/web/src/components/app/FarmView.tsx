@@ -79,7 +79,8 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
   const totalUsdt = Number(view.usdt.totalBalance || 0);
   const liveIncrement = Math.max(0, Number(liveProfit) - Number(view.usdt.liveAccruedProfit || 0));
   const liveUsdtBalance = totalUsdt + liveIncrement;
-  const withdrawableUsdt = Number(view.usdt.availableWithdrawableBalance || 0) + liveIncrement;
+  const settledUsdtBalance = Math.max(0, principal + Number(view.usdt.accruedProfit || 0) - Number(view.usdt.reservedProfit || 0));
+  const withdrawableUsdt = settledUsdtBalance;
   const quantBalance = Number(profile.balances.total || 0) / 1000;
   const totalBalanceValue = liveUsdtBalance + quantBalance;
   const daily = Number(view.usdt.dailyRateAmount || 0);
@@ -96,7 +97,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
             <p className="eyebrow">Total balance</p>
             <p className="mt-1 font-display text-[40px] font-extrabold leading-none tabular-nums">${money(totalBalanceValue, 2)} <span className="align-top text-xs font-semibold text-muted">USD value</span></p>
             <p className="mt-2 text-xs text-muted">QUANT ${money(quantBalance, 2)} + USDT ${money(liveUsdtBalance, 2)}</p>
-            <p className="mt-1 text-xs text-muted">USDT withdrawable: ${money(withdrawableUsdt, 6)} · deposited principal included</p>
+        <p className="mt-1 text-xs text-muted">USDT balance: ${money(withdrawableUsdt, 6)} · live profit remains unclaimed until you claim</p>
           </div>
           <span className="chip-violet">Lv {profile.agent.level}</span>
         </div>
@@ -122,7 +123,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
 
       <section className="grid grid-cols-2 gap-3">
         <div className="card p-4"><p className="text-xs text-muted">QUANT balance</p><p className="mt-1 font-display text-3xl font-bold">{qpts(profile.balances.total)} <span className="text-xs text-muted">QUANT</span></p><p className="mt-1 text-[11px] text-mint">${money(quantBalance, 2)} included in total</p><p className="mt-1 text-[11px] text-muted">Not withdrawable · daily gift: 0.05 QUANT</p></div>
-        <div className="card p-4"><p className="text-xs text-muted">USDT balance</p><p className="mt-1 font-display text-3xl font-bold">${money(withdrawableUsdt, 4)}</p><p className="mt-1 text-[11px] text-muted">Principal + profit withdrawable</p></div>
+        <div className="card p-4"><p className="text-xs text-muted">USDT balance</p><p className="mt-1 font-display text-3xl font-bold">${money(withdrawableUsdt, 4)}</p><p className="mt-1 text-[11px] text-muted">Settled principal + claimed profit</p></div>
       </section>
 
       <section><SectionTitle eyebrow="Shortcuts" title="Keep growing" /><div className="grid grid-cols-3 gap-2.5">{[

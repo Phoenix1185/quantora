@@ -169,7 +169,7 @@ export async function getFarmView(userId: string): Promise<FarmView> {
       liveAccruedProfit: liveAccruedProfit.toFixed(18),
       profitBaseBalance: profitBaseBalance.toFixed(18),
       dailyRate: farmDailyRate.toFixed(8),
-      hourlyRate: farmDailyRate.div(24).toFixed(12),
+      hourlyRate: hourlyRateAmount.toFixed(18),
       dailyRateAmount: dailyRateAmount.toFixed(18),
       thirtyDayRateAmount: dailyRateAmount.mul(30).toFixed(18),
       profitAccruedAt: state.profitAccruedAt,
