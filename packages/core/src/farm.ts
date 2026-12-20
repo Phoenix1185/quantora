@@ -128,7 +128,10 @@ export async function getFarmView(userId: string): Promise<FarmView> {
   else if (state.paused) reason = state.pausedReason || "Farming is paused on your account.";
   else if (compulsory && !compulsory.allDone) reason = "Complete the required tasks to unlock farming.";
   else if (cooldownMs > 0) reason = "Claim cooldown active.";
-  else if (acc.points < parseQuant(cfg.farm.minClaimPoints)) reason = "Not enough QUANT accrued yet.";
+  // Claims are not subject to a minimum amount. The accrued balance may be
+  // small, and the USDT profit claim must remain available for any positive
+  // amount that has accrued.
+  else if (acc.points <= 0n) reason = "Nothing accrued yet.";
   else if (dailyCapRemaining <= 0n) reason = "Daily claim limit reached. Come back tomorrow.";
   else if (acc.points > dailyCapRemaining) reason = null; // partial claim is allowed
 
@@ -254,8 +257,6 @@ async function claimLocked(tx: Tx, userId: string, idempotencyKey: string, cfg: 
   const remaining = parseQuant(Math.max(0, cfg.farm.dailyCapPoints)) - (todayAgg._sum.amount ?? 0n);
   if (remaining <= 0n) throw conflict("Daily claim limit reached. Come back tomorrow.", "daily_cap_reached");
   const amount = acc.points < remaining ? acc.points : remaining;
-  if (amount < parseQuant(cfg.farm.minClaimPoints)) throw conflict(`Daily limit leaves fewer than the minimum ${cfg.farm.minClaimPoints} QUANT to claim.`, "below_min_claim");
-
   const res = await postLedger(tx, {
     kind: "FARM_CLAIM",
     idempotencyKey: ledgerKey,
