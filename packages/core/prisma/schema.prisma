@@ -138,6 +138,20 @@ enum UsdtWithdrawalStatus {
   REJECTED
 }
 
+enum RiskEventStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+  CONFIRMED
+}
+
+enum RiskSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
 model User {
   id                  String    @id @default(cuid())
   telegramId          BigInt    @unique
@@ -176,6 +190,8 @@ model User {
   usdtDeposits       UsdtDeposit[]
   usdtWithdrawals    UsdtWithdrawalRequest[]
   usdtProfitCredits  UsdtProfitCredit[]
+  riskEvents         RiskEvent[]
+  accessSignals      AccessSignal[]
 
   @@index([createdAt])
   @@index([referrerId])
@@ -631,4 +647,39 @@ model UsdtWithdrawalAction {
   createdAt     DateTime              @default(now())
 
   @@index([withdrawalId, createdAt])
+}
+
+
+model RiskEvent {
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         String
+  severity     RiskSeverity
+  score        Int
+  status       RiskEventStatus   @default(OPEN)
+  evidence     Json
+  reviewNote   String?
+  reviewedById String?
+  createdAt    DateTime         @default(now())
+  reviewedAt   DateTime?
+
+  @@index([status, severity, createdAt])
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
+}
+
+model AccessSignal {
+  id            String   @id @default(cuid())
+  userId        String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipHash        String?
+  userAgentHash String?
+  deviceHash    String?
+  createdAt     DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([userAgentHash, createdAt])
+  @@index([deviceHash, createdAt])
+  @@index([userId, createdAt])
 }

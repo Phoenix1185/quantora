@@ -27,6 +27,12 @@ export async function creditReferralQualification(tx: Tx, userId: string): Promi
   if (!user) throw new AppError(404, "not_found", "User not found.");
   if (user.qualifiedAt) return { credited: false, totalPoints: 0n, levels: [] };
 
+  const openRisk = await tx.riskEvent.findFirst({ where: { userId, status: "OPEN", severity: { in: ["HIGH", "CRITICAL"] } }, select: { id: true } });
+  if (openRisk) {
+    await writeAudit(tx, { actorType: "SYSTEM", action: "referral.qualification.held_for_risk", entityType: "User", entityId: userId, after: { riskEventId: openRisk.id } });
+    return { credited: false, totalPoints: 0n, levels: [] };
+  }
+
   await tx.user.update({ where: { id: userId }, data: { qualifiedAt: new Date() } });
   const cfg = await getConfig();
   if (!cfg.referrals.enabled) return { credited: false, totalPoints: 0n, levels: [] };

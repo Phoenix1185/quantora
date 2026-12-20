@@ -29,6 +29,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "People",
     items: [
       { href: "/admin/users", label: "Users", icon: "☺", perm: "users.read" },
+      { href: "/admin/risk", label: "Risk review", icon: "⚠", perm: "users.read" },
       { href: "/admin/support", label: "Support inbox", icon: "✉", perm: "support.manage" },
     ],
   },

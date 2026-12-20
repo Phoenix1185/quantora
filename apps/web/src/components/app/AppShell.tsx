@@ -23,6 +23,15 @@ const TABS: { id: Tab; label: string; icon: typeof IconFarm; feature?: keyof App
   { id: "account", label: "Account", icon: IconUser },
 ];
 
+function deviceId(): string {
+  const key = "quantora-device-id";
+  const existing = window.localStorage.getItem(key);
+  if (existing) return existing;
+  const created = crypto.randomUUID();
+  window.localStorage.setItem(key, created);
+  return created;
+}
+
 export function AppShell() {
   const [cfg, setCfg] = useState<AppConfigPublic | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -50,7 +59,7 @@ export function AppShell() {
         /* older clients */
       }
       if (w?.initData) {
-        const res = await api<{ profile: Profile }>("/api/auth/telegram", { body: { initData: w.initData } });
+        const res = await api<{ profile: Profile }>("/api/auth/telegram", { body: { initData: w.initData, deviceId: deviceId() } });
         setProfile(res.profile);
         setState("ready");
         return;
@@ -212,8 +221,8 @@ function Shell() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger/15 text-danger"><IconBot size={28} /></div>
           <p className="eyebrow mt-5 text-danger">Access restricted</p>
           <h1 className="mt-2 text-2xl font-bold">Account restricted</h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted">Rule violation: according to the rules, only one account per person is allowed.</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Contact support if you feel like you are wrong accuse.</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">Account restricted, rule violation: according to the rules, only one account per person is allowed.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Contact support if you believe this is incorrect.</p>
           <button className="btn-primary mt-6 block w-full" onClick={() => tg()?.showAlert?.("Please contact QUANTORA support through the Telegram chat.")}>Contact support</button>
         </section>
       </main>
@@ -252,7 +261,7 @@ function Shell() {
       {profile.status !== "ACTIVE" ? (
         <div className="mx-5 mb-3 flex items-start gap-2 rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
           <IconBot size={18} className="mt-0.5 shrink-0" />
-          <p>{profile.status === "SUSPENDED" ? "Your account is suspended. Contact support if you think this is a mistake." : `Account restricted: ${profile.statusReason ?? "under review"}`}</p>
+          <p>{profile.status === "SUSPENDED" ? "Account restricted, rule violation: only one account per person is allowed. Contact support if you believe this is incorrect." : `Account restricted: ${profile.statusReason ?? "under review"}`}</p>
         </div>
       ) : null}
 

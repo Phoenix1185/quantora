@@ -15,6 +15,7 @@ export * from "./telegram/initData";
 export * from "./telegram/api";
 export * from "./users";
 export * from "./referrals";
+export * from "./risk";
 export * from "./tasks";
 export * from "./farm";
 export * from "./gifts";

@@ -1,4 +1,4 @@
-import { getBotToken, getOrCreateUser, getProfile, validateInitData, badRequest } from "@quantora/core";
+import { getBotToken, getOrCreateUser, getProfile, recordAccessSignal, validateInitData, badRequest } from "@quantora/core";
 import { handle, json, limitIp, readJson, reqIp, startUserSession } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const POST = handle(async (req: Request) => {
   const ip = await reqIp();
   limitIp(ip, "auth-telegram", 30, 10 * 60_000, "Too many sign-in attempts. Try again shortly.");
-  const body = (await readJson(req)) as { initData?: unknown };
+  const body = (await readJson(req)) as { initData?: unknown; deviceId?: unknown };
   if (typeof body.initData !== "string" || !body.initData) throw badRequest("Missing Telegram launch data.");
   const data = validateInitData(body.initData, getBotToken());
   const { user } = await getOrCreateUser(
@@ -22,6 +22,11 @@ export const POST = handle(async (req: Request) => {
     },
     { refCode: data.startParam ?? null, via: "miniapp", ip }
   );
+  await recordAccessSignal(user.id, {
+    ip,
+    userAgent: req.headers.get("user-agent"),
+    deviceId: typeof body.deviceId === "string" ? body.deviceId : null,
+  });
   await startUserSession(user.id);
   return json({ profile: await getProfile(user.id) });
 });
