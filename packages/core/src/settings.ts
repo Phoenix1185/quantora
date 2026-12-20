@@ -2,6 +2,8 @@ import { z } from "zod";
 import { prisma, type Tx } from "./db";
 import { writeAudit } from "./audit";
 
+const usdtRateSchema = z.string().regex(/^0(?:\.\d{1,8})?$/, "Use a decimal daily rate between 0 and 1.");
+
 export const configSchema = z.object({
   welcomePoints: z.number().int().min(0).max(10000).default(0),
   farm: z
@@ -13,6 +15,7 @@ export const configSchema = z.object({
       minClaimPoints: z.number().int().min(1).max(10000).default(1),
       dailyCapPoints: z.number().int().min(0).max(1_000_000).default(500),
       requiresCompulsoryTasks: z.boolean().default(false),
+      usdtDailyProfitRate: usdtRateSchema.default("0.0002"),
     })
     .default({}),
   referrals: z

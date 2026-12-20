@@ -48,7 +48,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
     if (!view) return "0";
     const elapsed = Math.max(0, now - loadedAt);
     const principal = Number(view.usdt.depositedPrincipal || 0);
-    const dailyRate = Number(view.usdt.dailyRate || 0.0002);
+    const dailyRate = Number(view.usdt.dailyRate || 0);
     const prior = Number(view.usdt.liveAccruedProfit || 0);
     return (prior + principal * dailyRate * elapsed / 86_400_000).toFixed(8);
   }, [view, now, loadedAt]);
@@ -80,6 +80,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
   const daily = Number(view.usdt.dailyRateAmount || 0);
   const hourly = Number(view.usdt.hourlyRate || 0);
   const monthly = Number(view.usdt.thirtyDayRateAmount || 0);
+  const dailyRatePercent = (Number(view.usdt.dailyRate || 0) * 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
 
   return (
     <div className="space-y-5">
@@ -102,8 +103,8 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
 
       <section className="card p-5" aria-label="Farm profit">
         <div className="flex items-start justify-between gap-3">
-          <div><p className="eyebrow">Farm income</p><p className="mt-1 text-sm text-muted">Profit accrues from deposited USDT at 0.02% per day.</p></div>
-          <span className="chip-mint">0.02% / day</span>
+          <div><p className="eyebrow">Farm income</p><p className="mt-1 text-sm text-muted">Profit accrues from deposited USDT at {dailyRatePercent}% per day.</p></div>
+          <span className="chip-mint">{dailyRatePercent}% / day</span>
         </div>
         <p className={`mt-5 font-display text-5xl font-extrabold tabular-nums ${blocked ? "opacity-40" : "text-mint"}`}>${money(liveProfit, 8)}</p>
         <p className="mt-1 text-xs text-muted">Unclaimed USDT profit · deposited principal is not withdrawable</p>
