@@ -1,19 +1,20 @@
 import { z } from "zod";
 import { prisma, type Tx } from "./db";
 import { writeAudit } from "./audit";
+import { parseQuant } from "./utils";
 
 const usdtRateSchema = z.string().regex(/^0(?:\.\d{1,8})?$/, "Use a decimal daily rate between 0 and 1.");
 
 export const configSchema = z.object({
-  welcomePoints: z.number().int().min(0).max(10000).default(0),
+  welcomePoints: z.number().min(0).max(10000).default(0),
   farm: z
     .object({
       enabled: z.boolean().default(true),
       ratePointsPerHour: z.number().min(0).max(1000).default(12),
       maxAccrualHours: z.number().min(1).max(168).default(24),
       minClaimIntervalMinutes: z.number().int().min(0).max(1440).default(5),
-      minClaimPoints: z.number().int().min(1).max(10000).default(1),
-      dailyCapPoints: z.number().int().min(0).max(1_000_000).default(500),
+      minClaimPoints: z.number().min(0).max(1_000_000).default(1),
+      dailyCapPoints: z.number().min(0).max(1_000_000).default(500),
       requiresCompulsoryTasks: z.boolean().default(false),
       usdtDailyProfitRate: usdtRateSchema.default("0.0002"),
     })
@@ -21,14 +22,14 @@ export const configSchema = z.object({
   referrals: z
     .object({
       enabled: z.boolean().default(true),
-      levels: z.array(z.number().int().min(0).max(10000)).max(5).default([25]).transform((values) => [values[0] ?? 25]),
-      dailyCapPoints: z.number().int().min(0).max(100_000).default(200),
+      levels: z.array(z.number().min(0).max(10000)).max(5).default([25]).transform((values) => [values[0] ?? 25]),
+      dailyCapPoints: z.number().min(0).max(100_000).default(200),
     })
     .default({}),
   gifts: z
     .object({
       enabled: z.boolean().default(true),
-      dailyGiftPoints: z.number().int().min(0).max(10000).default(10),
+      dailyGiftPoints: z.number().min(0).max(10000).default(0.05),
       dailyGiftRequiresCompulsoryTasks: z.boolean().default(false),
       promoEnabled: z.boolean().default(true),
     })
@@ -139,14 +140,14 @@ function deepMerge<T extends Record<string, unknown>>(base: T, patch: Record<str
 async function syncSystemGiftCampaigns(cfg: AppConfig, adminId: string | null, db: Tx | typeof prisma): Promise<void> {
   const welcome = await db.giftCampaign.findFirst({ where: { kind: "WELCOME", isSystem: true } });
   if (welcome) {
-    await db.giftCampaign.update({ where: { id: welcome.id }, data: { reward: BigInt(cfg.welcomePoints) } });
+    await db.giftCampaign.update({ where: { id: welcome.id }, data: { reward: parseQuant(cfg.welcomePoints) } });
   } else {
     await db.giftCampaign.create({
       data: {
         title: "Welcome gift",
         description: "Points added to your account when you join QUANTORA.",
         kind: "WELCOME",
-        reward: BigInt(cfg.welcomePoints),
+        reward: parseQuant(cfg.welcomePoints),
         isSystem: true,
         isActive: true,
         createdById: adminId,
@@ -155,14 +156,14 @@ async function syncSystemGiftCampaigns(cfg: AppConfig, adminId: string | null, d
   }
   const daily = await db.giftCampaign.findFirst({ where: { kind: "DAILY", isSystem: true } });
   if (daily) {
-    await db.giftCampaign.update({ where: { id: daily.id }, data: { reward: BigInt(cfg.gifts.dailyGiftPoints) } });
+    await db.giftCampaign.update({ where: { id: daily.id }, data: { reward: parseQuant(cfg.gifts.dailyGiftPoints) } });
   } else {
     await db.giftCampaign.create({
       data: {
         title: "Daily gift",
         description: "Claim free QUANT points once every UTC day.",
         kind: "DAILY",
-        reward: BigInt(cfg.gifts.dailyGiftPoints),
+        reward: parseQuant(cfg.gifts.dailyGiftPoints),
         isSystem: true,
         isActive: true,
         createdById: adminId,

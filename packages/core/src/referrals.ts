@@ -4,7 +4,7 @@ import { getConfig } from "./settings";
 import { postLedger } from "./ledger";
 import { enqueueNotification, botUrl } from "./outbox";
 import { writeAudit } from "./audit";
-import { startOfUtcDay, displayName, formatPoints } from "./utils";
+import { startOfUtcDay, displayName, formatPoints, parseQuant } from "./utils";
 
 export const REFERRAL_DISCLAIMER =
   "Referral activity credits eligible QUANT rewards after qualification. Self-referrals, duplicate accounts and circular chains are blocked.";
@@ -38,7 +38,7 @@ export async function creditReferralQualification(tx: Tx, userId: string): Promi
   await tx.$queryRaw(Prisma.sql`SELECT id FROM "Referral" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`);
 
   const todayStart = startOfUtcDay();
-  const cap = BigInt(cfg.referrals.dailyCapPoints);
+  const cap = parseQuant(cfg.referrals.dailyCapPoints);
   const postings: { account: { userId: string; kind: "MAIN" }; delta: bigint }[] = [];
   const levels: { referralId: string; referrerId: string; level: number; points: bigint }[] = [];
   let total = 0n;
@@ -46,7 +46,7 @@ export async function creditReferralQualification(tx: Tx, userId: string): Promi
   for (const row of rows) {
     const fresh = await tx.referral.findUnique({ where: { id: row.id } });
     if (!fresh || fresh.rewardedAt) continue;
-    const levelPoints = cfg.referrals.levels[row.level - 1] ?? 0;
+    const levelPoints = parseQuant(cfg.referrals.levels[row.level - 1] ?? 0);
     if (!levelPoints) continue;
     const referrer = await tx.user.findUnique({ where: { id: row.referrerId }, select: { id: true, status: true } });
     if (!referrer || referrer.status !== "ACTIVE") continue;
@@ -60,7 +60,7 @@ export async function creditReferralQualification(tx: Tx, userId: string): Promi
     });
     const allowed = cap - (usedAgg._sum.delta ?? 0n);
     if (allowed <= 0n) continue;
-    const amount = BigInt(Math.min(levelPoints, Number(allowed)));
+    const amount = levelPoints < allowed ? levelPoints : allowed;
     if (amount <= 0n) continue;
     postings.push({ account: { userId: row.referrerId, kind: "MAIN" }, delta: amount });
     levels.push({ referralId: row.id, referrerId: row.referrerId, level: row.level, points: amount });

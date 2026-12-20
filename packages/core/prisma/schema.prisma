@@ -448,13 +448,33 @@ model AdminUser {
   role         AdminRole     @default(SUPPORT)
   isActive     Boolean       @default(true)
   telegramId   BigInt?
+  totpSecretEncrypted String?
+  totpEnabled  Boolean       @default(false)
+  recoveryCodesHash Json?
+  passwordChangedAt DateTime?
   lastLoginAt  DateTime?
   createdAt    DateTime      @default(now())
   sessions     AdminSession[]
   auditLogs    AuditLog[]    @relation("Actor")
   usdtWithdrawalActions UsdtWithdrawalAction[]
+  passkeys     AdminPasskey[]
 
   @@index([isActive])
+}
+
+model AdminPasskey {
+  id           String    @id @default(cuid())
+  adminId      String
+  admin        AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  credentialId String    @unique
+  publicKey    Bytes
+  counter      BigInt    @default(0)
+  transports   Json?
+  name         String?
+  lastUsedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([adminId])
 }
 
 model AdminSession {

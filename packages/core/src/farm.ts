@@ -4,7 +4,7 @@ import { getConfig } from "./settings";
 import { postLedger } from "./ledger";
 import { enqueueNotification } from "./outbox";
 import { writeAudit } from "./audit";
-import { startOfUtcDay } from "./utils";
+import { startOfUtcDay, parseQuant } from "./utils";
 import { getCompulsoryStatus } from "./tasks";
 import { creditReferralQualification } from "./referrals";
 import { requireUser } from "./users";
@@ -112,7 +112,7 @@ export async function getFarmView(userId: string): Promise<FarmView> {
   const availableWithdrawableBalance = principal.plus(profitBalance).plus(liveAccruedProfit).minus(reservedProfit);
   const dailyRateAmount = principal.mul(farmDailyRate);
   const hourlyRateAmount = dailyRateAmount.div(24);
-  const dailyCapRemaining = BigInt(Math.max(0, cfg.farm.dailyCapPoints)) - claimedToday;
+  const dailyCapRemaining = parseQuant(Math.max(0, cfg.farm.dailyCapPoints)) - claimedToday;
   const intervalMs = cfg.farm.minClaimIntervalMinutes * 60_000;
   const nextClaimAt = state.lastClaimAt && intervalMs > 0 ? new Date(state.lastClaimAt.getTime() + intervalMs) : null;
   const cooldownMs = nextClaimAt ? Math.max(0, nextClaimAt.getTime() - now.getTime()) : 0;
@@ -123,7 +123,7 @@ export async function getFarmView(userId: string): Promise<FarmView> {
   else if (state.paused) reason = state.pausedReason || "Farming is paused on your account.";
   else if (compulsory && !compulsory.allDone) reason = "Complete the required tasks to unlock farming.";
   else if (cooldownMs > 0) reason = "Claim cooldown active.";
-  else if (acc.points < BigInt(cfg.farm.minClaimPoints)) reason = "Not enough points accrued yet.";
+  else if (acc.points < parseQuant(cfg.farm.minClaimPoints)) reason = "Not enough QUANT accrued yet.";
   else if (dailyCapRemaining <= 0n) reason = "Daily claim limit reached. Come back tomorrow.";
   else if (acc.points > dailyCapRemaining) reason = null; // partial claim is allowed
 
@@ -245,10 +245,10 @@ async function claimLocked(tx: Tx, userId: string, idempotencyKey: string, cfg: 
   const acc = computeAccrual({ rateMilliPerHour: state.rateMilliPerHour, accruedAt: state.accruedAt, carryMilli: state.carryMilli, now, maxAccrualHours: cfg.farm.maxAccrualHours });
   if (acc.points <= 0n) throw conflict("Nothing to claim yet. Let it accrue a little longer.", "nothing_to_claim");
   const todayAgg = await tx.farmClaim.aggregate({ where: { userId, createdAt: { gte: startOfUtcDay(now) } }, _sum: { amount: true } });
-  const remaining = BigInt(Math.max(0, cfg.farm.dailyCapPoints)) - (todayAgg._sum.amount ?? 0n);
+  const remaining = parseQuant(Math.max(0, cfg.farm.dailyCapPoints)) - (todayAgg._sum.amount ?? 0n);
   if (remaining <= 0n) throw conflict("Daily claim limit reached. Come back tomorrow.", "daily_cap_reached");
   const amount = acc.points < remaining ? acc.points : remaining;
-  if (amount < BigInt(cfg.farm.minClaimPoints)) throw conflict(`Daily limit leaves fewer than the minimum ${cfg.farm.minClaimPoints} points to claim.`, "below_min_claim");
+  if (amount < parseQuant(cfg.farm.minClaimPoints)) throw conflict(`Daily limit leaves fewer than the minimum ${cfg.farm.minClaimPoints} QUANT to claim.`, "below_min_claim");
 
   const res = await postLedger(tx, {
     kind: "FARM_CLAIM",

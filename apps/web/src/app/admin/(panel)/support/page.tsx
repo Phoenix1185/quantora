@@ -46,6 +46,11 @@ function SupportInner() {
   const { data: t, error: tErr, reload: reloadTicket } = useApi<TicketDetail>(sel ? `/api/admin/support/${sel}` : null);
 
   useEffect(() => {
+    const i = setInterval(() => void reloadList(), 10000);
+    return () => clearInterval(i);
+  }, [reloadList]);
+
+  useEffect(() => {
     if (!sel) return;
     const i = setInterval(() => void reloadTicket(), 15000);
     return () => clearInterval(i);

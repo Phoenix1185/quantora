@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, fmtDate, pts, timeAgo } from "@/lib/client";
+import { api, fmtDate, qpts, timeAgo } from "@/lib/client";
 import { haptic, openLink } from "@/lib/telegram";
 import type { MySubmission, UserTask } from "@/lib/types";
 import { useApp } from "./appContext";
@@ -109,7 +109,7 @@ export function TasksView() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{s.task.title}</p>
                   <p className="text-[11px] text-muted">
-                    Attempt {s.attempt} · {timeAgo(s.createdAt)} · +{pts(s.task.reward)} pts
+                    Attempt {s.attempt} · {timeAgo(s.createdAt)} · +{qpts(s.task.reward)} pts
                   </p>
                 </div>
                 <StatusBadge status={s.status} />
@@ -139,7 +139,7 @@ function TaskCard({ t, onOpen }: { t: UserTask; onOpen: () => void }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <p className="text-sm font-semibold leading-snug">{t.title}</p>
-              <span className="shrink-0 font-display text-sm font-bold tabular-nums text-mint">+{pts(t.reward)}</span>
+              <span className="shrink-0 font-display text-sm font-bold tabular-nums text-mint">+{qpts(t.reward)}</span>
             </div>
             <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">{t.description}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -204,7 +204,7 @@ function TaskSheet({ task, onClose, onDone }: { task: UserTask | null; onClose: 
     try {
       const r = await api<{ autoApproved: boolean; points: string }>(`/api/tasks/${task.id}/submit`, form ? { form } : { body: json ?? {} });
       haptic("success");
-      toast(r.autoApproved ? `Verified! +${pts(r.points)} QUANT` : "Submitted. We'll review it shortly.", "success");
+      toast(r.autoApproved ? `Verified! +${qpts(r.points)} QUANT` : "Submitted. We'll review it shortly.", "success");
       onClose();
       await onDone();
     } catch (e) {
@@ -236,7 +236,7 @@ function TaskSheet({ task, onClose, onDone }: { task: UserTask | null; onClose: 
     try {
       const r = await api<{ points: string }>(`/api/visits/${visit.id}/verify`, { method: "POST" });
       haptic("success");
-      toast(`Visit verified! +${pts(r.points)} QUANT`, "success");
+      toast(`Visit verified! +${qpts(r.points)} QUANT`, "success");
       onClose();
       await onDone();
     } catch (e) {
@@ -249,7 +249,7 @@ function TaskSheet({ task, onClose, onDone }: { task: UserTask | null; onClose: 
   return (
     <Sheet open={!!task} onClose={onClose} title={task.title}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="chip-mint">+{pts(task.reward)} QUANT</span>
+        <span className="chip-mint">+{qpts(task.reward)} QUANT</span>
         <span className="chip">{task.verificationLabel}</span>
         {task.isCompulsory ? <span className="chip-violet">Required for farm</span> : null}
         {task.endsAt ? <span className="chip">Ends {fmtDate(task.endsAt, false)}</span> : null}

@@ -46,7 +46,16 @@ export async function listTicketsAdmin(filters: { status?: string; priority?: st
   else if (filters.status && filters.status !== "all") where.status = filters.status as never;
   if (filters.priority && filters.priority !== "all") where.priority = filters.priority as never;
   if (filters.q) {
-    where.OR = [{ subject: { contains: filters.q, mode: "insensitive" } }, { user: { username: { contains: filters.q, mode: "insensitive" } } }];
+    const q = filters.q.trim().slice(0, 64);
+    const or: Prisma.SupportTicketWhereInput[] = [
+      { subject: { contains: q, mode: "insensitive" } },
+      { user: { username: { contains: q.replace(/^@/, ""), mode: "insensitive" } } },
+      { user: { firstName: { contains: q, mode: "insensitive" } } },
+      { user: { lastName: { contains: q, mode: "insensitive" } } },
+      { user: { referralCode: { equals: q.toUpperCase() } } },
+    ];
+    if (/^\d{3,20}$/.test(q)) or.push({ user: { telegramId: BigInt(q) } });
+    where.OR = or;
   }
   const [items, total, groups] = await Promise.all([
     prisma.supportTicket.findMany({

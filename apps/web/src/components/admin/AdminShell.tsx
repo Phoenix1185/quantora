@@ -48,6 +48,9 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/admin/activity", label: "Activity log", icon: "≡", perm: "audit.read" },
       { href: "/admin/settings", label: "Settings & features", icon: "⚙", perm: "settings.manage" },
       { href: "/admin/staff", label: "Staff & roles", icon: "⌂", perm: "staff.manage" },
+      { href: "/admin/security/2fa", label: "Two-factor authentication", icon: "⊙" },
+      { href: "/admin/security/passkey", label: "Passkeys", icon: "⌁" },
+      { href: "/admin/security/password", label: "Change password", icon: "▣" },
     ],
   },
 ];

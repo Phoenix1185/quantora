@@ -11,6 +11,7 @@
   "dependencies": {
     "@quantora/brand": "workspace:*",
     "@quantora/core": "workspace:*",
+    "@simplewebauthn/browser": "13.2.2",
     "next": "15.5.31",
     "react": "19.1.10",
     "react-dom": "19.1.10",

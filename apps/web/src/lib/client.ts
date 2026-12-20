@@ -23,12 +23,20 @@ export async function api<T = unknown>(path: string, init: { method?: string; bo
   return data as T;
 }
 
-/** Format a points value (string | bigint | number) with thousands separators. */
+/** Format an ordinary count or whole-unit value with thousands separators. */
 export function pts(value: string | number | bigint | null | undefined): string {
   if (value === null || value === undefined || value === "") return "0";
   const n = typeof value === "bigint" ? Number(value) : Number(String(value));
   if (!Number.isFinite(n)) return "0";
   return n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+/** Format a serialized milli-QUANT amount in major QUANT units. */
+export function qpts(value: string | number | bigint | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "0";
+  const n = (typeof value === "bigint" ? Number(value) : Number(String(value))) / 1000;
+  if (!Number.isFinite(n)) return "0";
+  return n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 3 });
 }
 
 export function timeAgo(iso: string | Date | null | undefined): string {

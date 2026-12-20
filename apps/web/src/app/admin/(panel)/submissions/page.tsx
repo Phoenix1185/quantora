@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { api, fmtDate, pts, timeAgo } from "@/lib/client";
+import { api, fmtDate, qpts, timeAgo } from "@/lib/client";
 import { errMsg, qs, useApi } from "@/components/admin/hooks";
 import { usePerm } from "@/components/admin/perm";
 import { Alert, ConfirmModal, Drawer, Empty, Field, Loading, PageHeader, Pager, Panel, Tag } from "@/components/admin/ui";
@@ -158,7 +158,7 @@ function SubmissionsInner() {
                         <span className="line-clamp-1">{s.task.title}</span>
                         {s.duplicateProof ? <span className="mt-0.5 inline-block rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold text-danger">duplicate proof</span> : null}
                       </td>
-                      <td className="text-right font-semibold tabular-nums">{pts(s.task.reward)}</td>
+                      <td className="text-right font-semibold tabular-nums">{qpts(s.task.reward)}</td>
                       <td><Tag value={s.status} /></td>
                       <td className="hidden whitespace-nowrap text-xs text-muted md:table-cell">{timeAgo(s.createdAt)}</td>
                     </tr>
@@ -249,7 +249,7 @@ function SubmissionDrawer({ id, onClose, onChanged }: { id: string | null; onClo
             <p className="font-display font-semibold">{d.task.title}</p>
             <p className="text-xs text-muted">{d.task.description}</p>
             {d.task.instructions ? <p className="mt-2 whitespace-pre-wrap text-xs text-muted">{d.task.instructions}</p> : null}
-            <p className="mt-2 text-sm">Reward: <span className="font-semibold text-mint">{pts(d.task.reward)} pts</span> · attempt {d.attempt} · verification {d.task.verification}</p>
+            <p className="mt-2 text-sm">Reward: <span className="font-semibold text-mint">{qpts(d.task.reward)} pts</span> · attempt {d.attempt} · verification {d.task.verification}</p>
           </div>
           <dl className="space-y-2">
             {[
@@ -280,7 +280,7 @@ function SubmissionDrawer({ id, onClose, onChanged }: { id: string | null; onClo
                 <textarea className="admin-input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
               </Field>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button className="admin-btn-primary" onClick={() => setConfirm("approve")} disabled={busy}>Approve & pay {pts(d.task.reward)} pts</button>
+                <button className="admin-btn-primary" onClick={() => setConfirm("approve")} disabled={busy}>Approve & pay {qpts(d.task.reward)} pts</button>
                 <button className="admin-btn-danger" onClick={() => setConfirm("reject")} disabled={busy}>Reject</button>
                 <button className="admin-btn" onClick={() => setConfirm("request_resubmission")} disabled={busy}>Request resubmission</button>
                 {d.status === "SUBMITTED" ? <button className="admin-btn" onClick={() => act("mark_under_review")} disabled={busy}>Mark under review</button> : null}
@@ -292,7 +292,7 @@ function SubmissionDrawer({ id, onClose, onChanged }: { id: string | null; onClo
       <ConfirmModal
         open={confirm !== null}
         title={confirm === "approve" ? "Approve and pay?" : confirm === "reject" ? "Reject this submission?" : "Request a new submission?"}
-        body={<p>{confirm === "approve" ? `This credits ${pts(d?.task.reward ?? 0)} points to the member and notifies them.` : "The member is notified with your note."}</p>}
+        body={<p>{confirm === "approve" ? `This credits ${qpts(d?.task.reward ?? 0)} points to the member and notifies them.` : "The member is notified with your note."}</p>}
         danger={confirm === "reject"}
         busy={busy}
         confirmLabel={confirm === "approve" ? "Approve & pay" : confirm === "reject" ? "Reject" : "Request resubmission"}

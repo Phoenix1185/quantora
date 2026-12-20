@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, fmtDate, pts } from "@/lib/client";
+import { api, fmtDate, qpts } from "@/lib/client";
 import { haptic } from "@/lib/telegram";
 import type { GiftList } from "@/lib/types";
 import { useApp } from "./appContext";
@@ -76,7 +76,7 @@ export function GiftsView() {
               <div className="flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-semibold">{data.daily?.title ?? "Daily gift"}</h2>
-                  <span className="chip-gold">+{pts(data.daily?.points ?? 0)}</span>
+                  <span className="chip-gold">+{qpts(data.daily?.points ?? 0)}</span>
                 </div>
                 <p className="mt-1 text-sm text-muted">{data.daily?.description ?? "A small thank-you for showing up."}</p>
                 {data.daily?.requiresCompulsoryTasks && !data.daily.compulsoryDone ? (
@@ -116,7 +116,7 @@ export function GiftsView() {
                   <li key={p.id} className="flex items-center justify-between gap-2 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{p.title}</p>
-                      <p className="text-[11px] text-muted">+{pts(p.points)} pts{p.endsAt ? ` · until ${fmtDate(p.endsAt, false)}` : ""}</p>
+                      <p className="text-[11px] text-muted">+{qpts(p.points)} pts{p.endsAt ? ` · until ${fmtDate(p.endsAt, false)}` : ""}</p>
                     </div>
                     {p.claimed ? <span className="chip-mint"><IconCheck size={12} /> Used</span> : <span className="chip">Code</span>}
                   </li>
@@ -145,7 +145,7 @@ export function GiftsView() {
                             </p>
                           ) : null}
                         </div>
-                        <span className="chip-gold">+{pts(c.points)}</span>
+                        <span className="chip-gold">+{qpts(c.points)}</span>
                       </div>
                       <button
                         className={`mt-3 w-full ${c.canClaim ? "btn-primary" : "btn-ghost"}`}

@@ -42,11 +42,11 @@ async function main() {
   if (seedSamples && (await prisma.task.count()) === 0) {
     const note = "Sample task. Edit or replace it in Admin > Tasks before launch.";
     const tasks = [
-      { title: "Join the QUANTORA announcement channel", description: "Join the official QUANTORA announcement channel. Membership is checked automatically before you enter the Mini App.", instructions: "Open the channel, join it, then return and verify your membership.", category: "TELEGRAM", verification: "AUTO_CHANNEL", chatId: process.env.SEED_CHANNEL_ID ?? "@aiagentquantora", chatLabel: "@aiagentquantora", destinationUrl: "https://t.me/aiagentquantora", reward: 30n, isCompulsory: true, sortOrder: 0 },
-      { title: "Follow QUANTORA on X", description: "Follow our X account and upload a screenshot of your profile.", instructions: note, category: "SOCIAL", verification: "PROOF", destinationUrl: "https://example.com/quantora-x", reward: 20n, isCompulsory: false, sortOrder: 1 },
-      { title: "Visit our website", description: "Open the site and stay for 15 seconds.", instructions: note, category: "WEBSITE", verification: "VISIT_LINK", destinationUrl: "https://example.com", reward: 10n, isCompulsory: false, sortOrder: 2 },
-      { title: "Subscribe on YouTube", description: "Subscribe to our channel, then submit your channel handle.", instructions: note, category: "SOCIAL", verification: "MANUAL", destinationUrl: "https://example.com/youtube", reward: 25n, isCompulsory: false, sortOrder: 3 },
-      { title: "Complete a quick survey", description: "Tell us which features you want next. Write your survey ID or username as proof.", instructions: note, category: "CUSTOM", verification: "MANUAL", destinationUrl: "https://example.com/survey", reward: 15n, isCompulsory: false, sortOrder: 4 },
+      { title: "Join the QUANTORA announcement channel", description: "Join the official QUANTORA announcement channel. Membership is checked automatically before you enter the Mini App.", instructions: "Open the channel, join it, then return and verify your membership.", category: "TELEGRAM", verification: "AUTO_CHANNEL", chatId: process.env.SEED_CHANNEL_ID ?? "@aiagentquantora", chatLabel: "@aiagentquantora", destinationUrl: "https://t.me/aiagentquantora", reward: 30000n, isCompulsory: true, sortOrder: 0 },
+      { title: "Follow QUANTORA on X", description: "Follow the QUANTORA account and upload a screenshot of your profile.", instructions: note, category: "SOCIAL", verification: "PROOF", destinationUrl: "https://example.com/quantora-x", reward: 20000n, isCompulsory: false, sortOrder: 1 },
+      { title: "Visit our website", description: "Open the site and stay for 15 seconds.", instructions: note, category: "WEBSITE", verification: "VISIT_LINK", destinationUrl: "https://example.com", reward: 10000n, isCompulsory: false, sortOrder: 2 },
+      { title: "Subscribe on YouTube", description: "Subscribe to the QUANTORA channel, then submit your channel handle.", instructions: note, category: "SOCIAL", verification: "MANUAL", destinationUrl: "https://example.com/youtube", reward: 25000n, isCompulsory: false, sortOrder: 3 },
+      { title: "Complete a quick survey", description: "Tell us which features you want next. Write your survey ID or username as proof.", instructions: note, category: "CUSTOM", verification: "MANUAL", destinationUrl: "https://example.com/survey", reward: 15000n, isCompulsory: false, sortOrder: 4 },
     ];
     for (const t of tasks) {
       await prisma.task.create({ data: { ...t, category: t.category as never, verification: t.verification as never, totalSlots: null, perUserLimit: 1, isActive: true, createdById: admin?.id ?? null } });
@@ -57,7 +57,7 @@ async function main() {
   // sample promo code
   let promoCreated = false;
   if (seedSamples && !(await prisma.giftCampaign.findUnique({ where: { code: "QUANTORA50" } }))) {
-    await prisma.giftCampaign.create({ data: { title: "Launch promo", description: "Sample promo code for testing. Disable it before launch.", kind: "PROMO", reward: 50n, code: "QUANTORA50", totalBudget: 50_000n, perUserLimit: 1, isActive: true } });
+    await prisma.giftCampaign.create({ data: { title: "Launch promo", description: "Launch promo code.", kind: "PROMO", reward: 50000n, code: "QUANTORA50", totalBudget: 50_000_000n, perUserLimit: 1, isActive: true } });
     promoCreated = true;
   }
 

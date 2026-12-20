@@ -5,7 +5,7 @@ import { getConfig } from "./settings";
 import { postLedger } from "./ledger";
 import { enqueueNotification } from "./outbox";
 import { writeAudit } from "./audit";
-import { startOfUtcDay, safeHttpUrl, truncate } from "./utils";
+import { startOfUtcDay, safeHttpUrl, truncate, parseQuant } from "./utils";
 import { creditReferralQualification } from "./referrals";
 import { requireActiveUser } from "./users";
 import { createTelegramApi, isMemberStatus, TelegramApiError, type TelegramApi } from "./telegram/api";
@@ -22,9 +22,9 @@ export const taskCreateSchema = z
     destinationUrl: z.string().trim().max(512).nullish(),
     chatId: z.string().trim().max(64).nullish(),
     chatLabel: z.string().trim().max(64).nullish(),
-    reward: z.number().int().min(1).max(10000),
+    reward: z.number().min(0.001).max(10000),
     totalSlots: z.number().int().min(1).max(1_000_000).nullish(),
-    budget: z.number().int().min(1).max(1_000_000_000).nullish(),
+    budget: z.number().min(0.001).max(1_000_000_000).nullish(),
     perUserLimit: z.number().int().min(1).max(10).default(1),
     startsAt: z.string().datetime({ offset: true }).nullish(),
     endsAt: z.string().datetime({ offset: true }).nullish(),
@@ -87,9 +87,9 @@ function taskData(p: TaskParsedInput) {
     destinationUrl: p.destinationUrl ?? null,
     chatId: p.chatId ?? null,
     chatLabel: p.chatLabel ?? null,
-    reward: BigInt(p.reward),
+    reward: parseQuant(p.reward),
     totalSlots: p.totalSlots ?? null,
-    budget: p.budget != null ? BigInt(p.budget) : null,
+    budget: p.budget != null ? parseQuant(p.budget) : null,
     perUserLimit: p.perUserLimit,
     startsAt: p.startsAt ? new Date(p.startsAt) : null,
     endsAt: p.endsAt ? new Date(p.endsAt) : null,
@@ -127,9 +127,9 @@ export async function updateTask(actor: ActorCtx, id: string, patch: Partial<Tas
     destinationUrl: current.destinationUrl,
     chatId: current.chatId,
     chatLabel: current.chatLabel,
-    reward: Number(current.reward),
+    reward: Number(current.reward) / 1000,
     totalSlots: current.totalSlots,
-    budget: current.budget != null ? Number(current.budget) : null,
+    budget: current.budget != null ? Number(current.budget) / 1000 : null,
     perUserLimit: current.perUserLimit,
     startsAt: current.startsAt ? current.startsAt.toISOString() : null,
     endsAt: current.endsAt ? current.endsAt.toISOString() : null,

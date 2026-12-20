@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, pts, timeAgo } from "@/lib/client";
+import { api, qpts, timeAgo } from "@/lib/client";
 import { haptic } from "@/lib/telegram";
 import type { FarmClaimRow, FarmView as FarmViewT } from "@/lib/types";
 import { useApp, type TabId } from "./appContext";
@@ -121,7 +121,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
       </section>
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="card p-4"><p className="text-xs text-muted">QUANT balance</p><p className="mt-1 font-display text-3xl font-bold">{pts(profile.balances.total)} <span className="text-xs text-muted">QUANT</span></p><p className="mt-1 text-[11px] text-mint">${money(quantBalance, 2)} included in total</p><p className="mt-1 text-[11px] text-muted">Not withdrawable · daily gift: 0.05 QUANT</p></div>
+        <div className="card p-4"><p className="text-xs text-muted">QUANT balance</p><p className="mt-1 font-display text-3xl font-bold">{qpts(profile.balances.total)} <span className="text-xs text-muted">QUANT</span></p><p className="mt-1 text-[11px] text-mint">${money(quantBalance, 2)} included in total</p><p className="mt-1 text-[11px] text-muted">Not withdrawable · daily gift: 0.05 QUANT</p></div>
         <div className="card p-4"><p className="text-xs text-muted">USDT balance</p><p className="mt-1 font-display text-3xl font-bold">${money(withdrawableUsdt, 4)}</p><p className="mt-1 text-[11px] text-muted">Principal + profit withdrawable</p></div>
       </section>
 
@@ -131,7 +131,7 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
         { label: "Gifts", icon: <IconGift size={22} />, tab: "gifts" as TabId, onClick: () => go("gifts") },
       ].map((a) => <button key={a.label} className="card-2 flex flex-col items-center gap-2 py-4 text-sm font-medium" onClick={a.onClick}><span className="text-mint">{a.icon}</span>{a.label}<IconChevron size={14} /></button>)}</div></section>
 
-      <section><SectionTitle eyebrow="Ledger" title="Recent QUANT claims" />{history.length === 0 ? <p className="rounded-md border border-dashed border-white/10 p-5 text-center text-sm text-muted">Your first QUANT claim will show up here.</p> : <ul className="divide-y divide-white/[0.05] overflow-hidden rounded-md border border-white/[0.06] bg-surface/50">{history.map((h) => <li key={h.id} className="flex items-center justify-between px-4 py-3"><div><p className="text-sm font-medium">+{pts(h.amount)} QUANT</p><p className="text-[11px] text-muted">{timeAgo(h.createdAt)}</p></div></li>)}</ul>}</section>
+      <section><SectionTitle eyebrow="Ledger" title="Recent QUANT claims" />{history.length === 0 ? <p className="rounded-md border border-dashed border-white/10 p-5 text-center text-sm text-muted">Your first QUANT claim will show up here.</p> : <ul className="divide-y divide-white/[0.05] overflow-hidden rounded-md border border-white/[0.06] bg-surface/50">{history.map((h) => <li key={h.id} className="flex items-center justify-between px-4 py-3"><div><p className="text-sm font-medium">+{qpts(h.amount)} QUANT</p><p className="text-[11px] text-muted">{timeAgo(h.createdAt)}</p></div></li>)}</ul>}</section>
       <Disclaimer>QUANT is the in-app balance used for gifts and task rewards. USDT deposits and accrued profit remain in your USDT balance and can be withdrawn after manual approval.</Disclaimer>
     </div>
   );

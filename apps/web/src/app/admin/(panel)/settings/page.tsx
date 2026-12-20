@@ -19,7 +19,7 @@ interface Cfg {
 function NumField({ label, hint, value, min, max, onChange }: { label: string; hint?: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <Field label={label} hint={hint}>
-      <input className="admin-input" inputMode="decimal" value={String(value)} onChange={(e) => onChange(Math.max(min, Math.min(max, Math.round(Number(e.target.value) || 0))))} />
+      <input className="admin-input" inputMode="decimal" step="0.001" value={String(value)} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n)) onChange(Math.max(min, Math.min(max, n))); }} />
     </Field>
   );
 }

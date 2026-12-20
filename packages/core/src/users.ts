@@ -4,7 +4,7 @@ import { getConfig, ensureSystemCampaigns } from "./settings";
 import { postLedger } from "./ledger";
 import { enqueueNotification, botUrl } from "./outbox";
 import { writeAudit } from "./audit";
-import { generateReferralCode, normalizeReferralCode, truncate, displayName, utcDayKey } from "./utils";
+import { generateReferralCode, normalizeReferralCode, truncate, displayName, utcDayKey, parseQuant } from "./utils";
 import { agentProfile } from "./market-preview";
 import { lifetimeEarned, getBalances } from "./ledger";
 import { BRAND } from "./generated/brand";
@@ -123,7 +123,7 @@ async function createNewUser(
     }
 
     const welcomeCampaign = await tx.giftCampaign.findFirst({ where: { kind: "WELCOME", isSystem: true } });
-    const welcomePoints = welcomeCampaign ? welcomeCampaign.reward : BigInt(cfg.welcomePoints);
+    const welcomePoints = welcomeCampaign ? welcomeCampaign.reward : parseQuant(cfg.welcomePoints);
 
     const user = await tx.user.create({
       data: {

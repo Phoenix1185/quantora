@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { pts, timeAgo } from "@/lib/client";
+import { qpts, timeAgo } from "@/lib/client";
 import { qs, useApi } from "@/components/admin/hooks";
 import { usePerm } from "@/components/admin/perm";
 import { VERIFICATION_SHORT, type TaskLike } from "@/components/admin/TaskEditor";
@@ -55,8 +55,8 @@ export default function TasksPage() {
                       {t.isCompulsory ? <span className="ml-2 rounded bg-gold/15 px-1.5 py-0.5 text-[10px] text-gold">compulsory</span> : null}
                     </td>
                     <td className="hidden text-xs md:table-cell">{VERIFICATION_SHORT[t.verification]}</td>
-                    <td className="text-right font-semibold tabular-nums">{pts(t.reward)}</td>
-                    <td className="text-right tabular-nums text-muted">{t.totalSlots != null ? pts(t.totalSlots) : "∞"}</td>
+                    <td className="text-right font-semibold tabular-nums">{qpts(t.reward)}</td>
+                    <td className="text-right tabular-nums text-muted">{t.totalSlots != null ? qpts(t.totalSlots) : "∞"}</td>
                     <td className="text-right tabular-nums">{t.pendingCount > 0 ? <Link href={`/admin/submissions?taskId=${t.id}`} className="font-semibold text-gold">{t.pendingCount}</Link> : "0"}</td>
                     <td><Tag value={t.isArchived ? "CANCELLED" : t.isActive ? "ACTIVE" : "PAUSED"} /></td>
                     <td className="hidden text-xs text-muted md:table-cell">{timeAgo(t.createdAt)}</td>

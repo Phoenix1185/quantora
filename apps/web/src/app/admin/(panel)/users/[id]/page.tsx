@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { api, fmtDate, pts, timeAgo } from "@/lib/client";
+import { api, fmtDate, qpts, timeAgo } from "@/lib/client";
 import { errMsg, useApi } from "@/components/admin/hooks";
 import { usePerm } from "@/components/admin/perm";
 import { Alert, Empty, Field, Kpi, Loading, Modal, PageHeader, Panel, Tag } from "@/components/admin/ui";
@@ -152,8 +152,8 @@ export default function UserDetailPage() {
       {msg ? <div className="mb-4"><Alert kind={msg.k}>{msg.t}</Alert></div> : null}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Main balance" value={pts(main?.balance)} tone="mint" />
-        <Kpi label="Frozen" value={pts(frozen?.balance)} hint="Held for review; not spendable" tone="gold" />
+        <Kpi label="Main balance" value={qpts(main?.balance)} tone="mint" />
+        <Kpi label="Frozen" value={qpts(frozen?.balance)} hint="Held for review; not spendable" tone="gold" />
         <Kpi label="Status" value={<Tag value={u.status} />} hint={u.statusReason ?? undefined} />
         <Kpi label="Qualified" value={u.qualifiedAt ? "Yes" : "No"} hint={u.qualifiedAt ? fmtDate(u.qualifiedAt, false) : "First farm claim or approved task"} />
       </div>
@@ -180,7 +180,7 @@ export default function UserDetailPage() {
             <dl className="space-y-2 text-sm">
               <div className="flex items-center justify-between"><dt className="text-muted">Status</dt><dd>{u.farm.paused ? <Tag value="PAUSED" /> : "Active"}</dd></div>
               <div className="flex items-center justify-between"><dt className="text-muted">Rate</dt><dd>{rate !== null ? `${rate} pts/hour` : "—"}</dd></div>
-              <div className="flex items-center justify-between"><dt className="text-muted">Total claimed</dt><dd className="tabular-nums">{pts(u.farm.totalClaimed)} pts</dd></div>
+              <div className="flex items-center justify-between"><dt className="text-muted">Total claimed</dt><dd className="tabular-nums">{qpts(u.farm.totalClaimed)} pts</dd></div>
               <div className="flex items-center justify-between"><dt className="text-muted">Claims</dt><dd>{u.farm.claimCount}</dd></div>
               <div className="flex items-center justify-between"><dt className="text-muted">Last claim</dt><dd>{timeAgo(u.farm.lastClaimAt)}</dd></div>
               {u.farm.pausedReason ? <p className="text-xs text-gold">Paused: {u.farm.pausedReason}</p> : null}
@@ -213,8 +213,8 @@ export default function UserDetailPage() {
                   <tr key={h.id}>
                     <td className="whitespace-nowrap text-xs text-muted">{fmtDate(h.createdAt)}</td>
                     <td>{KINDS[h.kind] ?? h.kind}</td>
-                    <td className={`text-right font-semibold tabular-nums ${BigInt(h.delta) < 0n ? "text-danger" : "text-mint"}`}>{BigInt(h.delta) > 0n ? "+" : ""}{pts(h.delta)}</td>
-                    <td className="text-right tabular-nums">{pts(h.balanceAfter)}</td>
+                    <td className={`text-right font-semibold tabular-nums ${BigInt(h.delta) < 0n ? "text-danger" : "text-mint"}`}>{BigInt(h.delta) > 0n ? "+" : ""}{qpts(h.delta)}</td>
+                    <td className="text-right tabular-nums">{qpts(h.balanceAfter)}</td>
                     <td className="max-w-[260px] truncate text-xs text-muted">{h.memo ?? ""}</td>
                   </tr>
                 ))}
@@ -232,7 +232,7 @@ export default function UserDetailPage() {
                   <tr key={s.id}>
                     <td>{s.task.title}</td>
                     <td><Tag value={s.status} /></td>
-                    <td className="text-right tabular-nums">{pts(s.task.reward)}</td>
+                    <td className="text-right tabular-nums">{qpts(s.task.reward)}</td>
                     <td className="text-xs text-muted">{timeAgo(s.createdAt)}</td>
                   </tr>
                 ))}
@@ -253,7 +253,7 @@ export default function UserDetailPage() {
                     {g.members.map((m) => (
                       <li key={m.id} className="flex items-center justify-between rounded-md border border-white/[0.06] p-2.5 text-sm">
                         <Link href={`/admin/users/${m.id}`} className="truncate hover:text-mint">{m.name} {m.username ? <span className="text-xs text-muted">@{m.username}</span> : null}</Link>
-                        <span className="shrink-0 text-xs text-muted">{m.qualified ? <span className="text-mint">qualified</span> : "pending"} · {pts(m.points)} pts</span>
+                        <span className="shrink-0 text-xs text-muted">{m.qualified ? <span className="text-mint">qualified</span> : "pending"} · {qpts(m.points)} pts</span>
                       </li>
                     ))}
                   </ul>
@@ -287,7 +287,7 @@ export default function UserDetailPage() {
                 {u.gifts.map((g) => (
                   <li key={g.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <span>{g.campaign.title}</span>
-                    <span className="text-xs text-muted">+{pts(g.reward)} pts · {timeAgo(g.createdAt)}</span>
+                    <span className="text-xs text-muted">+{qpts(g.reward)} pts · {timeAgo(g.createdAt)}</span>
                   </li>
                 ))}
               </ul>
@@ -318,7 +318,7 @@ export default function UserDetailPage() {
           <Field label="Reason (written to audit log)" hint="Members see this note in their ledger.">
             <textarea className="admin-input" rows={2} value={pf.reason} onChange={(e) => { setPf({ ...pf, reason: e.target.value }); setConfirmPoints(false); }} />
           </Field>
-          {["debit", "freeze"].includes(pf.action) ? <Alert kind="warn">This removes {pts(pf.amount || "0")} points from the member's spendable balance. {confirmPoints ? "Press Confirm and apply to proceed." : ""}</Alert> : null}
+          {["debit", "freeze"].includes(pf.action) ? <Alert kind="warn">This removes {qpts(pf.amount || "0")} points from the member's spendable balance. {confirmPoints ? "Press Confirm and apply to proceed." : ""}</Alert> : null}
         </div>
       </Modal>
 

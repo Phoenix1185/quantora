@@ -5,7 +5,7 @@ import { getConfig } from "./settings";
 import { postLedger } from "./ledger";
 import { enqueueNotification } from "./outbox";
 import { writeAudit } from "./audit";
-import { startOfUtcDay, utcDayKey, normalizePromoCode } from "./utils";
+import { startOfUtcDay, utcDayKey, normalizePromoCode, parseQuant } from "./utils";
 import { getCompulsoryStatus } from "./tasks";
 import { requireActiveUser } from "./users";
 import { BRAND } from "./generated/brand";
@@ -76,7 +76,7 @@ export async function listGifts(userId: string): Promise<GiftListView> {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { welcomeGiftAt: true } });
   return {
     enabled: cfg.gifts.enabled,
-    welcome: { points: welcomeC?.reward ?? BigInt(cfg.welcomePoints), claimedAt: user.welcomeGiftAt },
+    welcome: { points: welcomeC?.reward ?? parseQuant(cfg.welcomePoints), claimedAt: user.welcomeGiftAt },
     daily: dailyC
       ? {
           id: dailyC.id,
@@ -221,11 +221,11 @@ export const giftInputSchema = z
     title: z.string().trim().min(3).max(120),
     description: z.string().trim().max(1000).nullish(),
     kind: z.enum(["PROMO", "CAMPAIGN"]),
-    reward: z.number().int().min(1).max(10000),
+    reward: z.number().min(0.001).max(10000),
     code: z.string().trim().max(32).nullish(),
     startsAt: z.string().datetime({ offset: true }).nullish(),
     endsAt: z.string().datetime({ offset: true }).nullish(),
-    totalBudget: z.number().int().min(1).max(1_000_000_000).nullish(),
+    totalBudget: z.number().min(0.001).max(1_000_000_000).nullish(),
     perUserLimit: z.number().int().min(1).max(100).default(1),
     isActive: z.boolean().default(true),
   })
@@ -248,11 +248,11 @@ function giftData(p: GiftParsed) {
     title: p.title,
     description: p.description ?? null,
     kind: p.kind,
-    reward: BigInt(p.reward),
+    reward: parseQuant(p.reward),
     code: p.kind === "PROMO" ? normalizePromoCode(p.code) : null,
     startsAt: p.startsAt ? new Date(p.startsAt) : null,
     endsAt: p.endsAt ? new Date(p.endsAt) : null,
-    totalBudget: p.totalBudget != null ? BigInt(p.totalBudget) : null,
+    totalBudget: p.totalBudget != null ? parseQuant(p.totalBudget) : null,
     perUserLimit: p.perUserLimit,
     isActive: p.isActive,
   };
@@ -277,7 +277,7 @@ export async function updateGiftCampaign(actor: { id: string; label: string; ip?
     title: cur.title,
     description: cur.description,
     kind: cur.kind,
-    reward: Number(cur.reward),
+    reward: Number(cur.reward) / 1000,
     code: cur.code,
     startsAt: cur.startsAt?.toISOString() ?? null,
     endsAt: cur.endsAt?.toISOString() ?? null,

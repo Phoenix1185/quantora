@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { api, fmtDate, pts, timeAgo } from "@/lib/client";
+import { api, fmtDate, qpts, timeAgo } from "@/lib/client";
 import type { HistoryEntry, SupportTicket } from "@/lib/types";
 import { useApp } from "./appContext";
 import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
@@ -121,7 +121,7 @@ export function AccountView() {
             </div>
             <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#347dff] to-[#2048b7] p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/70">Account balance</p>
-              <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{pts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
+              <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{qpts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
               <p className="mt-1 text-[11px] text-white/70">Wallet connection pending</p>
             </div>
             <div className="mt-3 rounded-2xl border border-gold/20 bg-gold/[0.06] p-3">
@@ -140,9 +140,9 @@ export function AccountView() {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${pts(profile.balances.main)} pts`} onClick={() => setView("history")} />
-            <AccountTile icon={<span className="text-lg font-bold text-gold">◌</span>} label="Frozen" value={`${pts(profile.balances.frozen)} pts`} onClick={() => setView("history")} />
-            {cfg.features.friends ? <AccountTile icon={<IconFriends size={19} className="text-violet" />} label="Referral rewards" value={referralSummary ? `${pts(referralSummary.pointsEarned)} pts` : "View friends"} detail={`${referralSummary?.directCount ?? profile.referralCount} invited`} onClick={() => go("friends")} /> : null}
+            <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${qpts(profile.balances.main)} pts`} onClick={() => setView("history")} />
+            <AccountTile icon={<span className="text-lg font-bold text-gold">◌</span>} label="Frozen" value={`${qpts(profile.balances.frozen)} pts`} onClick={() => setView("history")} />
+            {cfg.features.friends ? <AccountTile icon={<IconFriends size={19} className="text-violet" />} label="Referral rewards" value={referralSummary ? `${qpts(referralSummary.pointsEarned)} pts` : "View friends"} detail={`${referralSummary?.directCount ?? profile.referralCount} invited`} onClick={() => go("friends")} /> : null}
             {cfg.features.farm ? <AccountTile icon={<IconFarm size={19} className="text-mint" />} label="Farm" value="Claim rewards" onClick={() => go("farm")} /> : null}
             {cfg.features.tasks ? <AccountTile icon={<IconTasks size={19} className="text-violet" />} label="Tasks" value="Earn rewards" onClick={() => go("tasks")} /> : null}
             <AccountTile icon={<IconInfo size={19} className="text-muted" />} label="Balance history" value="View ledger" onClick={() => setView("history")} />
@@ -183,9 +183,9 @@ export function AccountView() {
                   <div className="text-right">
                     <p className={`text-sm font-semibold tabular-nums ${n >= 0 ? "text-mint" : "text-muted"}`}>
                       {n >= 0 ? "+" : ""}
-                      {pts(h.delta)}
+                      {qpts(h.delta)}
                     </p>
-                    <p className="text-[10px] text-muted tabular-nums">bal {pts(h.balanceAfter)}</p>
+                    <p className="text-[10px] text-muted tabular-nums">bal {qpts(h.balanceAfter)}</p>
                   </div>
                 </li>
               );

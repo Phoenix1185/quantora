@@ -69,8 +69,26 @@ export function truncate(input: string, max: number): string {
 }
 
 export function formatPoints(value: bigint | number | string): string {
-  const n = typeof value === "bigint" ? value : BigInt(Math.trunc(Number(value)));
-  return n.toLocaleString("en-US");
+  const units = typeof value === "bigint" ? value : parseQuant(value);
+  const sign = units < 0n ? "-" : "";
+  const abs = units < 0n ? -units : units;
+  const whole = abs / QUANT_SCALE;
+  const fraction = String(abs % QUANT_SCALE).padStart(3, "0").replace(/0+$/, "");
+  return `${sign}${whole.toLocaleString("en-US")}${fraction ? `.${fraction}` : ""}`;
+}
+
+/** QUANT is stored as milli-QUANT units so values such as 0.005 are exact. */
+export const QUANT_SCALE = 1000n;
+
+export function parseQuant(value: unknown): bigint {
+  if (typeof value === "bigint") return value;
+  const raw = String(value ?? "").trim();
+  if (!/^-?(?:\d+|\d+\.\d{1,3})$/.test(raw)) throw new Error("Invalid QUANT amount");
+  const negative = raw.startsWith("-");
+  const normalized = negative ? raw.slice(1) : raw;
+  const [whole, fraction = ""] = normalized.split(".");
+  const units = BigInt(whole) * QUANT_SCALE + BigInt((fraction + "000").slice(0, 3));
+  return negative ? -units : units;
 }
 
 export function displayName(u: { firstName?: string | null; username?: string | null; telegramId?: bigint | string }): string {
