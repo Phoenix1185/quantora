@@ -7,7 +7,7 @@ import { Alert, Field, Loading, PageHeader, Panel, Toggle } from "@/components/a
 
 interface Cfg {
   welcomePoints: number;
-  farm: { enabled: boolean; ratePointsPerHour: number; maxAccrualHours: number; minClaimIntervalMinutes: number; minClaimPoints: number; dailyCapPoints: number; requiresCompulsoryTasks: boolean };
+  farm: { enabled: boolean; ratePointsPerHour: number; maxAccrualHours: number; minClaimIntervalMinutes: number; minClaimPoints: number; dailyCapPoints: number; requiresCompulsoryTasks: boolean; usdtDailyProfitRate: string };
   referrals: { enabled: boolean; levels: number[]; dailyCapPoints: number };
   gifts: { enabled: boolean; dailyGiftPoints: number; dailyGiftRequiresCompulsoryTasks: boolean; promoEnabled: boolean };
   tasks: { enabled: boolean; submissionsPerDayPerUser: number };
@@ -20,6 +20,15 @@ function NumField({ label, hint, value, min, max, onChange }: { label: string; h
   return (
     <Field label={label} hint={hint}>
       <input className="admin-input" inputMode="decimal" step="0.001" value={String(value)} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n)) onChange(Math.max(min, Math.min(max, n))); }} />
+    </Field>
+  );
+}
+
+function PercentField({ label, hint, value, min, max, onChange }: { label: string; hint?: string; value: string; min: number; max: number; onChange: (v: string) => void }) {
+  const percent = Number(value) * 100;
+  return (
+    <Field label={label} hint={hint}>
+      <input className="admin-input" inputMode="decimal" step="0.001" value={Number.isFinite(percent) ? String(percent) : ""} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n)) onChange(String(Math.max(min, Math.min(max, n)) / 100)); }} />
     </Field>
   );
 }
@@ -59,16 +68,15 @@ export default function SettingsPage() {
     }
   };
 
-
   return (
     <>
-      <PageHeader eyebrow="Governance" title="Settings & features" sub="Global economics and feature switches. Every change is audited. There are no deposit, withdrawal, staking or cash-conversion settings, by design." actions={<button className="admin-btn-primary" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save settings"}</button>} />
+      <PageHeader eyebrow="Governance" title="Settings & features" sub="Global economics and feature switches. Every change is audited." actions={<button className="admin-btn-primary" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save settings"}</button>} />
       {msg ? <div className="mb-4"><Alert kind={msg.k}>{msg.t}</Alert></div> : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Features" sub="Switch off parts of the app for everyone">
           <div className="space-y-2">
             {(["farm", "tasks", "friends", "gifts", "trade"] as const).map((k) => (
-              <Toggle key={k} label={{ farm: "Farm (passive points)", tasks: "Tasks", friends: "Friends & referrals", gifts: "Gifts", trade: "Preview trading view" }[k]} checked={c.features[k]} onChange={(b) => up((x) => { x.features[k] = b; })} />
+              <Toggle key={k} label={{ farm: "Farm (passive QUANT)", tasks: "Tasks", friends: "Friends & referrals", gifts: "Gifts", trade: "Preview trading view" }[k]} checked={c.features[k]} onChange={(b) => up((x) => { x.features[k] = b; })} />
             ))}
           </div>
         </Panel>
@@ -80,7 +88,7 @@ export default function SettingsPage() {
         </Panel>
         <Panel title="Welcome & tasks">
           <div className="grid gap-3 sm:grid-cols-2">
-            <NumField label="Welcome points" value={c.welcomePoints} min={0} max={10000} onChange={(v) => up((x) => { x.welcomePoints = v; })} />
+            <NumField label="Welcome QUANT" value={c.welcomePoints} min={0} max={10000} onChange={(v) => up((x) => { x.welcomePoints = v; })} />
             <NumField label="Task submissions per day / member" value={c.tasks.submissionsPerDayPerUser} min={1} max={500} onChange={(v) => up((x) => { x.tasks.submissionsPerDayPerUser = v; })} />
           </div>
         </Panel>
@@ -89,19 +97,20 @@ export default function SettingsPage() {
             <Toggle label="Farm enabled" checked={c.farm.enabled} onChange={(b) => up((x) => { x.farm.enabled = b; })} />
             <Toggle label="Requires compulsory tasks" hint="Members must finish compulsory tasks before claiming" checked={c.farm.requiresCompulsoryTasks} onChange={(b) => up((x) => { x.farm.requiresCompulsoryTasks = b; })} />
             <div className="grid gap-3 sm:grid-cols-2">
-              <NumField label="Rate (points per hour)" value={c.farm.ratePointsPerHour} min={0} max={1000} onChange={(v) => up((x) => { x.farm.ratePointsPerHour = v; })} />
+              <NumField label="QUANT rate per hour" value={c.farm.ratePointsPerHour} min={0} max={1000} onChange={(v) => up((x) => { x.farm.ratePointsPerHour = v; })} />
               <NumField label="Max accrual (hours)" value={c.farm.maxAccrualHours} min={1} max={168} onChange={(v) => up((x) => { x.farm.maxAccrualHours = v; })} />
               <NumField label="Min claim interval (minutes)" value={c.farm.minClaimIntervalMinutes} min={0} max={1440} onChange={(v) => up((x) => { x.farm.minClaimIntervalMinutes = v; })} />
-              <NumField label="Min claim points" value={c.farm.minClaimPoints} min={1} max={10000} onChange={(v) => up((x) => { x.farm.minClaimPoints = v; })} />
-              <NumField label="Daily cap (points)" value={c.farm.dailyCapPoints} min={0} max={1000000} onChange={(v) => up((x) => { x.farm.dailyCapPoints = v; })} />
+              <NumField label="Minimum claim QUANT" value={c.farm.minClaimPoints} min={0} max={10000} onChange={(v) => up((x) => { x.farm.minClaimPoints = v; })} />
+              <NumField label="Daily cap (QUANT)" value={c.farm.dailyCapPoints} min={0} max={1000000} onChange={(v) => up((x) => { x.farm.dailyCapPoints = v; })} />
+              <PercentField label="USDT profit rate (% per day)" hint="Enter 0.02 for 0.02% per day. The stored value is 0.0002." value={c.farm.usdtDailyProfitRate} min={0} max={100} onChange={(v) => up((x) => { x.farm.usdtDailyProfitRate = v; })} />
             </div>
           </div>
         </Panel>
         <Panel title="Referrals">
           <div className="space-y-3">
             <Toggle label="Referrals enabled" checked={c.referrals.enabled} onChange={(b) => up((x) => { x.referrals.enabled = b; })} />
-            <NumField label="Direct invite bonus (points)" hint="Awarded once when a directly invited member first qualifies." value={c.referrals.levels[0] ?? 25} min={0} max={10000} onChange={(v) => up((x) => { x.referrals.levels = [v]; })} />
-            <NumField label="Daily referral cap (points)" value={c.referrals.dailyCapPoints} min={0} max={100000} onChange={(v) => up((x) => { x.referrals.dailyCapPoints = v; })} />
+            <NumField label="Direct invite bonus (QUANT)" hint="Awarded once when a directly invited member first qualifies." value={c.referrals.levels[0] ?? 25} min={0} max={10000} onChange={(v) => up((x) => { x.referrals.levels = [v]; })} />
+            <NumField label="Daily referral cap (QUANT)" value={c.referrals.dailyCapPoints} min={0} max={100000} onChange={(v) => up((x) => { x.referrals.dailyCapPoints = v; })} />
           </div>
         </Panel>
         <Panel title="Gifts">
@@ -109,7 +118,7 @@ export default function SettingsPage() {
             <Toggle label="Gifts enabled" checked={c.gifts.enabled} onChange={(b) => up((x) => { x.gifts.enabled = b; })} />
             <Toggle label="Promo codes enabled" checked={c.gifts.promoEnabled} onChange={(b) => up((x) => { x.gifts.promoEnabled = b; })} />
             <Toggle label="Daily gift requires compulsory tasks" checked={c.gifts.dailyGiftRequiresCompulsoryTasks} onChange={(b) => up((x) => { x.gifts.dailyGiftRequiresCompulsoryTasks = b; })} />
-            <NumField label="Daily gift points" value={c.gifts.dailyGiftPoints} min={0} max={10000} onChange={(v) => up((x) => { x.gifts.dailyGiftPoints = v; })} />
+            <NumField label="Daily gift QUANT" value={c.gifts.dailyGiftPoints} min={0} max={10000} onChange={(v) => up((x) => { x.gifts.dailyGiftPoints = v; })} />
           </div>
         </Panel>
         <Panel title="Preview trading">
@@ -117,7 +126,7 @@ export default function SettingsPage() {
             <Toggle label="Preview trading view enabled" checked={c.trading.enabled} onChange={(b) => up((x) => { x.trading.enabled = b; })} />
             <Toggle label="Preview paused" hint="Stops new preview trades" checked={c.trading.previewPaused} onChange={(b) => up((x) => { x.trading.previewPaused = b; })} />
             <Field label="Virtual index symbols (comma separated, e.g. QNT/PTS)"><input className="admin-input" value={pairs} onChange={(e) => setPairs(e.target.value)} /></Field>
-            <Alert kind="info">The trading view requires a connected execution provider. QUANT rewards are not a cryptocurrency and no real trading, deposits or withdrawals take place.</Alert>
+            <Alert kind="info">The trading view requires a connected execution provider. QUANT rewards are separate from USDT deposits, withdrawals, and farm profit.</Alert>
           </div>
         </Panel>
       </div>
