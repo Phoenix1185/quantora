@@ -1,7 +1,9 @@
 -- QUANT fixed-point migration: one stored unit is 0.001 QUANT.
 -- Existing production values were whole QUANT, so multiply only legacy QUANT columns.
 UPDATE "Account" SET balance = balance * 1000;
+ALTER TABLE "LedgerPosting" DISABLE TRIGGER USER;
 UPDATE "LedgerPosting" SET delta = delta * 1000, "balanceAfter" = "balanceAfter" * 1000;
+ALTER TABLE "LedgerPosting" ENABLE TRIGGER USER;
 UPDATE "FarmState" SET "totalClaimed" = "totalClaimed" * 1000;
 UPDATE "FarmClaim" SET amount = amount * 1000;
 UPDATE "Referral" SET points = points * 1000;
