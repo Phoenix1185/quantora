@@ -176,18 +176,18 @@ export function AccountView() {
                 <p className="truncate text-xs text-muted">{profile.username ? `@${profile.username}` : `ID ${profile.telegramId}`}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   <StatusBadge status={profile.status} />
-                  <span className="chip-violet">Lv {profile.agent.level} · {profile.agent.name}</span>
+                  <span className="chip-violet max-w-full break-words">Lv {profile.agent.level} · {profile.agent.name}</span>
                 </div>
               </div>
             </div>
             <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#347dff] to-[#2048b7] p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/70">Account balance</p>
-              <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{qpts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
+              <p className="mt-1 min-w-0 max-w-full break-words font-display text-[clamp(1rem,5.2vw,1.875rem)] font-extrabold tabular-nums [overflow-wrap:anywhere]">{qpts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
               <p className="mt-1 text-[11px] text-white/70">QUANT account balance</p>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
-              <button type="button" className="btn-primary min-h-14 rounded-2xl text-sm font-bold tracking-[0.14em]" onClick={() => setDepositOpen(true)}>DEPOSIT</button>
-              <button type="button" className="btn-ghost min-h-14 rounded-2xl border border-white/10 text-sm font-bold tracking-[0.14em]" onClick={() => setWithdrawOpen(true)}>WITHDRAW</button>
+              <button type="button" className="btn-primary min-h-14 min-w-0 rounded-2xl px-2 text-[11px] font-bold tracking-[0.08em] sm:text-sm" onClick={() => setDepositOpen(true)}>DEPOSIT</button>
+              <button type="button" className="btn-ghost min-h-14 min-w-0 rounded-2xl border border-white/10 px-2 text-[11px] font-bold tracking-[0.08em] sm:text-sm" onClick={() => setWithdrawOpen(true)}>WITHDRAW</button>
             </div>
           </div>
 
@@ -255,14 +255,14 @@ export function AccountView() {
             {history.map((h) => {
               const n = Number(h.delta);
               return (
-                <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                <li key={h.id} className="flex min-w-0 items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{KIND_LABEL[h.kind] ?? h.kind.replace(/_/g, " ").toLowerCase()}</p>
                     <p className="text-[11px] text-muted">
                       {timeAgo(h.createdAt)} · {fmtDate(h.createdAt)}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="min-w-0 max-w-[45%] break-all text-right">
                     <p className={`text-sm font-semibold tabular-nums ${n >= 0 ? "text-mint" : "text-muted"}`}>
                       {n >= 0 ? "+" : ""}
                       {qpts(h.delta)}
@@ -283,7 +283,7 @@ export function AccountView() {
 
       {view === "support" ? (
         <div className="flex flex-col">
-          <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
             <p className="text-xs text-muted">Messages are answered by our staff, usually within a day.</p>
             {ticket ? <StatusBadge status={ticket.status} /> : null}
           </div>
@@ -311,8 +311,8 @@ export function AccountView() {
             ) : null}
             <div ref={endRef} />
           </div>
-          <form onSubmit={sendMessage} className="mt-3 flex items-end gap-2">
-            <textarea className="input max-h-32 min-h-[46px] flex-1 resize-none py-3" rows={1} maxLength={2000} placeholder="Type your message…" value={msg} onChange={(e) => setMsg(e.target.value)} aria-label="Message" />
+          <form onSubmit={sendMessage} className="mt-3 flex min-w-0 items-end gap-2">
+            <textarea className="input min-w-0 max-h-32 min-h-[46px] flex-1 resize-none py-3" rows={1} maxLength={2000} placeholder="Type your message…" value={msg} onChange={(e) => setMsg(e.target.value)} aria-label="Message" />
             <button className="btn-primary px-4" type="submit" disabled={!msg.trim() || sending} aria-label="Send">
               {sending ? <Spinner size={16} /> : <IconSend size={18} />}
             </button>

@@ -73,12 +73,12 @@ export function GiftsView() {
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gold/15 text-gold">
                 <IconGift size={26} />
               </span>
-              <div className="flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-semibold">{data.daily?.title ?? "Daily gift"}</h2>
-                  <span className="chip-gold">+{qpts(data.daily?.points ?? 0)}</span>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-col gap-1 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between min-[400px]:gap-2">
+                  <h2 className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]">{data.daily?.title ?? "Daily gift"}</h2>
+                  <span className="chip-gold max-w-full self-start min-[400px]:shrink-0">+{qpts(data.daily?.points ?? 0)}</span>
                 </div>
-                <p className="mt-1 text-sm text-muted">{data.daily?.description ?? "A small thank-you for showing up."}</p>
+                <p className="mt-1 break-words text-sm text-muted [overflow-wrap:anywhere]">{data.daily?.description ?? "A small thank-you for showing up."}</p>
                 {data.daily?.requiresCompulsoryTasks && !data.daily.compulsoryDone ? (
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-gold">
                     <IconLock size={13} /> Complete the required tasks to unlock.
@@ -99,14 +99,14 @@ export function GiftsView() {
           <section className="card p-5">
             <SectionTitle eyebrow="Redeem" title="Have a promo code?" />
             <form
-              className="flex gap-2"
+              className="flex min-w-0 gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (code.trim()) void run("promo", () => api("/api/me/gifts/promo", { body: { code } }));
               }}
             >
-              <input className="input flex-1 uppercase tracking-wider" placeholder="QUANTORA50" maxLength={32} value={code} onChange={(e) => setCode(e.target.value)} aria-label="Promo code" autoCapitalize="characters" autoComplete="off" />
-              <button className="btn-primary" disabled={busy !== null || code.trim().length < 3} type="submit">
+              <input className="input min-w-0 flex-1 uppercase tracking-wider" placeholder="QUANTORA50" maxLength={32} value={code} onChange={(e) => setCode(e.target.value)} aria-label="Promo code" autoCapitalize="characters" autoComplete="off" />
+              <button className="btn-primary shrink-0 whitespace-nowrap px-3 text-xs sm:text-sm" disabled={busy !== null || code.trim().length < 3} type="submit">
                 {busy === "promo" ? <Spinner size={16} /> : null} Redeem
               </button>
             </form>
@@ -118,7 +118,7 @@ export function GiftsView() {
                       <p className="truncate text-sm font-medium">{p.title}</p>
                       <p className="text-[11px] text-muted">+{qpts(p.points)} QUANT{p.endsAt ? ` · until ${fmtDate(p.endsAt, false)}` : ""}</p>
                     </div>
-                    {p.claimed ? <span className="chip-mint"><IconCheck size={12} /> Used</span> : <span className="chip">Code</span>}
+                    {p.claimed ? <span className="chip-mint shrink-0 whitespace-nowrap"><IconCheck size={12} /> Used</span> : <span className="chip shrink-0 whitespace-nowrap">Code</span>}
                   </li>
                 ))}
               </ul>
@@ -135,17 +135,17 @@ export function GiftsView() {
                   const done = c.claimedCount >= c.perUserLimit;
                   return (
                     <li key={c.id} className="card p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-semibold">{c.title}</p>
-                          <p className="mt-0.5 text-xs text-muted">{c.description ?? "Limited gift drop."}</p>
+                      <div className="flex min-w-0 flex-col items-start gap-1 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between min-[400px]:gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words font-semibold [overflow-wrap:anywhere]">{c.title}</p>
+                          <p className="mt-0.5 break-words text-xs text-muted [overflow-wrap:anywhere]">{c.description ?? "Limited gift drop."}</p>
                           {c.endsAt ? (
                             <p className="mt-1 flex items-center gap-1 text-[11px] text-muted">
                               <IconClock size={11} /> Ends {fmtDate(c.endsAt, false)}
                             </p>
                           ) : null}
                         </div>
-                        <span className="chip-gold">+{qpts(c.points)}</span>
+                        <span className="chip-gold max-w-full min-w-0 break-all min-[400px]:shrink-0">+{qpts(c.points)}</span>
                       </div>
                       <button
                         className={`mt-3 w-full ${c.canClaim ? "btn-primary" : "btn-ghost"}`}

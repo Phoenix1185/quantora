@@ -46,10 +46,10 @@
 
 @layer components {
   .card {
-    @apply rounded-lg border border-white/[0.07] bg-surface/80 shadow-card backdrop-blur-sm;
+    @apply min-w-0 max-w-full rounded-lg border border-white/[0.07] bg-surface/80 shadow-card backdrop-blur-sm;
   }
   .card-2 {
-    @apply rounded-md border border-white/[0.06] bg-surface2/70;
+    @apply min-w-0 max-w-full rounded-md border border-white/[0.06] bg-surface2/70;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
@@ -67,7 +67,8 @@
     @apply rounded-full px-3.5 py-2 text-xs;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-muted;
+    @apply inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-muted;
+    overflow-wrap: anywhere;
   }
   .chip-mint {
     @apply chip border-mint/25 bg-mint/10 text-mint;
@@ -79,7 +80,7 @@
     @apply chip border-violet/30 bg-violet/15 text-[#b9d4ff];
   }
   .input {
-    @apply w-full rounded-md border border-white/10 bg-ink/60 px-4 py-3 text-sm text-text placeholder:text-muted/60 focus:border-mint/50;
+    @apply w-full min-w-0 max-w-full rounded-md border border-white/10 bg-ink/60 px-4 py-3 text-sm text-text placeholder:text-muted/60 focus:border-mint/50;
   }
   .label {
     @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted;
@@ -88,7 +89,7 @@
     @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-mint;
   }
   .stat {
-    @apply rounded-md border border-white/[0.06] bg-white/[0.02] p-4;
+    @apply min-w-0 rounded-md border border-white/[0.06] bg-white/[0.02] p-4;
   }
   .stat-value {
     @apply font-display text-2xl font-bold tabular-nums text-text;
@@ -100,7 +101,8 @@
     @apply h-px w-full bg-white/[0.06];
   }
   .sheet {
-    @apply fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-white/10 bg-deep px-5 pb-[calc(1.25rem+var(--safe-bottom))] pt-3 shadow-2xl;
+    @apply fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-[28px] border border-white/10 bg-deep px-5 pb-[calc(1.25rem+var(--safe-bottom))] pt-3 shadow-2xl;
+    max-height: min(88dvh, calc(100dvh - 1rem - env(safe-area-inset-top, 0px)));
     animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.2, 1);
   }
   .scrim {
@@ -111,7 +113,7 @@
     @apply mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/15;
   }
   .nav-item {
-    @apply relative flex flex-1 flex-col items-center gap-1 rounded-full py-2 text-[10px] font-medium text-muted transition;
+    @apply relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-full py-2 text-[9px] font-medium leading-none text-muted transition;
   }
   .nav-item[data-active="true"] {
     @apply text-mint;
@@ -120,9 +122,9 @@
     content: none;
   }
   .nav-item-farm svg {
-    @apply h-6 w-6 rounded-full bg-mint p-3 text-ink shadow-glow;
+    @apply h-5 w-5 rounded-full bg-mint p-2 text-ink shadow-glow;
     box-sizing: content-box;
-    margin-top: -22px;
+    margin-top: -14px;
   }
   .nav-item-farm[data-active="true"] span {
     @apply text-mint;
@@ -143,7 +145,8 @@
     @apply border-b-0;
   }
   .badge {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold;
+    @apply inline-flex min-w-0 max-w-full items-center rounded-full px-2 py-0.5 text-[11px] font-semibold;
+    overflow-wrap: anywhere;
   }
   .admin-input {
     @apply w-full rounded-md border border-white/10 bg-ink/70 px-3 py-2 text-sm placeholder:text-muted/50;

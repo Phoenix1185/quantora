@@ -92,19 +92,19 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
     <div className="space-y-5">
       <section className="card relative overflow-hidden p-5">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-mint/10 blur-3xl" aria-hidden />
-        <div className="relative flex items-start justify-between gap-3">
-          <div>
+        <div className="relative flex min-w-0 items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <p className="eyebrow">Total balance</p>
-            <p className="mt-1 font-display text-[40px] font-extrabold leading-none tabular-nums">${money(totalBalanceValue, 2)} <span className="align-top text-xs font-semibold text-muted">USD value</span></p>
-            <p className="mt-2 text-xs text-muted">QUANT ${money(quantBalance, 2)} + USDT ${money(liveUsdtBalance, 2)}</p>
-        <p className="mt-1 text-xs text-muted">USDT balance: ${money(withdrawableUsdt, 6)} · live profit remains unclaimed until you claim</p>
+            <p className="mt-1 min-w-0 max-w-full break-words font-display text-[clamp(1.25rem,7vw,2.25rem)] font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere]">${money(totalBalanceValue, 2)} <span className="align-top text-xs font-semibold text-muted">USD value</span></p>
+            <p className="mt-2 break-words text-xs text-muted">QUANT ${money(quantBalance, 2)} + USDT ${money(liveUsdtBalance, 2)}</p>
+            <p className="mt-1 break-words text-xs text-muted">USDT balance: ${money(withdrawableUsdt, 6)} · live profit remains unclaimed until you claim</p>
           </div>
-          <span className="chip-violet">Lv {profile.agent.level}</span>
+          <span className="chip-violet shrink-0 px-2 text-[10px]">Lv {profile.agent.level}</span>
         </div>
-        <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px]">
-          <div className="rounded-xl bg-white/[0.04] p-2"><p className="text-muted">Income / hr</p><p className="mt-1 font-semibold">${money(hourly, 4)}</p></div>
-          <div className="rounded-xl bg-white/[0.04] p-2"><p className="text-muted">Income / day</p><p className="mt-1 font-semibold">${money(daily, 2)}</p></div>
-          <div className="rounded-xl bg-white/[0.04] p-2"><p className="text-muted">Income / month</p><p className="mt-1 font-semibold">${money(monthly, 2)}</p></div>
+        <div className="mt-4 grid grid-cols-1 gap-2 text-center text-[11px] min-[380px]:grid-cols-3">
+          <div className="min-w-0 rounded-xl bg-white/[0.04] p-2"><p className="text-muted">Income / hr</p><p className="mt-1 min-w-0 break-words font-semibold [overflow-wrap:anywhere]">${money(hourly, 4)}</p></div>
+          <div className="min-w-0 rounded-xl bg-white/[0.04] p-2"><p className="text-muted">Income / day</p><p className="mt-1 min-w-0 break-words font-semibold [overflow-wrap:anywhere]">${money(daily, 2)}</p></div>
+          <div className="min-w-0 rounded-xl bg-white/[0.04] p-2"><p className="text-muted">Income / month</p><p className="mt-1 min-w-0 break-words font-semibold [overflow-wrap:anywhere]">${money(monthly, 2)}</p></div>
         </div>
       </section>
 
@@ -113,7 +113,10 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
           <div><p className="eyebrow">Farm income</p><p className="mt-1 text-sm text-muted">Profit accrues from your total balance at {dailyRatePercent}% per day.</p></div>
           <span className="chip-mint">{dailyRatePercent}% / day</span>
         </div>
-        <p className={`mt-5 font-display text-5xl font-extrabold tabular-nums ${blocked ? "opacity-40" : "text-mint animate-pop"}`}>${money(liveProfit, 8)} <span className="ml-1 inline-block h-2 w-2 animate-pulse rounded-full bg-mint align-middle" aria-label="Live accrual" /></p>
+        <div className="mt-5 flex min-w-0 flex-wrap items-center gap-2">
+          <p className={`min-w-0 max-w-full break-words font-display text-[clamp(1.5rem,8vw,2rem)] font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere] ${blocked ? "opacity-40" : "text-mint animate-pop"}`}>${money(liveProfit, 8)}</p>
+          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-mint" aria-label="Live accrual" />
+        </div>
         <p className="mt-1 text-xs text-muted">Unclaimed USDT profit · deposited principal and profit are withdrawable after manual approval</p>
         {view.profitReason ? <p className="mt-3 rounded-md bg-gold/10 p-3 text-xs text-gold"><IconInfo size={14} className="mr-1 inline" />{view.profitReason}</p> : null}
         <button className="btn-primary mt-5 w-full py-4 text-base" onClick={() => void claimProfit()} disabled={blocked || busy || Number(liveProfit) <= 0}>
@@ -121,9 +124,9 @@ export function FarmView({ onGoTasks }: { onGoTasks: () => void }) {
         </button>
       </section>
 
-      <section className="grid grid-cols-2 gap-3">
-        <div className="card p-4"><p className="text-xs text-muted">QUANT balance</p><p className="mt-1 font-display text-3xl font-bold">{qpts(profile.balances.total)} <span className="text-xs text-muted">QUANT</span></p><p className="mt-1 text-[11px] text-mint">${money(quantBalance, 2)} included in total</p><p className="mt-1 text-[11px] text-muted">Not withdrawable · daily gift: 0.05 QUANT</p></div>
-        <div className="card p-4"><p className="text-xs text-muted">USDT balance</p><p className="mt-1 font-display text-3xl font-bold">${money(withdrawableUsdt, 4)}</p><p className="mt-1 text-[11px] text-muted">Settled principal + claimed profit</p></div>
+      <section className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+        <div className="card min-w-0 p-4"><p className="text-xs text-muted">QUANT balance</p><p className="mt-1 min-w-0 break-words font-display text-[clamp(1.25rem,5.5vw,1.875rem)] font-bold [overflow-wrap:anywhere]">{qpts(profile.balances.total)} <span className="text-xs text-muted">QUANT</span></p><p className="mt-1 text-[11px] text-mint">${money(quantBalance, 2)} included in total</p><p className="mt-1 text-[11px] text-muted">Not withdrawable · daily gift: 0.05 QUANT</p></div>
+        <div className="card min-w-0 p-4"><p className="text-xs text-muted">USDT balance</p><p className="mt-1 min-w-0 break-words font-display text-[clamp(1.25rem,5.5vw,1.875rem)] font-bold tabular-nums [overflow-wrap:anywhere]">${money(withdrawableUsdt, 4)}</p><p className="mt-1 text-[11px] text-muted">Settled principal + claimed profit</p></div>
       </section>
 
       <section><SectionTitle eyebrow="Shortcuts" title="Keep growing" /><div className="grid grid-cols-3 gap-2.5">{[

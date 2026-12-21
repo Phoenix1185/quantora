@@ -70,9 +70,9 @@ export function FriendsView() {
           { v: summary ? String(summary.qualifiedCount) : "—", l: "Qualified" },
           { v: summary ? qpts(summary.pointsEarned) : "—", l: "QUANT earned" },
         ].map((s) => (
-          <div key={s.l} className="stat text-center">
-            <p className="stat-value">{s.v}</p>
-            <p className="stat-label">{s.l}</p>
+          <div key={s.l} className="stat min-w-0 px-2 py-3 text-center min-[400px]:p-4">
+            <p className="stat-value min-w-0 break-words text-base min-[400px]:text-2xl [overflow-wrap:anywhere]">{s.v}</p>
+            <p className="stat-label text-[9px] leading-tight tracking-[0.08em] min-[400px]:text-[10px]">{s.l}</p>
           </div>
         ))}
       </section>
@@ -84,13 +84,13 @@ export function FriendsView() {
         ) : (
           <ol className="space-y-2">
             {summary.levels.filter((l) => l.level === 1).map((l) => (
-              <li key={l.level} className="flex items-center gap-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+              <li key={l.level} className="flex min-w-0 flex-wrap items-center gap-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet/20 font-display text-sm font-bold text-[#b9d4ff]">{l.level}</span>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">Direct friend reward</p>
                   <p className="text-[11px] text-muted">{l.count} member{l.count === 1 ? "" : "s"} · {l.qualified} qualified</p>
                 </div>
-                <span className="chip-mint">+{qpts(l.points)} QUANT</span>
+                <span className="chip-mint max-w-full shrink-0 whitespace-nowrap">+{qpts(l.points)} QUANT</span>
               </li>
             ))}
           </ol>
@@ -106,18 +106,20 @@ export function FriendsView() {
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Direct invites</p>
             <ul className="space-y-2">
               {lvl.members.map((m) => (
-                <li key={m.id} className="flex items-center gap-3 rounded-md border border-white/[0.06] bg-surface/60 px-3 py-2.5">
+                <li key={m.id} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-md border border-white/[0.06] bg-surface/60 px-3 py-2.5">
                   <Avatar name={m.name} size={34} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{m.name}</p>
-                    <p className="text-[11px] text-muted">{m.username ? `@${m.username} · ` : ""}joined {timeAgo(m.joinedAt)}</p>
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium [overflow-wrap:anywhere]">{m.name}</p>
+                    <p className="break-words text-[11px] text-muted">{m.username ? `@${m.username} · ` : ""}joined {timeAgo(m.joinedAt)}</p>
                   </div>
-                  {m.qualified ? (
-                    <span className="chip-mint"><IconCheck size={12} /> Active</span>
-                  ) : (
-                    <span className="chip">Pending</span>
-                  )}
-                  <span className="w-16 text-right text-sm font-semibold tabular-nums text-mint">+{qpts(m.points)} QUANT</span>
+                  <div className="col-start-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    {m.qualified ? (
+                      <span className="chip-mint"><IconCheck size={12} /> Active</span>
+                    ) : (
+                      <span className="chip">Pending</span>
+                    )}
+                    <span className="max-w-full break-all text-xs font-semibold tabular-nums text-mint">+{qpts(m.points)} QUANT</span>
+                  </div>
                 </li>
               ))}
             </ul>

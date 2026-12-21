@@ -230,23 +230,23 @@ function Shell() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-xl flex-col">
-      <header className="sticky top-0 z-30 bg-ink/80 px-5 pb-3 pt-[max(env(safe-area-inset-top),14px)] backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <img src="/brand/svg/logo-mark.svg" alt={BRAND.name} width={34} height={34} className="h-[34px] w-[34px]" />
+    <div className="mx-auto flex h-[100dvh] w-full min-w-0 max-w-xl flex-col overflow-hidden">
+      <header className="sticky top-0 z-30 bg-ink/80 px-4 pb-3 pt-[max(env(safe-area-inset-top),14px)] backdrop-blur-xl sm:px-5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <img src="/brand/svg/logo-mark.svg" alt={BRAND.name} width={34} height={34} className="h-[34px] w-[34px] shrink-0" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-semibold">{profile.displayName}</p>
             <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-mint">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" /> {profile.username ? `@${profile.username}` : "QUANTORA member"}
             </p>
           </div>
-          <span className="chip-violet">★ Level {profile.agent.level}</span>
-          <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-right">
-            <p className="font-display text-sm font-bold tabular-nums text-mint" aria-label="Balance">
-              {qpts(profile.balances.total)} <span className="text-[10px] font-semibold text-muted">QUANT</span>
+          <span className="chip-violet shrink-0 px-2 text-[10px]">Lv {profile.agent.level}</span>
+          <div className="min-w-0 max-w-[96px] shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2 py-1.5 text-right sm:max-w-none sm:px-3">
+            <p className="max-w-full truncate font-display text-xs font-bold tabular-nums text-mint sm:text-sm" aria-label="Balance">
+              {qpts(profile.balances.total)} <span className="text-[9px] font-semibold text-muted sm:text-[10px]">QUANT</span>
             </p>
           </div>
-          <button onClick={() => setTab("account")} className="rounded-full" aria-label="Account and history">
+          <button onClick={() => setTab("account")} className="shrink-0 rounded-full" aria-label="Account and history">
             <Avatar src={profile.photoUrl} name={profile.displayName} size={36} />
           </button>
         </div>
@@ -265,20 +265,20 @@ function Shell() {
         </div>
       ) : null}
 
-      <main className="flex-1 px-5 pb-[calc(96px+var(--safe-bottom))]">
-        {current === "farm" ? <FarmView onGoTasks={() => setTab("tasks")} /> : null}
-        {current === "tasks" ? <TasksView /> : null}
-        {current === "friends" ? <FriendsView /> : null}
+        <main key={current} className="min-h-0 min-w-0 w-full flex-1 overflow-y-auto overscroll-y-contain px-4 pb-4 sm:px-5">
+          {current === "farm" ? <FarmView onGoTasks={() => setTab("tasks")} /> : null}
+          {current === "tasks" ? <TasksView /> : null}
+          {current === "friends" ? <FriendsView /> : null}
         {current === "gifts" ? <GiftsView /> : null}
         {current === "account" ? <AccountView /> : null}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-[calc(10px+var(--safe-bottom))] z-30 mx-auto w-[calc(100%-24px)] max-w-xl rounded-full border border-white/[0.08] bg-deep/95 px-2 py-1.5 shadow-2xl backdrop-blur-xl" aria-label="Main navigation">
-        <div className="flex items-center">
+      <nav className="relative z-30 mx-auto mb-[calc(8px+var(--safe-bottom))] w-[calc(100%-16px)] max-w-xl shrink-0 rounded-full border border-white/[0.08] bg-deep/95 px-1.5 py-1 shadow-2xl backdrop-blur-xl sm:w-[calc(100%-24px)] sm:px-2 sm:py-1.5" aria-label="Main navigation">
+        <div className="flex min-w-0 items-center">
           {tabs.map((t) => {
             const Icon = t.icon;
             return (
-              <button key={t.id} className={`nav-item ${t.id === "farm" ? "nav-item-farm" : ""}`} data-active={current === t.id} onClick={() => setTab(t.id)} aria-current={current === t.id ? "page" : undefined}>
+              <button key={t.id} className={`nav-item min-w-0 px-0.5 ${t.id === "farm" ? "nav-item-farm" : ""}`} data-active={current === t.id} onClick={() => setTab(t.id)} aria-current={current === t.id ? "page" : undefined}>
                 <Icon size={22} />
                 <span>{t.label}</span>
               </button>
@@ -288,8 +288,8 @@ function Shell() {
       </nav>
 
       {gateTask ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center">
-          <section className="card w-full max-w-md border-mint/25 p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="announcement-gate-title">
+        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto overscroll-contain bg-black/70 p-4 backdrop-blur-sm sm:items-center">
+          <section className="card max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain border-mint/25 p-5 shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="announcement-gate-title">
             <p className="eyebrow text-mint">Required before entry</p>
             <h2 id="announcement-gate-title" className="mt-2 text-2xl font-bold">Join the QUANTORA announcement channel</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">Join <strong className="text-text">@aiagentquantora</strong> to receive official announcements. You must complete this compulsory task before using the Mini App.</p>

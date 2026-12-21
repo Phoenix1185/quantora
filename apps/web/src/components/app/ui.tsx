@@ -188,9 +188,9 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
       <div className="scrim" onClick={onClose} aria-hidden />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="grabber" />
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <button onClick={onClose} className="rounded-full p-2 text-muted hover:bg-white/10 hover:text-text" aria-label="Close">
+        <div className="mb-4 flex min-w-0 items-start justify-between gap-3">
+          <h3 className="min-w-0 break-words text-lg font-semibold [overflow-wrap:anywhere]">{title}</h3>
+          <button onClick={onClose} className="shrink-0 rounded-full p-2 text-muted hover:bg-white/10 hover:text-text" aria-label="Close">
             <IconX size={18} />
           </button>
         </div>

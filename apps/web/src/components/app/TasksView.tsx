@@ -63,13 +63,13 @@ export function TasksView() {
         <p className="eyebrow">Quests</p>
         <h1 className="mt-1 text-2xl font-bold">Complete tasks, earn QUANT</h1>
         <p className="mt-1.5 text-sm text-muted">Simple, verifiable actions. Points are credited once our checks pass. No payments, no deposits.</p>
-        <div className="mt-4 flex gap-1 rounded-full border border-white/10 bg-ink/50 p-1" role="tablist">
+        <div className="mt-4 flex min-w-0 gap-1 rounded-full border border-white/10 bg-ink/50 p-1" role="tablist">
           {(["available", "mine"] as Filter[]).map((f) => (
             <button
               key={f}
               role="tab"
               aria-selected={filter === f}
-              className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition ${filter === f ? "bg-mint text-ink" : "text-muted hover:text-text"}`}
+              className={`min-w-0 flex-1 break-words rounded-full px-2 py-2 text-center text-xs font-semibold leading-tight transition sm:px-3 sm:text-sm ${filter === f ? "bg-mint text-ink" : "text-muted hover:text-text"}`}
               onClick={() => setFilter(f)}
             >
               {f === "available" ? `Available (${openTasks.length})` : `My submissions (${subs.length})`}
@@ -106,8 +106,8 @@ export function TasksView() {
           {subs.map((s) => (
             <li key={s.id} className="card-2 p-4">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{s.task.title}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm font-medium [overflow-wrap:anywhere]">{s.task.title}</p>
                   <p className="text-[11px] text-muted">
                     Attempt {s.attempt} · {timeAgo(s.createdAt)} · +{qpts(s.task.reward)} QUANT
                   </p>
@@ -131,17 +131,17 @@ function TaskCard({ t, onOpen }: { t: UserTask; onOpen: () => void }) {
   const full = t.totalSlots !== null && t.approvedCount >= t.totalSlots;
   return (
     <li>
-      <button onClick={onOpen} className={`card w-full p-4 text-left transition hover:border-mint/25 ${done ? "opacity-70" : ""}`}>
+      <button onClick={onOpen} className={`card block w-full min-w-0 p-4 text-left transition hover:border-mint/25 ${done ? "opacity-70" : ""}`}>
         <div className="flex items-start gap-3">
           <span className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${done ? "bg-mint/15 text-mint" : "bg-white/[0.05] text-[#b9d4ff]"}`}>
             {done ? <IconCheck size={20} /> : <IconTasks size={20} />}
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-semibold leading-snug">{t.title}</p>
-              <span className="shrink-0 font-display text-sm font-bold tabular-nums text-mint">+{qpts(t.reward)}</span>
+            <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
+              <p className="min-w-0 break-words text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{t.title}</p>
+              <span className="min-w-0 max-w-full break-words text-left font-display text-xs font-bold tabular-nums text-mint [overflow-wrap:anywhere] sm:max-w-[40%] sm:shrink-0 sm:whitespace-nowrap sm:text-right sm:text-sm">+{qpts(t.reward)}</span>
             </div>
-            <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">{t.description}</p>
+            <p className="mt-0.5 line-clamp-2 break-words text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">{t.description}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <span className="chip">{t.verificationLabel}</span>
               {t.isCompulsory ? <span className="chip-violet">Required</span> : null}
@@ -255,7 +255,7 @@ function TaskSheet({ task, onClose, onDone }: { task: UserTask | null; onClose: 
         {task.endsAt ? <span className="chip">Ends {fmtDate(task.endsAt, false)}</span> : null}
       </div>
       <p className="text-sm leading-relaxed text-muted">{task.description}</p>
-      {task.instructions ? <p className="mt-3 whitespace-pre-line rounded-md border border-white/[0.06] bg-white/[0.02] p-3 text-sm leading-relaxed">{task.instructions}</p> : null}
+      {task.instructions ? <p className="mt-3 break-words whitespace-pre-line rounded-md border border-white/[0.06] bg-white/[0.02] p-3 text-sm leading-relaxed [overflow-wrap:anywhere]">{task.instructions}</p> : null}
 
       {disabled ? (
         <div className="mt-5 rounded-md border border-white/10 bg-white/[0.03] p-4 text-sm text-muted">
