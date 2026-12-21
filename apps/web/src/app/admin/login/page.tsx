@@ -1,5 +1,6 @@
 "use client";
 
+import { startAuthentication } from "@simplewebauthn/browser";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/client";
@@ -12,6 +13,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -25,6 +27,21 @@ export default function AdminLoginPage() {
       setErr(errMsg(ex));
       setBusy(false);
     }
+  };
+
+  const signInWithPasskey = async () => {
+    setPasskeyBusy(true);
+    setErr(null);
+    try {
+      if (!window.PublicKeyCredential || !navigator.credentials) throw new Error("This browser does not support passkeys. Use a current browser over HTTPS.");
+      if (!email.trim()) throw new Error("Enter your staff email first.");
+      const started = await api<{ challengeId: string; options: Parameters<typeof startAuthentication>[0]["optionsJSON"] }>("/api/admin/login/passkey", { method: "POST", body: { action: "options", email } });
+      const response = await startAuthentication({ optionsJSON: started.options });
+      await api("/api/admin/login/passkey", { method: "POST", body: { action: "verify", challengeId: started.challengeId, response } });
+      router.push("/admin");
+      router.refresh();
+    } catch (ex) { setErr(errMsg(ex)); }
+    finally { setPasskeyBusy(false); }
   };
 
   return (
@@ -48,6 +65,10 @@ export default function AdminLoginPage() {
           </label>
           <button className="admin-btn-primary w-full" disabled={busy || !email || !password}>
             {busy ? "Signing in…" : "Sign in"}
+          </button>
+          <div className="flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line" /><span>or</span><span className="h-px flex-1 bg-line" /></div>
+          <button type="button" className="admin-btn-ghost w-full" disabled={busy || passkeyBusy || !email} onClick={signInWithPasskey}>
+            {passkeyBusy ? "Waiting for passkey…" : "Sign in with passkey"}
           </button>
           <p className="text-center text-xs text-muted">Staff accounts are managed by a Super Admin. Every action is logged.</p>
         </form>

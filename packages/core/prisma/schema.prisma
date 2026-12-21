@@ -493,6 +493,19 @@ model AdminPasskey {
   @@index([adminId])
 }
 
+model AdminWebAuthnChallenge {
+  id         String    @id @default(cuid())
+  challenge  String    @unique
+  adminId    String?
+  kind       String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([adminId, kind, expiresAt])
+  @@index([expiresAt])
+}
+
 model AdminSession {
   id        String     @id @default(cuid())
   adminId   String
