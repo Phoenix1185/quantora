@@ -1,6 +1,7 @@
 import { Prisma, prisma, type Db } from "./db";
 import { AppError, badRequest } from "./errors";
 import { writeAudit } from "./audit";
+import { enqueueNotification } from "./outbox";
 
 const MAX_AMOUNT = new Prisma.Decimal("1000000000000");
 const NETWORK_RE = /^[A-Za-z0-9._-]{2,32}$/;
@@ -95,6 +96,21 @@ export async function adminUsdtWithdrawalAction(args: { adminId: string; actorLa
       await db.usdtBalance.update({ where: { userId: w.userId }, data: { reservedProfitBalance: { decrement: w.amount }, depositedBalance: { decrement: fromDeposited }, profitBalance: { decrement: fromProfit } } });
     }
     await db.usdtWithdrawalAction.create({ data: { withdrawalId: w.id, action: args.action, idempotencyKey: k, adminId: args.adminId, reason: args.reason?.slice(0, 500), txHash: txHash || null } });
+    if (args.action === "approve" || args.action === "reject") {
+      const approved = args.action === "approve";
+      await enqueueNotification(db, {
+        userId: w.userId,
+        kind: "SECURITY",
+        dedupeKey: `withdrawal-status:${k}`,
+        payload: {
+          title: approved ? "Withdrawal approved" : "Withdrawal declined",
+          body: approved
+            ? `Your USDT withdrawal request for ${w.amount.toString()} USDT was approved by an administrator and is ready for manual processing.`
+            : `Your USDT withdrawal request for ${w.amount.toString()} USDT was declined by an administrator.${args.reason ? ` Reason: ${args.reason.slice(0, 500)}` : ""}`,
+          tab: "account",
+        },
+      });
+    }
     await writeAudit(db, { actorType: "ADMIN", actorId: args.adminId, actorLabel: args.actorLabel, actorAdminId: args.adminId, action: `usdt.withdrawal.${args.action}`, entityType: "UsdtWithdrawalRequest", entityId: w.id, before: { status: w.status, amount: w.amount.toString() }, after: { status: updated.status, txHash: updated.txHash }, ip: args.ip });
     return { withdrawal: publicWithdrawal(updated), created: true };
   });
