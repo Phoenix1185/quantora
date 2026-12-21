@@ -1,95 +1,53 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "@/lib/client";
+import { api, fmtDate } from "@/lib/client";
 import { useApi, errMsg } from "@/components/admin/hooks";
-import { Alert, Empty, Field, Kpi, Loading, PageHeader, Panel, Tag } from "@/components/admin/ui";
+import { Alert, ConfirmModal, Empty, Field, Kpi, Loading, Modal, PageHeader, Panel, Tag } from "@/components/admin/ui";
 import type { AdminWalletStatus, WalletOperationalCheck } from "@/lib/types";
 
-type Withdrawal = { id: string; userId: string; amount: string; destination: string; network: string; status: string; createdAt: string; txHash?: string | null };
+type Withdrawal = { id: string; userId: string; username?: string | null; displayName?: string | null; amount: string; destination: string; network: string; status: string; createdAt: string; requestedAt?: string; txHash?: string | null };
+type Review = { withdrawal: { id: string; userId: string; amount: string; destination: string; network: string; status: string; txHash: string | null; requestedAt: string; fee: string; expectedReceivingAmount: string; rejectionReason: string | null; actions: { id: string; action: string; reason: string | null; txHash: string | null; createdAt: string; adminId: string }[] }; user: { id: string; telegramId: string; username: string | null; displayName: string; status: string; statusReason: string | null; createdAt: string }; balance: { depositedBalance: string; profitBalance: string; reservedProfitBalance: string; availableBalance: string }; deposits: { id: string; network: string; txHash: string; amount: string; confirmedAt: string; createdAt: string }[]; withdrawals: { id: string; amount: string; destination: string; network: string; status: string; txHash: string | null; requestedAt: string; createdAt: string }[]; totals: { deposits: { amount: string; count: number }; withdrawals: { amount: string; count: number }; pendingWithdrawalAmount: string }; completedTransactions: number };
 
-function checkState(check: WalletOperationalCheck | undefined): string {
-  return check?.state || "UNKNOWN";
-}
+function checkState(check: WalletOperationalCheck | undefined): string { return check?.state || "UNKNOWN"; }
+function CheckRow({ label, check, address }: { label: string; check: WalletOperationalCheck | undefined; address?: string | null }) { const missing = check?.missingPrerequisites ?? []; const state = checkState(check); const good = state === "READY" || state === "CONFIGURED"; return <div className="rounded-md border border-white/[0.06] bg-white/[0.02] p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-medium">{label}</span><Tag value={state} /></div><p className="mt-1 text-xs text-muted">{check?.detail || "No status detail was returned."}</p>{address !== undefined ? <p className="mt-2 text-xs"><span className="text-muted">Funding address: </span><span className="break-all font-mono">{address || "Missing address"}</span></p> : null}{missing.length ? <p className="mt-2 text-xs text-gold"><span className="font-medium">Missing prerequisites: </span>{missing.join("; ")}</p> : good ? null : <p className="mt-2 text-xs text-gold">Missing prerequisites were not provided by the custody status service.</p>}</div>; }
 
-function CheckRow({ label, check, address }: { label: string; check: WalletOperationalCheck | undefined; address?: string | null }) {
-  const missing = check?.missingPrerequisites ?? [];
-  const state = checkState(check);
-  const good = state === "READY" || state === "CONFIGURED";
-  return <div className="rounded-md border border-white/[0.06] bg-white/[0.02] p-3">
-    <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-medium">{label}</span><Tag value={state} /></div>
-    <p className="mt-1 text-xs text-muted">{check?.detail || "No status detail was returned."}</p>
-    {address !== undefined ? <p className="mt-2 text-xs"><span className="text-muted">Funding address: </span><span className="break-all font-mono">{address || "Missing address"}</span></p> : null}
-    {missing.length ? <p className="mt-2 text-xs text-gold"><span className="font-medium">Missing prerequisites: </span>{missing.join("; ")}</p> : good ? null : <p className="mt-2 text-xs text-gold">Missing prerequisites were not provided by the custody status service.</p>}
-  </div>;
-}
+const money = (v?: string) => `${v ?? "0"} USDT`;
+const date = (v?: string) => v ? fmtDate(v) : "—";
 
 export default function WalletAdminPage() {
   const config = useApi<AdminWalletStatus>("/api/admin/wallet");
   const withdrawals = useApi<{ items: Withdrawal[] }>("/api/admin/withdrawals");
   const [selected, setSelected] = useState<Withdrawal | null>(null);
-  const [txId, setTxId] = useState("");
-  const [note, setNote] = useState("");
+  const [review, setReview] = useState<Review | null>(null);
+  const [modal, setModal] = useState<"user" | "review" | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [txId, setTxId] = useState(""); const [note, setNote] = useState("");
+  const [confirm, setConfirm] = useState<"approve" | "reject" | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const close = () => { setSelected(null); setTxId(""); setNote(""); };
-  const action = async (name: "approve" | "reject" | "sent") => {
-    if (!selected) return;
-    setBusy(true); setMessage(null);
-    try {
-      await api(`/api/admin/withdrawals/${selected.id}`, { method: "POST", body: { action: name, txHash: txId.trim() || undefined, reason: note.trim() || undefined, idempotencyKey: `wallet-${name}:${selected.id}:${Date.now()}` } });
-      setMessage({ kind: "ok", text: name === "approve" ? "Withdrawal approved for admin-managed manual transfer." : name === "reject" ? "Withdrawal declined and the reserved balance was released." : "Manual withdrawal recorded as sent." });
-      close();
-      await withdrawals.reload();
-    } catch (e) { setMessage({ kind: "error", text: errMsg(e) }); }
-    finally { setBusy(false); }
-  };
+  const close = () => { if (busy) return; setSelected(null); setReview(null); setModal(null); setTxId(""); setNote(""); setConfirm(null); };
+  const open = async (w: Withdrawal, view: "user" | "review") => { setSelected(w); setModal(view); setReview(null); setLoadError(null); setMessage(null); setTxId(w.txHash ?? ""); setNote(""); try { const r = await api<Review>(`/api/admin/withdrawals/${w.id}/review`); setReview(r); } catch (e) { setLoadError(errMsg(e)); } };
+  const action = async (name: "approve" | "reject" | "sent") => { if (!selected) return; setBusy(true); setMessage(null); try { await api(`/api/admin/withdrawals/${selected.id}`, { method: "POST", body: { action: name, txHash: txId.trim() || undefined, reason: note.trim() || undefined, idempotencyKey: `wallet-${name}:${selected.id}:${crypto.randomUUID()}` } }); setMessage({ kind: "ok", text: name === "approve" ? "Withdrawal approved for admin-managed manual transfer." : name === "reject" ? "Withdrawal declined and the reserved balance was released." : "Manual withdrawal recorded as sent." }); close(); await withdrawals.reload(); } catch (e) { setMessage({ kind: "error", text: errMsg(e) }); } finally { setBusy(false); } };
 
   return <div>
     <PageHeader eyebrow="BEP20 USDT custody service" title="Withdrawal operations" sub="Review requests and record admin-managed withdrawals. This application never signs or broadcasts transactions." />
     {message ? <div className="mb-4"><Alert kind={message.kind}>{message.text}</Alert></div> : null}
-    {config.loading ? <Loading rows={2} /> : config.error ? <Alert>{config.error}</Alert> : config.data ? <>
-      <div className="mb-3 flex justify-end"><button className="admin-btn" onClick={() => void config.reload()} disabled={config.loading}>{config.loading ? "Refreshing…" : "Refresh custody status"}</button></div>
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Kpi label="Network" value={config.data.immutable.network} hint={config.data.immutable.asset} tone="mint" />
-      <Kpi label="Custody service" value={config.data.immutable.custodyProvider} hint="Private keys are never shown here" />
-      <Kpi label="Deposits" value={config.data.policy.depositsEnabled ? "Enabled" : "Disabled"} hint="Service policy" tone={config.data.policy.depositsEnabled ? "gold" : "danger"} />
-      <Kpi label="Withdrawals" value={config.data.policy.withdrawalsEnabled ? "Enabled" : "Disabled"} hint={config.data.policy.requireManualApproval ? "Admin approval required" : "Review policy"} tone={config.data.policy.withdrawalsEnabled ? "gold" : "danger"} />
-      </div>
-      <Panel title="Custody readiness" sub="Status-only information from the custody boundary. No signing, export, sweep, or funding action is available in this web app.">
-        <div className="grid gap-3 md:grid-cols-2"><CheckRow label="Custody provider" check={config.data.custody} /><CheckRow label="Signing" check={config.data.signing} /><CheckRow label="Sweep" check={config.data.sweep} /><CheckRow label="Gas funding" check={config.data.gasFunding} address={config.data.gasFunding?.address} /><CheckRow label="Master wallet store" check={config.data.masterWalletStore} /><CheckRow label="Master export" check={config.data.masterExport} /></div>
-        <div className="mt-4 space-y-2"><Alert kind="info">The encrypted master wallet store is protected. Private keys are never displayed in the web app. Export remains unavailable until a separate authenticated broker and 2FA/passkey verification are configured.</Alert><Alert kind="warn">Gas funding uses a derived public address from the encrypted master; it is disabled by default and requires explicit approval plus signing controls.</Alert>{config.data.missingPrerequisites?.length ? <Alert kind="warn"><span className="font-medium">Overall missing prerequisites:</span> {config.data.missingPrerequisites.join("; ")}</Alert> : null}</div>
-      </Panel>
-    </> : null}
-    <Panel title="Withdrawal queue" sub="Approve or decline pending requests. After approval, send funds through your separately controlled treasury process and record the result here. Transaction ID and note are optional; never paste a seed phrase or private key.">
-      {withdrawals.loading ? <Loading /> : withdrawals.error ? <Alert>{withdrawals.error}</Alert> : !withdrawals.data?.items.length ? <Empty>No withdrawal requests require review.</Empty> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs uppercase tracking-wide text-muted"><tr><th className="pb-3">User</th><th className="pb-3">Amount</th><th className="pb-3">Destination</th><th className="pb-3">Status</th><th className="pb-3" /></tr></thead><tbody>{withdrawals.data.items.map((w) => <tr key={w.id} className="border-t border-white/[0.06]"><td className="py-3 font-mono text-xs">{w.userId}</td><td className="py-3">{w.amount} USDT</td><td className="max-w-[220px] truncate py-3 font-mono text-xs">{w.destination}</td><td className="py-3"><Tag value={w.status} /></td><td className="py-3 text-right"><button className="admin-btn" onClick={() => { setSelected(w); setTxId(w.txHash ?? ""); setNote(""); setMessage(null); }}>Review</button></td></tr>)}</tbody></table></div>}
+    {config.loading ? <Loading rows={2} /> : config.error ? <Alert>{config.error}</Alert> : config.data ? <><div className="mb-3 flex justify-end"><button className="admin-btn" onClick={() => void config.reload()} disabled={config.loading}>Refresh custody status</button></div><div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Kpi label="Network" value={config.data.immutable.network} hint={config.data.immutable.asset} tone="mint" /><Kpi label="Custody service" value={config.data.immutable.custodyProvider} hint="Private keys are never shown here" /><Kpi label="Deposits" value={config.data.policy.depositsEnabled ? "Enabled" : "Disabled"} hint="Service policy" tone={config.data.policy.depositsEnabled ? "gold" : "danger"} /><Kpi label="Withdrawals" value={config.data.policy.withdrawalsEnabled ? "Enabled" : "Disabled"} hint={config.data.policy.requireManualApproval ? "Admin approval required" : "Review policy"} tone={config.data.policy.withdrawalsEnabled ? "gold" : "danger"} /></div><Panel title="Custody readiness" sub="Status-only information from the custody boundary."><div className="grid gap-3 md:grid-cols-2"><CheckRow label="Custody provider" check={config.data.custody} /><CheckRow label="Signing" check={config.data.signing} /><CheckRow label="Sweep" check={config.data.sweep} /><CheckRow label="Gas funding" check={config.data.gasFunding} address={config.data.gasFunding?.address} /><CheckRow label="Master wallet store" check={config.data.masterWalletStore} /><CheckRow label="Master export" check={config.data.masterExport} /></div></Panel></> : null}
+    <Panel title="Withdrawal queue" sub="Review actual account and financial data before taking an action. Transaction ID and note are optional.">
+      {withdrawals.loading ? <Loading /> : withdrawals.error ? <Alert>{withdrawals.error}</Alert> : !withdrawals.data?.items.length ? <Empty>No withdrawal requests require review.</Empty> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs uppercase tracking-wide text-muted"><tr><th className="pb-3">User</th><th className="pb-3">Amount</th><th className="pb-3">Destination</th><th className="pb-3">Status</th><th className="pb-3" /></tr></thead><tbody>{withdrawals.data.items.map((w) => <tr key={w.id} className="border-t border-white/[0.06]"><td className="py-3"><button className="text-left font-mono text-xs text-mint underline-offset-2 hover:underline" onClick={() => void open(w, "user")}><span className="block">{w.username ? `@${w.username}` : w.displayName || "Unknown user"}</span><span className="text-muted">{w.userId}</span></button></td><td className="py-3">{money(w.amount)}</td><td className="max-w-[220px] truncate py-3 font-mono text-xs">{w.destination}</td><td className="py-3"><Tag value={w.status} /></td><td className="py-3 text-right"><button className="admin-btn" onClick={() => void open(w, "review")}>Review</button></td></tr>)}</tbody></table></div>}
     </Panel>
-    {selected ? (
-      <div className="fixed inset-0 z-40 flex items-center justify-center p-4">
-        <div className="absolute inset-0 bg-black/70" onClick={() => !busy && close()} />
-        <div className="relative w-full max-w-lg rounded-lg border border-white/10 bg-deep p-6">
-          <h2 className="text-lg font-semibold">Admin-managed BEP20 USDT withdrawal</h2>
-          <p className="mt-1 text-sm text-muted">{selected.amount} USDT to <span className="break-all font-mono text-xs">{selected.destination}</span></p>
-          <div className="mt-5 space-y-4">
-            <Field label="Transaction ID (optional)" hint="Add the BEP20 transaction ID if one is available. It is not required to approve, decline, or record a manual send.">
-              <input className="admin-input" value={txId} onChange={(e) => setTxId(e.target.value)} placeholder="Optional transaction ID" />
-            </Field>
-            <Field label="Admin note (optional)" hint="Record a transfer reference, review reason, or other operational note.">
-              <textarea className="admin-input min-h-20" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note" />
-            </Field>
-            {selected.status === "PENDING" ? <Alert kind="info">Approval only changes the request status. It does not initiate a transfer.</Alert> : null}
-            {selected.status === "APPROVED" ? <Alert kind="warn">Confirm the separate manual transfer before recording this request as sent.</Alert> : null}
-          </div>
-          <div className="mt-5 flex flex-wrap justify-between gap-2">
-            <button className="admin-btn-danger" disabled={busy || (selected.status !== "PENDING" && selected.status !== "APPROVED")} onClick={() => void action("reject")}>Decline</button>
-            <div className="flex gap-2">
-              {selected.status === "PENDING" ? <button className="admin-btn-primary" disabled={busy} onClick={() => void action("approve")}>{busy ? "Saving…" : "Approve"}</button> : null}
-              {selected.status === "APPROVED" ? <button className="admin-btn-primary" disabled={busy} onClick={() => void action("sent")}>{busy ? "Saving…" : "Mark manually sent"}</button> : null}
-            </div>
-          </div>
-        </div>
-      </div>
-    ) : null}
+
+    <Modal open={modal === "user"} title="User and financial details" onClose={close}>
+      {loadError ? <Alert>{loadError}</Alert> : !review ? <Loading rows={6} /> : <div className="space-y-5"><div><p className="text-lg font-semibold">{review.user.displayName}</p><p className="mt-1 break-all font-mono text-xs text-muted">{review.user.username ? `@${review.user.username} · ` : ""}{review.user.id}</p></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Kpi label="Status" value={<Tag value={review.user.status} />} /><Kpi label="USDT balance" value={money(review.balance.availableBalance)} /><Kpi label="Completed tx" value={review.completedTransactions} /><Kpi label="Registered" value={date(review.user.createdAt)} /></div><div className="grid gap-3 sm:grid-cols-2"><div className="rounded-md border border-white/10 p-3 text-sm"><p className="label">Financial totals</p><p>Total deposits: {money(review.totals.deposits.amount)} ({review.totals.deposits.count})</p><p>Total withdrawals: {money(review.totals.withdrawals.amount)} ({review.totals.withdrawals.count})</p><p>Pending withdrawal: {money(review.totals.pendingWithdrawalAmount)}</p></div><div className="rounded-md border border-white/10 p-3 text-sm"><p className="label">Balance components</p><p>Deposited: {money(review.balance.depositedBalance)}</p><p>Profit: {money(review.balance.profitBalance)}</p><p>Available: {money(review.balance.availableBalance)}</p></div></div><History review={review} /></div>}
+    </Modal>
+
+    <Modal open={modal === "review"} title="Withdrawal review" onClose={close}>
+      {loadError ? <Alert>{loadError}</Alert> : !review ? <Loading rows={7} /> : <div className="space-y-5"><div className="grid grid-cols-2 gap-3"><Kpi label="User" value={review.user.username ? `@${review.user.username}` : review.user.displayName} hint={review.user.id} /><Kpi label="Account status" value={<Tag value={review.user.status} />} hint={`Registered ${date(review.user.createdAt)}`} /><Kpi label="Account balance" value={money(review.balance.availableBalance)} /><Kpi label="Current status" value={<Tag value={review.withdrawal.status} />} /></div><div className="rounded-md border border-white/10 p-4 text-sm"><p className="label">Requested withdrawal</p><p className="mt-1 text-xl font-semibold">{money(review.withdrawal.amount)}</p><p className="mt-2 break-all font-mono text-xs">{review.withdrawal.destination}</p><p className="mt-2 text-muted">{review.withdrawal.network} · requested {date(review.withdrawal.requestedAt)}</p><p className="mt-2">Fee: {money(review.withdrawal.fee)} · Expected receiving: {money(review.withdrawal.expectedReceivingAmount)}</p></div><Field label="Transaction ID (optional)" hint="Only use this when recording a completed manual transfer."><input className="admin-input" value={txId} onChange={e => setTxId(e.target.value)} placeholder="Optional transaction ID" /></Field><Field label="Admin note (optional)"><textarea className="admin-input min-h-20" value={note} onChange={e => setNote(e.target.value)} placeholder="Review reason or transfer note" /></Field><History review={review} /><div className="flex flex-wrap justify-between gap-2"><button className="admin-btn-danger" disabled={busy || !["PENDING", "APPROVED"].includes(review.withdrawal.status)} onClick={() => setConfirm("reject")}>Decline</button><div className="flex gap-2">{review.withdrawal.status === "PENDING" ? <button className="admin-btn-primary" disabled={busy} onClick={() => setConfirm("approve")}>Approve</button> : null}{review.withdrawal.status === "APPROVED" ? <button className="admin-btn-primary" disabled={busy} onClick={() => void action("sent")}>Mark manually sent</button> : null}</div></div></div>}
+    </Modal>
+    <ConfirmModal open={confirm !== null} title={confirm === "approve" ? "Confirm approval" : "Confirm decline"} danger={confirm === "reject"} confirmLabel={confirm === "approve" ? "Approve withdrawal" : "Decline withdrawal"} busy={busy} onClose={() => !busy && setConfirm(null)} onConfirm={() => { const a = confirm; setConfirm(null); if (a) void action(a); }} body={<p>Confirm this action for {selected?.amount} USDT to <span className="break-all font-mono">{selected?.destination}</span>. This changes the withdrawal status and is recorded in the admin audit trail.</p>} />
   </div>;
 }
+
+function History({ review }: { review: Review }) { return <div className="space-y-4"><div><p className="label">Recent deposits</p>{review.deposits.length ? <div className="space-y-1 text-xs">{review.deposits.map(d => <p key={d.id} className="flex justify-between gap-3 border-b border-white/[0.06] py-2"><span>{money(d.amount)} · {d.network}</span><span className="text-muted">{date(d.confirmedAt)} · {d.txHash.slice(0, 12)}…</span></p>)}</div> : <p className="text-sm text-muted">No confirmed deposits.</p>}</div><div><p className="label">Recent withdrawals</p><div className="space-y-1 text-xs">{review.withdrawals.map(w => <p key={w.id} className="flex flex-wrap justify-between gap-3 border-b border-white/[0.06] py-2"><span>{money(w.amount)} · <Tag value={w.status} /></span><span className="text-muted">{date(w.requestedAt)} · {w.id}</span></p>)}</div></div></div>; }

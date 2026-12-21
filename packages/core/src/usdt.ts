@@ -69,7 +69,9 @@ export async function createUsdtWithdrawal(args: { userId: string; amount: strin
   });
 }
 
-export async function listUsdtWithdrawals(opts: { status?: "PENDING" | "APPROVED" | "SENT" | "REJECTED"; userId?: string } = {}) { return (await prisma.usdtWithdrawalRequest.findMany({ where: { ...(opts.status ? { status: opts.status } : {}), ...(opts.userId ? { userId: opts.userId } : {}) }, orderBy: { createdAt: "desc" }, take: 200 })).map(publicWithdrawal); }
+export async function listUsdtWithdrawals(opts: { status?: "PENDING" | "APPROVED" | "SENT" | "REJECTED"; userId?: string } = {}) {
+  return (await prisma.usdtWithdrawalRequest.findMany({ where: { ...(opts.status ? { status: opts.status } : {}), ...(opts.userId ? { userId: opts.userId } : {}) }, orderBy: { createdAt: "desc" }, take: 200, select: { id: true, userId: true, amount: true, destination: true, network: true, status: true, txHash: true, requestedAt: true, createdAt: true, user: { select: { username: true, firstName: true, lastName: true } } } })).map((w) => ({ ...publicWithdrawal(w), username: w.user.username, displayName: [w.user.firstName, w.user.lastName].filter(Boolean).join(" ") || w.user.username || null, requestedAt: w.requestedAt.toISOString() }));
+}
 
 export async function adminUsdtWithdrawalAction(args: { adminId: string; actorLabel: string; withdrawalId: string; action: "approve" | "reject" | "sent"; idempotencyKey: string; reason?: string; txHash?: string; ip?: string }) {
   const k = key(args.idempotencyKey);

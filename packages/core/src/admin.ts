@@ -183,6 +183,44 @@ export async function userDetailAdmin(id: string) {
   return { ...user, displayName: displayName(user), history, submissions, refsOut, refsIn, tickets, gifts, tree, stats: { referrals: user.directReferralCount, qualifiedReferrals: qualifiedRefs } };
 }
 
+export async function withdrawalReviewAdmin(id: string) {
+  const withdrawal = await prisma.usdtWithdrawalRequest.findUnique({
+    where: { id },
+    select: {
+      id: true, userId: true, amount: true, destination: true, network: true, status: true,
+      txHash: true, requestedAt: true, approvedAt: true, sentAt: true, rejectedAt: true,
+      rejectionReason: true, createdAt: true, updatedAt: true,
+      actions: { orderBy: { createdAt: "desc" }, take: 25, select: { id: true, action: true, reason: true, txHash: true, createdAt: true, adminId: true } },
+    },
+  });
+  if (!withdrawal) throw notFound("Withdrawal request not found.");
+  const [user, balance, deposits, withdrawals, depositTotals, withdrawalTotals, completedTransactions] = await Promise.all([
+    prisma.user.findUnique({ where: { id: withdrawal.userId }, select: { id: true, telegramId: true, username: true, firstName: true, lastName: true, status: true, statusReason: true, createdAt: true } }),
+    prisma.usdtBalance.findUnique({ where: { userId: withdrawal.userId } }),
+    prisma.usdtDeposit.findMany({ where: { userId: withdrawal.userId }, orderBy: { createdAt: "desc" }, take: 25, select: { id: true, network: true, txHash: true, amount: true, confirmedAt: true, createdAt: true } }),
+    prisma.usdtWithdrawalRequest.findMany({ where: { userId: withdrawal.userId }, orderBy: { createdAt: "desc" }, take: 25, select: { id: true, amount: true, destination: true, network: true, status: true, txHash: true, requestedAt: true, createdAt: true } }),
+    prisma.usdtDeposit.aggregate({ where: { userId: withdrawal.userId }, _sum: { amount: true }, _count: { _all: true } }),
+    prisma.usdtWithdrawalRequest.groupBy({ by: ["status"], where: { userId: withdrawal.userId }, _sum: { amount: true }, _count: { _all: true } }),
+    prisma.usdtWithdrawalRequest.count({ where: { userId: withdrawal.userId, status: "SENT" } }),
+  ]);
+  if (!user) throw notFound("User not found.");
+  const amount = withdrawal.amount;
+  const fee = new Prisma.Decimal(0);
+  return {
+    withdrawal: { ...withdrawal, amount: amount.toString(), fee: fee.toString(), expectedReceivingAmount: amount.minus(fee).toString() },
+    user: { ...user, telegramId: user.telegramId.toString(), displayName: displayName(user) },
+    balance: balance ? { depositedBalance: balance.depositedBalance.toString(), profitBalance: balance.profitBalance.toString(), reservedProfitBalance: balance.reservedProfitBalance.toString(), availableBalance: balance.depositedBalance.plus(balance.profitBalance).minus(balance.reservedProfitBalance).toString() } : { depositedBalance: "0", profitBalance: "0", reservedProfitBalance: "0", availableBalance: "0" },
+    deposits: deposits.map((d) => ({ ...d, amount: d.amount.toString() })),
+    withdrawals: withdrawals.map((w) => ({ ...w, amount: w.amount.toString() })),
+    totals: {
+      deposits: { amount: depositTotals._sum.amount?.toString() ?? "0", count: depositTotals._count._all },
+      withdrawals: { amount: withdrawalTotals.filter((x) => x.status === "SENT").reduce((n, x) => n.plus(x._sum.amount ?? 0), new Prisma.Decimal(0)).toString(), count: withdrawalTotals.filter((x) => x.status === "SENT").reduce((n, x) => n + x._count._all, 0) },
+      pendingWithdrawalAmount: withdrawalTotals.filter((x) => x.status === "PENDING" || x.status === "APPROVED").reduce((n, x) => n.plus(x._sum.amount ?? 0), new Prisma.Decimal(0)).toString(),
+    },
+    completedTransactions,
+  };
+}
+
 function csvCell(v: unknown): string {
   const s = v === null || v === undefined ? "" : v instanceof Date ? v.toISOString() : String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
