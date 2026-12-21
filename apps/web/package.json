@@ -12,7 +12,9 @@
     "@quantora/brand": "workspace:*",
     "@quantora/core": "workspace:*",
     "@simplewebauthn/browser": "13.2.2",
+    "@types/qrcode": "^1.5.6",
     "next": "15.5.31",
+    "qrcode": "^1.5.4",
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "zod": "3.25.76"

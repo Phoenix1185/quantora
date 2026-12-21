@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { toDataURL } from "qrcode";
 import { api, fmtDate, qpts, timeAgo } from "@/lib/client";
 import type { HistoryEntry, SupportTicket, UsdtBalance, UsdtWithdrawal } from "@/lib/types";
 import { useApp } from "./appContext";
-import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
+import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Sheet, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
 
 const KIND_LABEL: Record<string, string> = {
   WELCOME_GIFT: "Welcome gift",
@@ -31,6 +32,9 @@ export function AccountView() {
   const [referralSummary, setReferralSummary] = useState<{ pointsEarned: string; directCount: number } | null>(null);
   const [depositAddress, setDepositAddress] = useState<string | null>(null);
   const [depositAddressLoading, setDepositAddressLoading] = useState(false);
+  const [depositQr, setDepositQr] = useState<string | null>(null);
+  const [depositOpen, setDepositOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [sending, setSending] = useState(false);
   const [withdrawalBalance, setWithdrawalBalance] = useState<UsdtBalance | null>(null);
@@ -93,6 +97,18 @@ export function AccountView() {
       .finally(() => { if (alive) setDepositAddressLoading(false); });
     return () => { alive = false; };
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    if (!depositAddress) {
+      setDepositQr(null);
+      return () => { alive = false; };
+    }
+    void toDataURL(depositAddress, { width: 220, margin: 1, errorCorrectionLevel: "M" })
+      .then((url) => { if (alive) setDepositQr(url); })
+      .catch(() => { if (alive) setDepositQr(null); });
+    return () => { alive = false; };
+  }, [depositAddress]);
 
   const loadWithdrawals = useCallback(async () => {
     setWithdrawalLoading(true);
@@ -169,37 +185,11 @@ export function AccountView() {
               <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{qpts(profile.balances.total)} <span className="text-sm">QUANT</span></p>
               <p className="mt-1 text-[11px] text-white/70">QUANT account balance</p>
             </div>
-            <div className="mt-3 rounded-2xl border border-mint/20 bg-mint/[0.05] p-3">
-              <div className="flex items-start gap-2">
-                <IconInfo size={16} className="mt-0.5 shrink-0 text-gold" />
-                <div>
-                  <p className="text-sm font-semibold text-mint">Your BEP20 USDT deposit address</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">Send USDT on BEP20 only to this address. Deposits are monitored and credited after the required confirmations.</p>
-                  {depositAddressLoading ? <p className="mt-2 text-xs text-muted">Loading deposit address…</p> : depositAddress ? <div className="mt-2 flex items-center gap-2 rounded-xl bg-black/20 p-2"><span className="min-w-0 flex-1 break-all font-mono text-[10px] text-white/85">{depositAddress}</span><CopyButton text={depositAddress} label="Copy deposit address" className="btn-ghost btn-sm shrink-0" /></div> : <p className="mt-2 text-xs text-gold">Deposit address is temporarily unavailable. Please try again shortly.</p>}
-                </div>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">BEP20 USDT custody service</span>
-                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">Admin-managed withdrawals</span>
-              </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <button type="button" className="btn-primary min-h-14 rounded-2xl text-sm font-bold tracking-[0.14em]" onClick={() => setDepositOpen(true)}>DEPOSIT</button>
+              <button type="button" className="btn-ghost min-h-14 rounded-2xl border border-white/10 text-sm font-bold tracking-[0.14em]" onClick={() => setWithdrawOpen(true)}>WITHDRAW</button>
             </div>
           </div>
-
-          <section className="card p-4">
-            <p className="eyebrow">BEP20 USDT</p>
-            <h2 className="mt-1 text-lg font-semibold">Request a withdrawal</h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted">Enter the amount and your BEP20 destination. Requests are reviewed and completed through admin-managed withdrawals; this app never signs or broadcasts transactions.</p>
-            <form className="mt-4 space-y-3" onSubmit={submitWithdrawal}>
-              <label className="block text-xs font-medium text-muted">Amount (USDT)<input className="input mt-1" inputMode="decimal" value={withdrawalAmount} onChange={(e) => setWithdrawalAmount(e.target.value)} placeholder="0.00" /></label>
-              <label className="block text-xs font-medium text-muted">BEP20 destination address<input className="input mt-1" value={withdrawalDestination} onChange={(e) => setWithdrawalDestination(e.target.value)} placeholder="0x…" autoComplete="off" /></label>
-              <p className="text-[11px] text-muted">Available to request: {withdrawalBalance?.availableWithdrawableBalance ?? "—"} USDT</p>
-              <button className="btn-primary w-full" type="submit" disabled={withdrawalSubmitting || !withdrawalAmount.trim() || !withdrawalDestination.trim()}>{withdrawalSubmitting ? "Submitting…" : "Submit withdrawal request"}</button>
-            </form>
-            <div className="mt-5 border-t border-white/[0.06] pt-4">
-              <div className="flex items-center justify-between"><p className="text-sm font-semibold">Your withdrawal requests</p><button type="button" className="text-xs text-mint" onClick={() => void loadWithdrawals()} disabled={withdrawalLoading}>{withdrawalLoading ? "Refreshing…" : "Refresh"}</button></div>
-              {withdrawalLoading && withdrawals.length === 0 ? <p className="mt-3 text-xs text-muted">Loading requests…</p> : withdrawals.length === 0 ? <p className="mt-3 text-xs text-muted">No withdrawal requests yet.</p> : <ul className="mt-3 space-y-2">{withdrawals.map((w) => <li key={w.id} className="rounded-xl bg-white/[0.04] p-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-medium">{w.amount} USDT</span><StatusBadge status={w.status} /></div><p className="mt-1 truncate font-mono text-[10px] text-muted">{w.destination}</p>{w.txHash ? <p className="mt-1 truncate text-[10px] text-muted">Transaction ID: {w.txHash}</p> : null}</li>)}</ul>}
-            </div>
-          </section>
 
           <div className="grid grid-cols-2 gap-2.5">
             <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${qpts(profile.balances.main)} QUANT`} onClick={() => setView("history")} />
@@ -223,6 +213,36 @@ export function AccountView() {
           <div className="px-1 text-xs text-muted">Member since {fmtDate(profile.createdAt, false)}</div>
 
           <Disclaimer />
+
+          <Sheet open={depositOpen} onClose={() => setDepositOpen(false)} title="Deposit">
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-gold/20 bg-gold/[0.07] p-3 text-xs leading-relaxed text-gold">
+                <IconInfo size={15} className="mr-1 inline align-[-3px]" /> Only send USDT using the BEP20 network.
+              </div>
+              {depositAddressLoading ? <div className="flex justify-center py-8"><Spinner size={28} /></div> : depositAddress ? (
+                <>
+                  {depositQr ? <div className="mx-auto w-fit rounded-2xl bg-white p-3"><img src={depositQr} alt="Deposit QR code" className="h-48 w-48" /></div> : null}
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                    <p className="break-all font-mono text-xs leading-relaxed text-white/85">{depositAddress}</p>
+                    <CopyButton text={depositAddress} label="Copy address" className="btn-primary btn-sm mt-3 w-full" />
+                  </div>
+                </>
+              ) : <p className="py-8 text-center text-sm text-gold">Deposit is temporarily unavailable. Please try again shortly.</p>}
+            </div>
+          </Sheet>
+
+          <Sheet open={withdrawOpen} onClose={() => setWithdrawOpen(false)} title="Withdraw">
+            <form className="space-y-3" onSubmit={submitWithdrawal}>
+              <label className="block text-xs font-medium text-muted">Amount (USDT)<input className="input mt-1" inputMode="decimal" value={withdrawalAmount} onChange={(e) => setWithdrawalAmount(e.target.value)} placeholder="0.00" /></label>
+              <label className="block text-xs font-medium text-muted">Destination address<input className="input mt-1" value={withdrawalDestination} onChange={(e) => setWithdrawalDestination(e.target.value)} placeholder="0x…" autoComplete="off" /></label>
+              <p className="text-[11px] text-muted">Available: {withdrawalBalance?.availableWithdrawableBalance ?? "—"} USDT</p>
+              <button className="btn-primary w-full" type="submit" disabled={withdrawalSubmitting || !withdrawalAmount.trim() || !withdrawalDestination.trim()}>{withdrawalSubmitting ? "Submitting…" : "Submit request"}</button>
+            </form>
+            <div className="mt-5 border-t border-white/[0.06] pt-4">
+              <div className="flex items-center justify-between"><p className="text-sm font-semibold">Recent requests</p><button type="button" className="text-xs text-mint" onClick={() => void loadWithdrawals()} disabled={withdrawalLoading}>{withdrawalLoading ? "Refreshing…" : "Refresh"}</button></div>
+              {withdrawalLoading && withdrawals.length === 0 ? <p className="mt-3 text-xs text-muted">Loading…</p> : withdrawals.length === 0 ? <p className="mt-3 text-xs text-muted">No requests yet.</p> : <ul className="mt-3 space-y-2">{withdrawals.map((w) => <li key={w.id} className="rounded-xl bg-white/[0.04] p-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-medium">{w.amount} USDT</span><StatusBadge status={w.status} /></div><p className="mt-1 truncate font-mono text-[10px] text-muted">{w.destination}</p>{w.txHash ? <p className="mt-1 truncate text-[10px] text-muted">Transaction ID: {w.txHash}</p> : null}</li>)}</ul>}
+            </div>
+          </Sheet>
         </div>
       ) : null}
 
