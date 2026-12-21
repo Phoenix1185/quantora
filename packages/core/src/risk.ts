@@ -4,6 +4,7 @@ import { writeAudit } from "./audit";
 import { enqueueNotification } from "./outbox";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
+const OVERLAP_WINDOW_MS = 10 * 60 * 1000;
 
 function signalHash(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -24,6 +25,7 @@ export async function recordAccessSignal(userId: string, context: AccessContext)
   if (!ipHash && !userAgentHash && !deviceHash) return;
 
   const since = new Date(Date.now() - WINDOW_MS);
+  const overlapSince = new Date(Date.now() - OVERLAP_WINDOW_MS);
   await prisma.accessSignal.create({ data: { userId, ipHash, userAgentHash, deviceHash } });
   const matches = await prisma.accessSignal.findMany({
     where: {
@@ -37,16 +39,23 @@ export async function recordAccessSignal(userId: string, context: AccessContext)
     },
     orderBy: { createdAt: "desc" },
     take: 100,
-    select: { userId: true, ipHash: true, userAgentHash: true, deviceHash: true },
+    select: { userId: true, ipHash: true, userAgentHash: true, deviceHash: true, createdAt: true },
   });
   const relatedIds = [...new Set(matches.map((m) => m.userId))];
   if (!relatedIds.length) return;
+  const recentDismissals = await prisma.riskEvent.findMany({ where: { status: "DISMISSED", userId: { in: [userId, ...relatedIds] } }, orderBy: { reviewedAt: "desc" }, take: 20, select: { reviewedAt: true } });
+  const releasedAt = recentDismissals.find((event) => event.reviewedAt)?.reviewedAt ?? null;
+  const overlapMatches = matches.filter((match) => match.createdAt >= overlapSince && (!releasedAt || match.createdAt > releasedAt));
+  const overlapRelatedIds = [...new Set(overlapMatches.map((m) => m.userId))];
 
   const current = await prisma.user.findUnique({ where: { id: userId }, select: { referrerId: true, createdAt: true } });
   const related = await prisma.user.findMany({ where: { id: { in: relatedIds } }, select: { id: true, referrerId: true, createdAt: true, status: true } });
   const sameDevice = matches.some((m) => deviceHash && m.deviceHash === deviceHash);
   const sameIp = matches.some((m) => ipHash && m.ipHash === ipHash);
   const sameAgent = matches.some((m) => userAgentHash && m.userAgentHash === userAgentHash);
+  const overlapSameDevice = overlapMatches.some((m) => deviceHash && m.deviceHash === deviceHash);
+  const overlapSameIp = overlapMatches.some((m) => ipHash && m.ipHash === ipHash);
+  const overlapSameAgent = overlapMatches.some((m) => userAgentHash && m.userAgentHash === userAgentHash);
   const sameReferrer = !!current?.referrerId && related.some((u) => u.referrerId === current.referrerId);
   let score = 0;
   if (sameDevice) score += 45;
@@ -54,7 +63,10 @@ export async function recordAccessSignal(userId: string, context: AccessContext)
   if (sameAgent) score += 15;
   if (sameReferrer) score += 25;
   if (relatedIds.length >= 3) score += 20;
-  const autoBlock = sameDevice && sameIp && sameAgent && relatedIds.length >= 1;
+  // Historical evidence is useful for review, but automatic enforcement must
+  // require fresh co-presence. This prevents A from being re-frozen merely
+  // because B used the device sometime before an admin released both users.
+  const autoBlock = overlapSameDevice && overlapSameIp && overlapSameAgent && overlapRelatedIds.length >= 1;
   const severity = autoBlock || score >= 85 ? "CRITICAL" : score >= 60 ? "HIGH" : score >= 35 ? "MEDIUM" : "LOW";
   if (score < 35) return;
 
@@ -70,7 +82,7 @@ export async function recordAccessSignal(userId: string, context: AccessContext)
     const previousUsers = await prisma.user.findMany({ where: { id: { in: previousIds } }, select: { id: true, status: true } });
     if (previousUsers.length === previousIds.length && previousUsers.every((user) => user.status === "SUSPENDED")) return;
   }
-  const evidence = { score, relatedUserIds: relatedIds, signals: { sameDevice, sameIp, sameAgent, sameReferrer }, windowHours: 24, referralRewardsHeld: score >= 60, automaticBlock: autoBlock };
+  const evidence = { score, relatedUserIds: relatedIds, signals: { sameDevice, sameIp, sameAgent, sameReferrer, overlapWindowMinutes: OVERLAP_WINDOW_MS / 60000, overlapSameDevice, overlapSameIp, overlapSameAgent }, windowHours: 24, referralRewardsHeld: score >= 60, automaticBlock: autoBlock };
   await prisma.$transaction(async (tx) => {
     const riskEvent = await tx.riskEvent.create({ data: { userId, type, severity, score, evidence } });
     await writeAudit(tx, { actorType: "SYSTEM", action: "risk.flag.created", entityType: "User", entityId: userId, after: { type, severity, score, evidence } });
@@ -96,7 +108,49 @@ export async function riskEventsForUser(userId: string) {
 }
 
 export async function openRiskEvents(limit = 100) {
-  return prisma.riskEvent.findMany({ where: { status: "OPEN" }, orderBy: [{ severity: "desc" }, { createdAt: "asc" }], take: Math.min(200, limit), include: { user: { select: { id: true, telegramId: true, username: true, firstName: true, status: true, referralCode: true } } } });
+  const openEvents = await prisma.riskEvent.findMany({ where: { status: "OPEN" }, orderBy: [{ severity: "desc" }, { createdAt: "asc" }], take: Math.min(200, limit), include: { user: { select: { id: true, telegramId: true, username: true, firstName: true, status: true, referralCode: true } } } });
+  if (!openEvents.length) return [];
+
+  type RiskRow = (typeof openEvents)[number];
+  type Evidence = { relatedUserIds?: unknown };
+  const membersFor = (event: RiskRow) => {
+    const evidence = event.evidence && typeof event.evidence === "object" && !Array.isArray(event.evidence) ? event.evidence as Evidence : {};
+    return new Set([event.userId, ...(Array.isArray(evidence.relatedUserIds) ? evidence.relatedUserIds.filter((id): id is string => typeof id === "string" && id.length > 0) : [])]);
+  };
+  const allIds = [...new Set(openEvents.flatMap((event) => [...membersFor(event)]))];
+  const historicalEvents = await prisma.riskEvent.findMany({ orderBy: { createdAt: "desc" }, include: { user: { select: { id: true, telegramId: true, username: true, firstName: true, status: true, referralCode: true } } } });
+  const allEvents = [...historicalEvents];
+  for (const event of openEvents) if (!allEvents.some((candidate) => candidate.id === event.id)) allEvents.push(event);
+
+  const clusters: Array<{ members: Set<string>; openEvents: RiskRow[] }> = [];
+  for (const event of openEvents) {
+    const members = membersFor(event);
+    const matching = clusters.filter((cluster) => [...members].some((id) => cluster.members.has(id)));
+    if (!matching.length) clusters.push({ members, openEvents: [event] });
+    else {
+      const target = matching[0];
+      for (const match of matching.slice(1)) { for (const id of match.members) target.members.add(id); target.openEvents.push(...match.openEvents); clusters.splice(clusters.indexOf(match), 1); }
+      for (const id of members) target.members.add(id);
+      target.openEvents.push(event);
+    }
+  }
+
+  const memberIds = [...new Set(clusters.flatMap((cluster) => [...cluster.members]))];
+  const [users, signals] = await Promise.all([
+    prisma.user.findMany({ where: { id: { in: memberIds } }, select: { id: true, telegramId: true, username: true, firstName: true, status: true, referralCode: true } }),
+    prisma.accessSignal.findMany({ where: { userId: { in: memberIds }, createdAt: { gte: new Date(Date.now() - WINDOW_MS) } }, orderBy: { createdAt: "desc" }, select: { userId: true, createdAt: true } }),
+  ]);
+  const userById = new Map(users.map((user) => [user.id, user]));
+  const eventsFor = (cluster: { members: Set<string> }) => allEvents.filter((event) => [...membersFor(event)].some((id) => cluster.members.has(id)));
+  return clusters.slice(0, Math.min(200, limit)).map((cluster) => {
+    const events = eventsFor(cluster).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const triggering = cluster.openEvents.slice().sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0];
+    const clusterSignals = [...cluster.members].map((userId) => {
+      const userSignals = signals.filter((signal) => signal.userId === userId);
+      return { userId, count: userSignals.length, firstAt: userSignals.at(-1)?.createdAt ?? null, lastAt: userSignals[0]?.createdAt ?? null };
+    });
+    return { ...triggering, user: userById.get(triggering.userId) ?? triggering.user, memberIds: [...cluster.members], members: [...cluster.members].map((id) => userById.get(id)).filter(Boolean), eventCount: events.length, firstDetectedAt: events.at(-1)?.createdAt ?? triggering.createdAt, lastDetectedAt: events[0]?.createdAt ?? triggering.createdAt, accessSignals: clusterSignals, events };
+  });
 }
 
 export async function reviewRiskEvent(actor: { id: string; label: string; ip?: string }, id: string, status: "REVIEWED" | "DISMISSED" | "CONFIRMED", note: string) {
