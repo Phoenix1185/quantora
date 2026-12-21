@@ -217,6 +217,7 @@ export interface UsdtBalance {
   profitBalance: string;
   reservedProfitBalance: string;
   availableProfitBalance: string;
+  availableWithdrawableBalance: string;
 }
 
 export interface UsdtWithdrawal {
@@ -228,4 +229,47 @@ export interface UsdtWithdrawal {
   txHash: string | null;
   requestedAt: string;
   createdAt: string;
+}
+
+export type WalletOperationalState = "READY" | "CONFIGURED" | "MISSING" | "DISABLED" | "BLOCKED" | "UNAVAILABLE" | "UNKNOWN" | string;
+
+export interface WalletOperationalCheck {
+  state: WalletOperationalState;
+  detail: string;
+  missingPrerequisites: string[];
+  walletStatus?: {
+    masterPublicAddress: string; gasFundingPublicAddress: string; gasFundingDerivationPath: string; bnbBalanceWei: string | null; treasuryAddress: string | null; lastUpdatedAt: string;
+    limits: { enabled: boolean; autoApproval: boolean; signingEnabled: boolean; minTargetWei: string; maxTopupWei: string; dailyLimitWei: string };
+    deposits: { addressCount: number; userCount: number; confirmedDepositEventCount: number; confirmedUsdtAtomic: string; onChainUsdtAggregate: string | null; onChainUsdtAggregateNote: string };
+    gasFundingHistory: Array<{ requestReference: string; targetAddress: string; topUpWei: string; status: string; createdAt: string }>;
+    sweepHistory: Array<{ jobReference: string; amountAtomic: string; status: string; createdAt: string }>;
+  };
+}
+
+export interface AdminWalletStatus {
+  policy: {
+    depositsEnabled: boolean;
+    withdrawalsEnabled: boolean;
+    requireManualApproval: boolean;
+    fraudHoldEnabled: boolean;
+  };
+  immutable: {
+    network: string;
+    asset: string;
+    rpcConfigured: boolean;
+    custodyProvider: string;
+  };
+  custody: WalletOperationalCheck;
+  signing: WalletOperationalCheck;
+  sweep: WalletOperationalCheck;
+  gasFunding: WalletOperationalCheck & { address: string | null };
+  masterExport: WalletOperationalCheck;
+  masterWalletStore: WalletOperationalCheck;
+  missingPrerequisites: string[];  walletStatus?: {
+    masterPublicAddress: string; gasFundingPublicAddress: string; gasFundingDerivationPath: string; bnbBalanceWei: string | null; treasuryAddress: string | null; lastUpdatedAt: string;
+    limits: { enabled: boolean; autoApproval: boolean; signingEnabled: boolean; minTargetWei: string; maxTopupWei: string; dailyLimitWei: string };
+    deposits: { addressCount: number; userCount: number; confirmedDepositEventCount: number; confirmedUsdtAtomic: string; onChainUsdtAggregate: string | null; onChainUsdtAggregateNote: string };
+    gasFundingHistory: Array<{ requestReference: string; targetAddress: string; topUpWei: string; status: string; createdAt: string }>;
+    sweepHistory: Array<{ jobReference: string; amountAtomic: string; status: string; createdAt: string }>;
+  };
 }

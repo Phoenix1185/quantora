@@ -4,7 +4,7 @@ import { writeAudit } from "./audit";
 
 const MAX_AMOUNT = new Prisma.Decimal("1000000000000");
 const NETWORK_RE = /^[A-Za-z0-9._-]{2,32}$/;
-const DESTINATION_RE = /^.{20,256}$/;
+const DESTINATION_RE = /^0x[a-fA-F0-9]{40}$/;
 function amount(value: string | number | Prisma.Decimal): Prisma.Decimal {
   const raw = String(value).trim();
   if (!/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(raw)) throw badRequest("Amount must be a positive USDT decimal.", "invalid_amount");
@@ -55,7 +55,8 @@ async function lockBalance(db: Db, userId: string) {
 
 export async function createUsdtWithdrawal(args: { userId: string; amount: string | number; destination: string; network: string; idempotencyKey: string }) {
   const a = amount(args.amount), n = network(args.network), d = args.destination.trim(), k = key(args.idempotencyKey);
-  if (!DESTINATION_RE.test(d)) throw badRequest("Invalid destination address.", "invalid_destination");
+  if (n !== "BEP20") throw badRequest("Withdrawals are available on BEP20 only.", "invalid_network");
+  if (!DESTINATION_RE.test(d)) throw badRequest("Enter a valid BEP20 destination address.", "invalid_destination");
   return prisma.$transaction(async (db) => {
     const existing = await db.usdtWithdrawalRequest.findUnique({ where: { idempotencyKey: k } });
     if (existing) { if (existing.userId !== args.userId || existing.amount.toString() !== a.toString()) throw new AppError(409, "withdrawal_conflict", "Idempotency key already used."); return { withdrawal: existing, created: false }; }
@@ -72,7 +73,8 @@ export async function listUsdtWithdrawals(opts: { status?: "PENDING" | "APPROVED
 
 export async function adminUsdtWithdrawalAction(args: { adminId: string; actorLabel: string; withdrawalId: string; action: "approve" | "reject" | "sent"; idempotencyKey: string; reason?: string; txHash?: string; ip?: string }) {
   const k = key(args.idempotencyKey);
-  if (args.action === "sent" && (!args.txHash || args.txHash.trim().length < 8)) throw badRequest("Transaction hash is required when marking a withdrawal sent.");
+  const txHash = args.txHash?.trim();
+  if (args.action === "sent" && txHash && txHash.length < 8) throw badRequest("If provided, the transaction ID must be at least 8 characters.", "invalid_tx_hash");
   return prisma.$transaction(async (db) => {
     const prior = await db.usdtWithdrawalAction.findUnique({ where: { idempotencyKey: k }, include: { withdrawal: true } });
     if (prior) return { withdrawal: publicWithdrawal(prior.withdrawal), created: false };
@@ -81,7 +83,7 @@ export async function adminUsdtWithdrawalAction(args: { adminId: string; actorLa
     const allowed = args.action === "approve" ? w.status === "PENDING" : args.action === "reject" ? (w.status === "PENDING" || w.status === "APPROVED") : w.status === "APPROVED";
     if (!allowed) throw new AppError(409, "invalid_withdrawal_state", `Cannot ${args.action} a ${w.status.toLowerCase()} withdrawal.`);
     const b = await lockBalance(db, w.userId);
-    const next = args.action === "approve" ? { status: "APPROVED" as const, approvedAt: new Date(), approvedById: args.adminId } : args.action === "reject" ? { status: "REJECTED" as const, rejectedAt: new Date(), rejectedById: args.adminId, rejectionReason: args.reason?.slice(0, 500) ?? "Rejected by administrator" } : { status: "SENT" as const, sentAt: new Date(), sentById: args.adminId, txHash: args.txHash!.trim() };
+    const next = args.action === "approve" ? { status: "APPROVED" as const, approvedAt: new Date(), approvedById: args.adminId } : args.action === "reject" ? { status: "REJECTED" as const, rejectedAt: new Date(), rejectedById: args.adminId, rejectionReason: args.reason?.slice(0, 500) ?? "Rejected by administrator" } : { status: "SENT" as const, sentAt: new Date(), sentById: args.adminId, txHash: txHash || null };
     const updated = await db.usdtWithdrawalRequest.update({ where: { id: w.id }, data: next });
     if (args.action === "reject") await db.usdtBalance.update({ where: { userId: w.userId }, data: { reservedProfitBalance: { decrement: w.amount } } });
     if (args.action === "sent") {
@@ -90,7 +92,7 @@ export async function adminUsdtWithdrawalAction(args: { adminId: string; actorLa
       const fromProfit = w.amount.minus(fromDeposited);
       await db.usdtBalance.update({ where: { userId: w.userId }, data: { reservedProfitBalance: { decrement: w.amount }, depositedBalance: { decrement: fromDeposited }, profitBalance: { decrement: fromProfit } } });
     }
-    await db.usdtWithdrawalAction.create({ data: { withdrawalId: w.id, action: args.action, idempotencyKey: k, adminId: args.adminId, reason: args.reason?.slice(0, 500), txHash: args.txHash?.trim() } });
+    await db.usdtWithdrawalAction.create({ data: { withdrawalId: w.id, action: args.action, idempotencyKey: k, adminId: args.adminId, reason: args.reason?.slice(0, 500), txHash: txHash || null } });
     await writeAudit(db, { actorType: "ADMIN", actorId: args.adminId, actorLabel: args.actorLabel, actorAdminId: args.adminId, action: `usdt.withdrawal.${args.action}`, entityType: "UsdtWithdrawalRequest", entityId: w.id, before: { status: w.status, amount: w.amount.toString() }, after: { status: updated.status, txHash: updated.txHash }, ip: args.ip });
     return { withdrawal: publicWithdrawal(updated), created: true };
   });

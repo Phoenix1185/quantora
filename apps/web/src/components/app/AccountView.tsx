@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, fmtDate, qpts, timeAgo } from "@/lib/client";
-import type { HistoryEntry, SupportTicket } from "@/lib/types";
+import type { HistoryEntry, SupportTicket, UsdtBalance, UsdtWithdrawal } from "@/lib/types";
 import { useApp } from "./appContext";
 import { Avatar, CopyButton, Disclaimer, IconBot, IconCheck, IconExternal, IconFarm, IconFriends, IconInfo, IconSend, IconTasks, SectionTitle, Skeleton, Spinner, StatusBadge, useToast } from "./ui";
 
@@ -33,6 +33,12 @@ export function AccountView() {
   const [depositAddressLoading, setDepositAddressLoading] = useState(false);
   const [msg, setMsg] = useState("");
   const [sending, setSending] = useState(false);
+  const [withdrawalBalance, setWithdrawalBalance] = useState<UsdtBalance | null>(null);
+  const [withdrawals, setWithdrawals] = useState<UsdtWithdrawal[]>([]);
+  const [withdrawalAmount, setWithdrawalAmount] = useState("");
+  const [withdrawalDestination, setWithdrawalDestination] = useState("");
+  const [withdrawalLoading, setWithdrawalLoading] = useState(false);
+  const [withdrawalSubmitting, setWithdrawalSubmitting] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const loadHistory = useCallback(async (next?: string) => {
@@ -87,6 +93,33 @@ export function AccountView() {
       .finally(() => { if (alive) setDepositAddressLoading(false); });
     return () => { alive = false; };
   }, []);
+
+  const loadWithdrawals = useCallback(async () => {
+    setWithdrawalLoading(true);
+    try {
+      const r = await api<{ balance: UsdtBalance; items: UsdtWithdrawal[] }>("/api/me/withdrawals");
+      setWithdrawalBalance(r.balance);
+      setWithdrawals(r.items);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not load withdrawals", "error");
+    } finally { setWithdrawalLoading(false); }
+  }, [toast]);
+
+  useEffect(() => { void loadWithdrawals(); }, [loadWithdrawals]);
+
+  async function submitWithdrawal(e: React.FormEvent) {
+    e.preventDefault();
+    if (!withdrawalAmount.trim() || !withdrawalDestination.trim() || withdrawalSubmitting) return;
+    setWithdrawalSubmitting(true);
+    try {
+      await api("/api/me/withdrawals", { body: { amount: withdrawalAmount.trim(), destination: withdrawalDestination.trim(), network: "BEP20", idempotencyKey: `withdrawal:${crypto.randomUUID()}` } });
+      setWithdrawalAmount("");
+      setWithdrawalDestination("");
+      toast("Withdrawal request submitted for admin review.", "success");
+      await loadWithdrawals();
+    } catch (e) { toast(e instanceof Error ? e.message : "Could not submit withdrawal", "error"); }
+    finally { setWithdrawalSubmitting(false); }
+  }
 
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
@@ -146,11 +179,27 @@ export function AccountView() {
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">Receive-only custody</span>
-                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">Withdrawals by admin</span>
+                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">BEP20 USDT custody service</span>
+                <span className="rounded-xl bg-white/5 py-2.5 text-center text-xs text-muted">Admin-managed withdrawals</span>
               </div>
             </div>
           </div>
+
+          <section className="card p-4">
+            <p className="eyebrow">BEP20 USDT</p>
+            <h2 className="mt-1 text-lg font-semibold">Request a withdrawal</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted">Enter the amount and your BEP20 destination. Requests are reviewed and completed through admin-managed withdrawals; this app never signs or broadcasts transactions.</p>
+            <form className="mt-4 space-y-3" onSubmit={submitWithdrawal}>
+              <label className="block text-xs font-medium text-muted">Amount (USDT)<input className="input mt-1" inputMode="decimal" value={withdrawalAmount} onChange={(e) => setWithdrawalAmount(e.target.value)} placeholder="0.00" /></label>
+              <label className="block text-xs font-medium text-muted">BEP20 destination address<input className="input mt-1" value={withdrawalDestination} onChange={(e) => setWithdrawalDestination(e.target.value)} placeholder="0x…" autoComplete="off" /></label>
+              <p className="text-[11px] text-muted">Available to request: {withdrawalBalance?.availableWithdrawableBalance ?? "—"} USDT</p>
+              <button className="btn-primary w-full" type="submit" disabled={withdrawalSubmitting || !withdrawalAmount.trim() || !withdrawalDestination.trim()}>{withdrawalSubmitting ? "Submitting…" : "Submit withdrawal request"}</button>
+            </form>
+            <div className="mt-5 border-t border-white/[0.06] pt-4">
+              <div className="flex items-center justify-between"><p className="text-sm font-semibold">Your withdrawal requests</p><button type="button" className="text-xs text-mint" onClick={() => void loadWithdrawals()} disabled={withdrawalLoading}>{withdrawalLoading ? "Refreshing…" : "Refresh"}</button></div>
+              {withdrawalLoading && withdrawals.length === 0 ? <p className="mt-3 text-xs text-muted">Loading requests…</p> : withdrawals.length === 0 ? <p className="mt-3 text-xs text-muted">No withdrawal requests yet.</p> : <ul className="mt-3 space-y-2">{withdrawals.map((w) => <li key={w.id} className="rounded-xl bg-white/[0.04] p-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-medium">{w.amount} USDT</span><StatusBadge status={w.status} /></div><p className="mt-1 truncate font-mono text-[10px] text-muted">{w.destination}</p>{w.txHash ? <p className="mt-1 truncate text-[10px] text-muted">Transaction ID: {w.txHash}</p> : null}</li>)}</ul>}
+            </div>
+          </section>
 
           <div className="grid grid-cols-2 gap-2.5">
             <AccountTile icon={<span className="text-lg font-bold text-mint">+</span>} label="Available" value={`${qpts(profile.balances.main)} QUANT`} onClick={() => setView("history")} />
