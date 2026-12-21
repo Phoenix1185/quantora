@@ -240,6 +240,8 @@ export interface WalletOperationalCheck {
   walletStatus?: {
     masterPublicAddress: string; gasFundingPublicAddress: string; gasFundingDerivationPath: string; bnbBalanceWei: string | null; treasuryAddress: string | null; lastUpdatedAt: string;
     limits: { enabled: boolean; autoApproval: boolean; signingEnabled: boolean; minTargetWei: string; maxTopupWei: string; dailyLimitWei: string };
+    authorization: { adminConfigConfigured: boolean; twoFactorConfigured: boolean };
+    prerequisites: { sweepLimitsConfigured: boolean; gasLimitsConfigured: boolean; bnbAvailable: boolean };
     deposits: { addressCount: number; userCount: number; confirmedDepositEventCount: number; confirmedUsdtAtomic: string; onChainUsdtAggregate: string | null; onChainUsdtAggregateNote: string };
     gasFundingHistory: Array<{ requestReference: string; targetAddress: string; topUpWei: string; status: string; createdAt: string }>;
     sweepHistory: Array<{ jobReference: string; amountAtomic: string; status: string; createdAt: string }>;
@@ -268,6 +270,8 @@ export interface AdminWalletStatus {
   missingPrerequisites: string[];  walletStatus?: {
     masterPublicAddress: string; gasFundingPublicAddress: string; gasFundingDerivationPath: string; bnbBalanceWei: string | null; treasuryAddress: string | null; lastUpdatedAt: string;
     limits: { enabled: boolean; autoApproval: boolean; signingEnabled: boolean; minTargetWei: string; maxTopupWei: string; dailyLimitWei: string };
+    authorization: { adminConfigConfigured: boolean; twoFactorConfigured: boolean };
+    prerequisites: { sweepLimitsConfigured: boolean; gasLimitsConfigured: boolean; bnbAvailable: boolean };
     deposits: { addressCount: number; userCount: number; confirmedDepositEventCount: number; confirmedUsdtAtomic: string; onChainUsdtAggregate: string | null; onChainUsdtAggregateNote: string };
     gasFundingHistory: Array<{ requestReference: string; targetAddress: string; topUpWei: string; status: string; createdAt: string }>;
     sweepHistory: Array<{ jobReference: string; amountAtomic: string; status: string; createdAt: string }>;
