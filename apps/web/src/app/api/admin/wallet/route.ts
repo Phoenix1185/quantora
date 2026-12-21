@@ -36,8 +36,8 @@ function operationalChecks(config: Omit<AdminWalletStatus, "walletStatus">, wall
   if (!walletStatus.limits.enabled) gasMissing.push("GAS_FUNDING_ENABLED=true");
   if (!walletStatus.authorization.twoFactorConfigured) gasMissing.push("production 2FA/passkey verifier");
   if (!walletStatus.prerequisites.gasLimitsConfigured) gasMissing.push("non-zero gas-funding limits");
-  if (!walletStatus.prerequisites.bnbAvailable) gasMissing.push("BNB balance at the derived gas-funding address");
-  const gasFunding = { ...check(gasMissing.length ? "BLOCKED" : "READY", gasMissing.length ? "Gas funding is enabled but cannot execute until its authorization, limits, and balance prerequisites are met." : "Gas funding is ready for authorized operation." , gasMissing), address: walletStatus.gasFundingPublicAddress || null };
+  const gasConfigured = gasMissing.length === 0;
+  const gasFunding = { ...check(gasConfigured ? "CONFIGURED" : "BLOCKED", gasConfigured ? "Gas funding is configured with automatic gas estimation and capped top-ups." : "Gas funding configuration is incomplete.", gasMissing), address: walletStatus.gasFundingPublicAddress || null };
 
   const exportMissing = walletStatus.authorization.twoFactorConfigured ? [] : ["production 2FA/passkey verifier"];
   const masterExport = check(exportMissing.length ? "BLOCKED" : "READY", exportMissing.length ? "Encrypted export is enabled but requires explicit 2FA/passkey verification." : "Encrypted wallet export is protected by explicit 2FA/passkey verification.", exportMissing);
