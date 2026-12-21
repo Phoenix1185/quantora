@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0, 1
 
@@ -26,6 +26,19 @@ export function normalizePromoCode(input: unknown): string | null {
 
 export function sha256Hex(input: string | Buffer): string {
   return createHash("sha256").update(input).digest("hex");
+}
+
+/** Constant-time comparison for untrusted strings, including mismatched lengths. */
+export function timingSafeEqualStrings(a: string, b: string): boolean {
+  const left = Buffer.from(a, "utf8");
+  const right = Buffer.from(b, "utf8");
+  const length = Math.max(left.length, right.length);
+  const paddedLeft = Buffer.alloc(length);
+  const paddedRight = Buffer.alloc(length);
+  left.copy(paddedLeft);
+  right.copy(paddedRight);
+  const equal = timingSafeEqual(paddedLeft, paddedRight);
+  return equal && left.length === right.length;
 }
 
 export function utcDayKey(d: Date = new Date()): string {

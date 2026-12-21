@@ -1,3 +1,15 @@
+import { AppError } from "./errors";
+
+/** Real-money mode is opt-in; every other value, including a missing value, is closed. */
+export function isRealMoneyEnabled(): boolean {
+  return process.env.REAL_MONEY_ENABLED === "true";
+}
+
+/** Use at the boundary immediately before any real-money read or mutation. */
+export function requireRealMoneyEnabled(): void {
+  if (!isRealMoneyEnabled()) throw new AppError(503, "real_money_disabled", "Real-money features are currently disabled.");
+}
+
 export type ReadinessState = "ready" | "not_configured" | "blocked";
 
 export interface ReadinessCheck {
@@ -19,7 +31,7 @@ export function getProductionReadiness(): {
   canEnableRealMoney: false;
   checks: ReadinessCheck[];
 } {
-  const requested = process.env.REAL_MONEY_ENABLED === "true";
+  const requested = isRealMoneyEnabled();
   const has = (name: string) => Boolean(process.env[name]?.trim());
 
   const checks: ReadinessCheck[] = [

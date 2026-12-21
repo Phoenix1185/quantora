@@ -19,7 +19,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Overview",
     items: [
-      { href: "/admin", label: "Dashboard", icon: "▦" },
+      { href: "/admin", label: "Dashboard", icon: "▦", perm: "reports.read" },
       { href: "/admin/reports", label: "Reports & referrals", icon: "◔", perm: "reports.read" },
       { href: "/admin/health", label: "System health", icon: "✚", perm: "reports.read" },
       { href: "/admin/readiness", label: "Production readiness", icon: "!", perm: "reports.read" },

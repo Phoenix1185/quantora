@@ -3,6 +3,7 @@ import { AppError, badRequest } from "./errors";
 import { writeAudit } from "./audit";
 import { enqueueNotification } from "./outbox";
 import { getConfig } from "./settings";
+import { requireRealMoneyEnabled } from "./readiness";
 
 const MAX_AMOUNT = new Prisma.Decimal("1000000000000");
 const NETWORK_RE = /^[A-Za-z0-9._-]{2,32}$/;
@@ -19,6 +20,7 @@ function key(value: string): string { const k = value.trim(); if (!/^[A-Za-z0-9:
 function publicWithdrawal(w: any) { return { ...w, amount: w.amount.toString(), feeAmount: w.feeAmount?.toString?.() ?? "0", debitAmount: w.debitAmount?.toString?.() ?? w.amount.toString() }; }
 
 export async function recordConfirmedUsdtDeposit(args: { userId: string; network: string; txHash: string; amount: string | number; confirmations?: number; confirmedAt?: Date }) {
+  requireRealMoneyEnabled();
   const n = network(args.network), a = amount(args.amount), tx = args.txHash.trim();
   if (!tx || tx.length > 256) throw badRequest("Invalid transaction hash.", "invalid_tx_hash");
   const cfg = await getConfig();
@@ -41,6 +43,7 @@ export async function recordConfirmedUsdtDeposit(args: { userId: string; network
 }
 
 export async function creditUsdtProfit(args: { userId: string; amount: string | number; idempotencyKey: string; memo?: string; actorId?: string }) {
+  requireRealMoneyEnabled();
   const a = amount(args.amount), k = key(args.idempotencyKey);
   return prisma.$transaction(async (db) => {
     const existing = await db.usdtProfitCredit.findUnique({ where: { idempotencyKey: k } });
@@ -70,6 +73,7 @@ function utcDayBounds(now = new Date()): { start: Date; end: Date; dayKey: strin
 }
 
 export async function createUsdtWithdrawal(args: { userId: string; amount: string | number; destination: string; network: string; idempotencyKey: string }) {
+  requireRealMoneyEnabled();
   const a = amount(args.amount), n = network(args.network), d = args.destination.trim(), k = key(args.idempotencyKey);
   if (n !== "BEP20") throw badRequest("Withdrawals are available on BEP20 only.", "invalid_network");
   if (!DESTINATION_RE.test(d)) throw badRequest("Enter a valid BEP20 destination address.", "invalid_destination");
@@ -114,6 +118,7 @@ export async function listUsdtWithdrawals(opts: { status?: "PENDING" | "APPROVED
 }
 
 export async function adminUsdtWithdrawalAction(args: { adminId: string; actorLabel: string; withdrawalId: string; action: "approve" | "reject" | "sent"; idempotencyKey: string; reason?: string; txHash?: string; ip?: string }) {
+  requireRealMoneyEnabled();
   const k = key(args.idempotencyKey);
   const txHash = args.txHash?.trim();
   if (args.action === "sent" && txHash && txHash.length < 8) throw badRequest("If provided, the transaction ID must be at least 8 characters.", "invalid_tx_hash");

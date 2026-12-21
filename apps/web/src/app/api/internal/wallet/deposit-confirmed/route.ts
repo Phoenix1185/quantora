@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { recordConfirmedUsdtDeposit, requireUser } from "@quantora/core";
+import { recordConfirmedUsdtDeposit, requireRealMoneyEnabled, requireUser } from "@quantora/core";
 import { handle, json } from "@/lib/http";
 import { z } from "zod";
 
@@ -44,6 +44,7 @@ export const POST = handle(async (req) => {
   if (!secret || !timestamp || !requestId || !validSignature(secret, timestamp, requestId, body, signature)) {
     return new Response(JSON.stringify({ error: "Invalid or stale wallet signature" }), { status: 401, headers: { "content-type": "application/json" } });
   }
+  requireRealMoneyEnabled();
   const input = schema.parse(JSON.parse(body));
   const user = await requireUser(input.userReference);
   const result = await recordConfirmedUsdtDeposit({ userId: user.id, network: input.network, txHash: input.transactionHash, amount: atomicToUsdt(input.amountAtomic), confirmations: input.confirmations, confirmedAt: new Date(input.observedAt) });

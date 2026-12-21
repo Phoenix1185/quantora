@@ -1,4 +1,4 @@
-import { prisma } from "@quantora/core";
+import { prisma, timingSafeEqualStrings } from "@quantora/core";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const expected = process.env.WALLET_INTERNAL_SECRET ?? process.env.ADMIN_CONFIG_SECRET ?? "";
   const supplied = req.headers.get("x-wallet-internal-secret") ?? "";
-  if (!expected || supplied !== expected) return new Response("Unauthorized", { status: 401 });
+  if (!expected || !timingSafeEqualStrings(supplied, expected)) return new Response("Unauthorized", { status: 401 });
 
   const adminId = (req.headers.get("x-admin-actor") ?? "").trim();
   if (!adminId) return Response.json({ configured: false, reason: "missing_admin_actor" }, { status: 400 });
