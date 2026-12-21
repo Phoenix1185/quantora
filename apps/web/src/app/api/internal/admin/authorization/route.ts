@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /** Private wallet-boundary endpoint: reports enrollment, never secrets or factor codes. */
 export async function GET(req: Request) {
-  const expected = process.env.WALLET_INTERNAL_SECRET ?? "";
+  const expected = process.env.WALLET_INTERNAL_SECRET ?? process.env.ADMIN_CONFIG_SECRET ?? "";
   const supplied = req.headers.get("x-wallet-internal-secret") ?? "";
   if (!expected || supplied !== expected) return new Response("Unauthorized", { status: 401 });
 
