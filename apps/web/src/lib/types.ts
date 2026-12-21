@@ -250,6 +250,13 @@ export interface WalletOperationalCheck {
 
 export interface AdminWalletStatus {
   policy: {
+    minWithdrawalAtomic: string;
+    maxWithdrawalAtomic: string;
+    dailyWithdrawalLimitAtomic: string;
+    withdrawalFeeAtomic: string;
+    confirmationBep20: number;
+    withdrawalCooldownSeconds: number;
+    hotWalletLimitAtomic: string;
     depositsEnabled: boolean;
     withdrawalsEnabled: boolean;
     requireManualApproval: boolean;

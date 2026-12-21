@@ -64,9 +64,23 @@ export const GET = adminRoute("withdrawals.manage", async (admin) => {
 
 export const POST = adminRoute("withdrawals.manage", async (admin, req) => {
   const body = await readJson(req) as Record<string, unknown>;
-  if (body.action !== "verify") return new Response(JSON.stringify({ error: "Only transaction verification is available here; no transfer is initiated by this application." }), { status: 400, headers: { "content-type": "application/json" } });
-  const payload = { withdrawalId: body.withdrawalId, transactionHash: body.transactionHash, destination: body.destination, amountAtomic: body.amountAtomic, asset: "USDT", network: "BEP20" };
+  const action = typeof body.action === "string" ? body.action : "";
   try {
+    if (action === "config") {
+      const { action: _action, ...policy } = body;
+      return json(await walletAdmin("/admin/config", admin.actor, { method: "PUT", body: JSON.stringify(policy) }));
+    }
+    if (action === "export") return json(await walletAdmin("/admin/master-wallet/export", admin.actor, { method: "POST", body: JSON.stringify({ confirmation: true }) }));
+    if (action === "sweep-preview" || action === "sweep-execute") {
+      const { action: _action, ...payload } = body;
+      return json(await walletAdmin(`/admin/sweeps/${action === "sweep-preview" ? "preview" : "execute"}`, admin.actor, { method: "POST", body: JSON.stringify(payload) }));
+    }
+    if (action === "gas-plan" || action === "gas-execute") {
+      const { action: _action, ...payload } = body;
+      return json(await walletAdmin(`/admin/gas-funding/${action === "gas-plan" ? "plan" : "execute"}`, admin.actor, { method: "POST", body: JSON.stringify(payload) }));
+    }
+    if (action !== "verify") return new Response(JSON.stringify({ error: "Unsupported wallet action." }), { status: 400, headers: { "content-type": "application/json" } });
+    const payload = { withdrawalId: body.withdrawalId, transactionHash: body.transactionHash, destination: body.destination, amountAtomic: body.amountAtomic, asset: "USDT", network: "BEP20" };
     return json(await walletAdmin("/admin/payouts/verify", admin.actor, { method: "POST", body: JSON.stringify(payload) }));
   } catch (error) {
     return walletUnavailable(error);
