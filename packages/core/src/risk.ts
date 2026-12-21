@@ -59,11 +59,20 @@ export async function recordAccessSignal(userId: string, context: AccessContext)
   if (score < 35) return;
 
   const type = sameReferrer ? "REFERRAL_CLUSTER" : "SHARED_ACCESS_SIGNAL";
-  const duplicate = await prisma.riskEvent.findFirst({ where: { userId, type, status: "OPEN", createdAt: { gte: since } }, select: { id: true } });
-  if (duplicate) return;
+  const duplicate = await prisma.riskEvent.findFirst({ where: { userId, type, status: "OPEN", createdAt: { gte: since } }, select: { id: true, evidence: true } });
+  if (duplicate) {
+    // An open event is only a burst-control record while its affected accounts
+    // remain suspended. Admin release must not act as a permanent whitelist:
+    // once an account is active again, the next confirmed signal creates a new
+    // historical event and runs enforcement again.
+    const previousEvidence = duplicate.evidence && typeof duplicate.evidence === "object" && !Array.isArray(duplicate.evidence) ? duplicate.evidence as { relatedUserIds?: unknown } : {};
+    const previousIds = [...new Set([userId, ...(Array.isArray(previousEvidence.relatedUserIds) ? previousEvidence.relatedUserIds.filter((value): value is string => typeof value === "string" && value.length > 0) : [])])];
+    const previousUsers = await prisma.user.findMany({ where: { id: { in: previousIds } }, select: { id: true, status: true } });
+    if (previousUsers.length === previousIds.length && previousUsers.every((user) => user.status === "SUSPENDED")) return;
+  }
   const evidence = { score, relatedUserIds: relatedIds, signals: { sameDevice, sameIp, sameAgent, sameReferrer }, windowHours: 24, referralRewardsHeld: score >= 60, automaticBlock: autoBlock };
   await prisma.$transaction(async (tx) => {
-    await tx.riskEvent.create({ data: { userId, type, severity, score, evidence } });
+    const riskEvent = await tx.riskEvent.create({ data: { userId, type, severity, score, evidence } });
     await writeAudit(tx, { actorType: "SYSTEM", action: "risk.flag.created", entityType: "User", entityId: userId, after: { type, severity, score, evidence } });
     if (autoBlock) {
       const blockedIds = [userId, ...relatedIds];
@@ -75,7 +84,7 @@ export async function recordAccessSignal(userId: string, context: AccessContext)
       await tx.farmState.updateMany({ where: { userId: { in: blockedIds } }, data: { accruedAt: frozenAt, profitAccruedAt: frozenAt } });
       await tx.riskEvent.createMany({ data: relatedIds.map((relatedUserId) => ({ userId: relatedUserId, type, severity: "CRITICAL" as const, score, evidence })) });
       for (const blockedId of blockedIds) {
-        await enqueueNotification(tx, { userId: blockedId, kind: "SECURITY", payload: { body: "Account restricted, rule violation: only one account per person is allowed. Contact support if you believe this is incorrect." }, dedupeKey: `risk-block:${blockedId}:${type}` });
+        await enqueueNotification(tx, { userId: blockedId, kind: "SECURITY", payload: { body: "Account restricted, rule violation: only one account per person is allowed. Contact support if you believe this is incorrect." }, dedupeKey: `risk-block:${riskEvent.id}:${blockedId}` });
         await writeAudit(tx, { actorType: "SYSTEM", action: "user.status.suspended.automatic", entityType: "User", entityId: blockedId, after: { reason: "Suspicious multi-account cluster detected.", score, relatedUserIds: blockedIds } });
       }
     }

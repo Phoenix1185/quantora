@@ -10,6 +10,7 @@ import {
   signUserSession,
   toPublicError,
   verifyUserSession,
+  requireActiveUser,
   unauthorized,
 } from "@quantora/core";
 
@@ -66,7 +67,9 @@ export function assertSameClient(req: Request): void {
 
 export async function currentUserId(): Promise<string> {
   const store = await cookies();
-  return verifyUserSession(store.get(USER_COOKIE)?.value);
+  const userId = await verifyUserSession(store.get(USER_COOKIE)?.value);
+  await requireActiveUser(userId);
+  return userId;
 }
 
 export async function startUserSession(userId: string): Promise<void> {

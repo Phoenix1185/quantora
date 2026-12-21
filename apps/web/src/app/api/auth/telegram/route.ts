@@ -1,4 +1,4 @@
-import { getBotToken, getOrCreateUser, getProfile, recordAccessSignal, validateInitData, badRequest } from "@quantora/core";
+import { getBotToken, getOrCreateUser, getProfile, recordAccessSignal, requireActiveUser, validateInitData, badRequest } from "@quantora/core";
 import { handle, json, limitIp, readJson, reqIp, startUserSession } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -27,6 +27,9 @@ export const POST = handle(async (req: Request) => {
     userAgent: req.headers.get("user-agent"),
     deviceId: typeof body.deviceId === "string" ? body.deviceId : null,
   });
+  // Detection can suspend this account and its related accounts during the
+  // signal write. Do not mint a session after that enforcement has fired.
+  await requireActiveUser(user.id);
   await startUserSession(user.id);
   return json({ profile: await getProfile(user.id) });
 });
