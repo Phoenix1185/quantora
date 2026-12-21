@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 
 export const GET = adminRoute(null, async (a) => {
   const { prisma } = await import("@quantora/core");
-  const row = await prisma.adminUser.findUniqueOrThrow({ where: { id: a.admin.id }, select: { totpEnabled: true, recoveryCodesHash: true } });
-  return json({ enabled: row.totpEnabled, recoveryCodesRemaining: Array.isArray(row.recoveryCodesHash) ? row.recoveryCodesHash.length : 0 });
+  const row = await prisma.adminUser.findUniqueOrThrow({ where: { id: a.admin.id }, select: { totpEnabled: true, totpSecretEncrypted: true, recoveryCodesHash: true } });
+  return json({ enabled: row.totpEnabled, hasSecret: Boolean(row.totpSecretEncrypted), recoveryCodesRemaining: Array.isArray(row.recoveryCodesHash) ? row.recoveryCodesHash.length : 0 });
 });
 
 export const POST = adminRoute(null, async (a, req) => {
