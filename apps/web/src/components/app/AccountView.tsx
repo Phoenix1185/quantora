@@ -39,6 +39,7 @@ export function AccountView() {
   const [sending, setSending] = useState(false);
   const [withdrawalBalance, setWithdrawalBalance] = useState<UsdtBalance | null>(null);
   const [withdrawals, setWithdrawals] = useState<UsdtWithdrawal[]>([]);
+  const [withdrawalPolicy, setWithdrawalPolicy] = useState<{ minimumUsdt: string; maximumUsdt: string; feeMode: string; feeAmountUsdt: string; feePercentage: string; remainingDailyCount: number | null; remainingDailyAmount: string | null } | null>(null);
   const [withdrawalAmount, setWithdrawalAmount] = useState("");
   const [withdrawalDestination, setWithdrawalDestination] = useState("");
   const [withdrawalLoading, setWithdrawalLoading] = useState(false);
@@ -113,9 +114,10 @@ export function AccountView() {
   const loadWithdrawals = useCallback(async () => {
     setWithdrawalLoading(true);
     try {
-      const r = await api<{ balance: UsdtBalance; items: UsdtWithdrawal[] }>("/api/me/withdrawals");
+      const r = await api<{ balance: UsdtBalance; policy: typeof withdrawalPolicy; items: UsdtWithdrawal[] }>("/api/me/withdrawals");
       setWithdrawalBalance(r.balance);
       setWithdrawals(r.items);
+      setWithdrawalPolicy(r.policy);
     } catch (e) {
       toast(e instanceof Error ? e.message : "Could not load withdrawals", "error");
     } finally { setWithdrawalLoading(false); }
@@ -235,7 +237,7 @@ export function AccountView() {
             <form className="space-y-3" onSubmit={submitWithdrawal}>
               <label className="block text-xs font-medium text-muted">Amount (USDT)<input className="input mt-1" inputMode="decimal" value={withdrawalAmount} onChange={(e) => setWithdrawalAmount(e.target.value)} placeholder="0.00" /></label>
               <label className="block text-xs font-medium text-muted">Destination address<input className="input mt-1" value={withdrawalDestination} onChange={(e) => setWithdrawalDestination(e.target.value)} placeholder="0x…" autoComplete="off" /></label>
-              <p className="text-[11px] text-muted">Available: {withdrawalBalance?.availableWithdrawableBalance ?? "—"} USDT</p>
+              <p className="text-[11px] text-muted">Available: {withdrawalBalance?.availableWithdrawableBalance ?? "—"} USDT</p>{withdrawalPolicy ? <p className="text-[11px] text-muted">Limits: {withdrawalPolicy.minimumUsdt}–{withdrawalPolicy.maximumUsdt} USDT · Fee: {withdrawalPolicy.feeMode === "percentage" ? `${withdrawalPolicy.feePercentage}%` : `${withdrawalPolicy.feeAmountUsdt} USDT`} · Remaining today: {withdrawalPolicy.remainingDailyAmount ?? "unlimited"}{withdrawalPolicy.remainingDailyCount === null ? "" : ` (${withdrawalPolicy.remainingDailyCount} requests)`}</p> : null}
               <button className="btn-primary w-full" type="submit" disabled={withdrawalSubmitting || !withdrawalAmount.trim() || !withdrawalDestination.trim()}>{withdrawalSubmitting ? "Submitting…" : "Submit request"}</button>
             </form>
             <div className="mt-5 border-t border-white/[0.06] pt-4">

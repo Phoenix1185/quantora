@@ -46,6 +46,6 @@ export const POST = handle(async (req) => {
   }
   const input = schema.parse(JSON.parse(body));
   const user = await requireUser(input.userReference);
-  const result = await recordConfirmedUsdtDeposit({ userId: user.id, network: input.network, txHash: input.transactionHash, amount: atomicToUsdt(input.amountAtomic), confirmedAt: new Date(input.observedAt) });
+  const result = await recordConfirmedUsdtDeposit({ userId: user.id, network: input.network, txHash: input.transactionHash, amount: atomicToUsdt(input.amountAtomic), confirmations: input.confirmations, confirmedAt: new Date(input.observedAt) });
   return json({ accepted: true, eventId: input.eventId, duplicate: !result.created, depositId: result.deposit.id });
 });

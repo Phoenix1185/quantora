@@ -61,6 +61,27 @@ export const configSchema = z.object({
       trade: z.boolean().default(true),
     })
     .default({}),
+  usdt: z.object({
+    deposits: z.object({
+      enabled: z.boolean().default(true),
+      minimumUsdt: z.string().regex(/^\d+(?:\.\d{1,18})?$/).default("0"),
+      maximumUsdt: z.string().regex(/^\d+(?:\.\d{1,18})?$/).default("1000000000000"),
+      requiredConfirmations: z.number().int().min(0).max(1000).default(0),
+      processingPolicy: z.enum(["immediate", "manual_review"]).default("immediate"),
+      combineDeposits: z.boolean().default(false),
+    }).default({}),
+    withdrawals: z.object({
+      enabled: z.boolean().default(true),
+      minimumUsdt: z.string().regex(/^\d+(?:\.\d{1,18})?$/).default("0"),
+      maximumUsdt: z.string().regex(/^\d+(?:\.\d{1,18})?$/).default("1000000000000"),
+      maxPerUserPerUtcDay: z.number().int().min(0).max(10000).default(0),
+      maxDailyAmountUsdt: z.string().regex(/^\d+(?:\.\d{1,18})?$/).default("0"),
+      feeMode: z.enum(["fixed", "percentage"]).default("fixed"),
+      feeAmountUsdt: z.string().regex(/^\d+(?:\.\d{1,18})?$/).default("0"),
+      feePercentage: z.string().regex(/^\d+(?:\.\d{1,8})?$/).default("0"),
+      cooldownMinutes: z.number().int().min(0).max(10080).default(0),
+    }).default({}),
+  }).default({}),
   maintenance: z
     .object({
       enabled: z.boolean().default(false),

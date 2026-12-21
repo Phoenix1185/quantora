@@ -14,6 +14,7 @@ interface Cfg {
   trading: { enabled: boolean; previewPaused: boolean; pairs: string[] };
   features: { farm: boolean; tasks: boolean; friends: boolean; gifts: boolean; trade: boolean };
   maintenance: { enabled: boolean; message: string };
+  usdt: { deposits: { enabled: boolean; minimumUsdt: string; maximumUsdt: string; requiredConfirmations: number; processingPolicy: "immediate" | "manual_review"; combineDeposits: boolean }; withdrawals: { enabled: boolean; minimumUsdt: string; maximumUsdt: string; maxPerUserPerUtcDay: number; maxDailyAmountUsdt: string; feeMode: "fixed" | "percentage"; feeAmountUsdt: string; feePercentage: string; cooldownMinutes: number } };
 }
 
 function NumField({ label, hint, value, min, max, onChange }: { label: string; hint?: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
@@ -119,6 +120,19 @@ export default function SettingsPage() {
             <Toggle label="Promo codes enabled" checked={c.gifts.promoEnabled} onChange={(b) => up((x) => { x.gifts.promoEnabled = b; })} />
             <Toggle label="Daily gift requires compulsory tasks" checked={c.gifts.dailyGiftRequiresCompulsoryTasks} onChange={(b) => up((x) => { x.gifts.dailyGiftRequiresCompulsoryTasks = b; })} />
             <NumField label="Daily gift QUANT" value={c.gifts.dailyGiftPoints} min={0} max={10000} onChange={(v) => up((x) => { x.gifts.dailyGiftPoints = v; })} />
+          </div>
+        </Panel>
+        <Panel title="USDT financial controls" sub="Applied immediately, audited with old/new values. Zero limits mean unlimited and preserve existing behavior.">
+          <div className="space-y-3">
+            <p className="text-xs font-semibold text-muted">Deposits</p>
+            <Toggle label="Deposits enabled" checked={c.usdt.deposits.enabled} onChange={(b) => up((x) => { x.usdt.deposits.enabled = b; })} />
+            <div className="grid gap-3 sm:grid-cols-2"><Field label="Minimum USDT"><input className="admin-input" value={c.usdt.deposits.minimumUsdt} onChange={(e) => up((x) => { x.usdt.deposits.minimumUsdt = e.target.value; })} /></Field><Field label="Maximum USDT"><input className="admin-input" value={c.usdt.deposits.maximumUsdt} onChange={(e) => up((x) => { x.usdt.deposits.maximumUsdt = e.target.value; })} /></Field></div>
+            <div className="grid gap-3 sm:grid-cols-2"><NumField label="Required confirmations" value={c.usdt.deposits.requiredConfirmations} min={0} max={1000} onChange={(v) => up((x) => { x.usdt.deposits.requiredConfirmations = Math.round(v); })} /><Field label="Processing policy"><select className="admin-input" value={c.usdt.deposits.processingPolicy} onChange={(e) => up((x) => { x.usdt.deposits.processingPolicy = e.target.value as "immediate" | "manual_review"; })}><option value="immediate">Immediate</option><option value="manual_review">Manual review</option></select></Field></div>
+            <Toggle label="Allow automatic combining" hint="Currently retained as an explicit policy flag; deposits are never combined implicitly." checked={c.usdt.deposits.combineDeposits} onChange={(b) => up((x) => { x.usdt.deposits.combineDeposits = b; })} />
+            <p className="pt-2 text-xs font-semibold text-muted">Withdrawals</p>
+            <Toggle label="Withdrawals enabled" checked={c.usdt.withdrawals.enabled} onChange={(b) => up((x) => { x.usdt.withdrawals.enabled = b; })} />
+            <div className="grid gap-3 sm:grid-cols-2"><Field label="Minimum USDT"><input className="admin-input" value={c.usdt.withdrawals.minimumUsdt} onChange={(e) => up((x) => { x.usdt.withdrawals.minimumUsdt = e.target.value; })} /></Field><Field label="Maximum USDT"><input className="admin-input" value={c.usdt.withdrawals.maximumUsdt} onChange={(e) => up((x) => { x.usdt.withdrawals.maximumUsdt = e.target.value; })} /></Field><NumField label="Max requests / UTC day (0 = unlimited)" value={c.usdt.withdrawals.maxPerUserPerUtcDay} min={0} max={10000} onChange={(v) => up((x) => { x.usdt.withdrawals.maxPerUserPerUtcDay = Math.round(v); })} /><Field label="Max amount / UTC day (0 = unlimited)"><input className="admin-input" value={c.usdt.withdrawals.maxDailyAmountUsdt} onChange={(e) => up((x) => { x.usdt.withdrawals.maxDailyAmountUsdt = e.target.value; })} /></Field></div>
+            <div className="grid gap-3 sm:grid-cols-2"><Field label="Fee mode"><select className="admin-input" value={c.usdt.withdrawals.feeMode} onChange={(e) => up((x) => { x.usdt.withdrawals.feeMode = e.target.value as "fixed" | "percentage"; })}><option value="fixed">Fixed USDT</option><option value="percentage">Percentage</option></select></Field><Field label={c.usdt.withdrawals.feeMode === "fixed" ? "Fixed fee (USDT)" : "Fee (%)"}><input className="admin-input" value={c.usdt.withdrawals.feeMode === "fixed" ? c.usdt.withdrawals.feeAmountUsdt : c.usdt.withdrawals.feePercentage} onChange={(e) => up((x) => { if (x.usdt.withdrawals.feeMode === "fixed") x.usdt.withdrawals.feeAmountUsdt = e.target.value; else x.usdt.withdrawals.feePercentage = e.target.value; })} /></Field><NumField label="Cooldown (minutes)" value={c.usdt.withdrawals.cooldownMinutes} min={0} max={10080} onChange={(v) => up((x) => { x.usdt.withdrawals.cooldownMinutes = Math.round(v); })} /></div>
           </div>
         </Panel>
         <Panel title="Preview trading">

@@ -131,6 +131,12 @@ enum TicketPriority {
   URGENT
 }
 
+enum UsdtDepositStatus {
+  CONFIRMED
+  BELOW_MINIMUM
+  OVER_MAXIMUM_REVIEW
+}
+
 enum UsdtWithdrawalStatus {
   PENDING
   APPROVED
@@ -602,6 +608,10 @@ model UsdtDeposit {
   txHash         String
   amount         Decimal  @db.Decimal(36, 18)
   confirmedAt    DateTime
+  status         UsdtDepositStatus @default(CONFIRMED)
+  reviewRequired Boolean @default(false)
+  reviewReason   String?
+  creditedAt     DateTime?
   createdAt      DateTime @default(now())
 
   @@unique([network, txHash])
@@ -626,6 +636,8 @@ model UsdtWithdrawalRequest {
   userId          String
   user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   amount          Decimal              @db.Decimal(36, 18)
+  feeAmount       Decimal              @default(0) @db.Decimal(36, 18)
+  debitAmount     Decimal              @default(0) @db.Decimal(36, 18)
   destination     String
   network         String
   status          UsdtWithdrawalStatus @default(PENDING)
